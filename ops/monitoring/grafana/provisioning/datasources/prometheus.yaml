@@ -1,0 +1,14 @@
+# Grafana 数据源：只连本机 Prometheus（无任何云监控 / 境外托管数据源）
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 30s
+      httpMethod: POST

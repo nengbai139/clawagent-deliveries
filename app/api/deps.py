@@ -9,6 +9,7 @@ from app.core.config import Settings
 from app.iam.auth.qr.registry import ProviderRegistry
 from app.iam.auth.tokens import TokenError, decode_access_token
 from app.iam.models import Employee
+from app.ops.instrumentation import PlatformMetrics
 
 
 def get_settings(request: Request) -> Settings:
@@ -17,6 +18,11 @@ def get_settings(request: Request) -> Settings:
 
 def get_redis(request: Request):
     return request.app.state.redis
+
+
+def get_platform_metrics(request: Request) -> PlatformMetrics:
+    """取进程级指标集合（业务代码用它记业务指标）。"""
+    return request.app.state.metrics
 
 
 def get_providers(request: Request) -> ProviderRegistry:

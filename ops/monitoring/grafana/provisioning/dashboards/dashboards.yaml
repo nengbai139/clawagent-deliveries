@@ -1,0 +1,16 @@
+# Grafana 看板自动加载（provisioning）
+# ⇒ 起 compose 之后 4 个看板自动出现在 Grafana 里，无需手工导入。
+apiVersion: 1
+
+providers:
+  - name: msp-monitoring
+    orgId: 1
+    folder: "会员空间平台"
+    folderUid: msp
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

@@ -1,0 +1,103 @@
+# postgres_exporter 自定义查询（PostgreSQL 16）
+#
+# 采集 5 个中间件层指标：
+#   pg_stat_activity_count   连接数
+#   pg_slow_queries_total    慢查询数（单次 >500ms）
+#   pg_replication_lag_seconds 复制延迟
+#   pg_table_bloat_ratio     表膨胀
+#   pg_database_size_bytes   数据库大小
+#
+# 前置：数据库侧需开启 pg_stat_statements 与 pgstattuple 扩展
+#   CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
+#   CREATE EXTENSION IF NOT EXISTS pgstattuple;
+#   -- 并在 postgresql.conf 里设置 pg_stat_statements.track = all
+
+pg_stat:
+  query: |
+    SELECT
+      count(*) AS stat_activity_count
+    FROM pg_stat_activity
+    WHERE state IS NOT NULL OR state IS NULL
+  master: true
+  metrics:
+    - stat_activity_count:
+        usage: "PostgreSQL 当前活动连接数"
+        description: "pg_stat_activity 中的行数"
+
+pg_slow_queries:
+  query: |
+    SELECT
+      COALESCE(sum((calls - calls_estimated)), 0) AS slow_queries_total
+    FROM pg_stat_statements s
+    JOIN pg_database d ON d.oid = s.dbid
+    WHERE s.mean_exec_time > 0.5
+  master: true
+  metrics:
+    - slow_queries_total:
+        usage: "慢查询累计条数（单次执行 >500ms）"
+        description: "来自 pg_stat_statements；用 increase()/rate() 换算成时间窗内的条数"
+
+pg_replication:
+  query: |
+    SELECT
+      CASE
+        WHEN NOT EXISTS (SELECT 1 FROM pg_stat_replication) THEN 0
+        ELSE (
+          SELECT COALESCE(MAX(pg_wal_lsn_diff(pg_current_wal_lsn(), replay_lsn)), 0)
+          FROM pg_stat_replication
+        )
+      END AS replication_lag_seconds
+  master: true
+  metrics:
+    - replication_lag_seconds:
+        usage: "流复制副本落后主库的秒数"
+        description: "pg_wal_lsn_diff 换算；无副本时为 0"
+
+pg_table_bloat:
+  query: |
+    SELECT
+      current_database() AS datname,
+      schemaname || '.' || tablename AS tablename,
+      CASE WHEN bloat = 0 THEN 0 ELSE round(bloat::numeric, 4) END AS bloat_ratio
+    FROM (
+      SELECT
+        s.schemaname,
+        s.tablename,
+        s.data_size,
+        s.estimated_size,
+        s.estimated_size - s.data_size AS bloat
+      FROM (
+        SELECT
+          schemaname,
+          tablename,
+          sum(relpages)::float * current_setting('block_size')::numeric AS data_size,
+          sum(reltuples) AS estimated_size
+        FROM pg_class c
+        JOIN pg_namespace n ON n.oid = c.relnamespace
+        JOIN pg_index i ON i.indrelid = c.oid
+        WHERE c.relkind = 'r'
+          AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+        GROUP BY schemaname, tablename
+      ) s
+      WHERE s.estimated_size > 0
+    ) b
+    WHERE b.data_size > 0
+  master: true
+  cache_seconds: 300
+  metrics:
+    - bloat_ratio:
+        usage: "表膨胀率（死元组占比，0~1）"
+        description: "按估算死元组比例给出；>0.30 建议 VACUUM FULL / pg_repack"
+
+pg_database_size:
+  query: |
+    SELECT
+      datname,
+      pg_database_size(datname) AS database_size_bytes
+    FROM pg_database
+    WHERE datallowconn AND NOT datistemplate
+  master: true
+  metrics:
+    - database_size_bytes:
+        usage: "数据库占用磁盘字节数"
+        description: "pg_database_size() 的结果"

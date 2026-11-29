@@ -22,6 +22,11 @@ from app.core.db import build_engine, build_session_factory, create_all, require
 from app.core.redis_client import build_redis_client
 from app.iam.auth.qr.registry import ProviderRegistry
 from app.iam.auth.totp import NotImplementedTotpVerifier
+from app.ops.instrumentation import PlatformMetrics
+from app.ops.instrumentation import create_platform_metrics
+from app.ops.instrumentation import set_metrics
+from app.ops.middleware import MetricsMiddleware
+from app.ops.routes import router as metrics_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -71,10 +76,22 @@ def create_app(
     app.state.qr_providers = ProviderRegistry(providers or [])
     app.state.totp_verifier = totp_verifier or NotImplementedTotpVerifier()
 
+    # 指标（Prometheus 抓取）：进程级一份 ⇒ 业务代码用 get_metrics() 拿到的
+    # 就是这一份 ⇒ 业务指标与 /metrics 端点永远一致（不会各记各的）。
+    metrics: PlatformMetrics = create_platform_metrics(
+        service=settings.service_name,
+        version=app.version,
+        env=settings.app_env,
+    )
+    set_metrics(metrics)
+    app.state.metrics = metrics
+    app.add_middleware(MetricsMiddleware, metrics=metrics)
+
     app.include_router(login_routes.router)
     app.include_router(totp_routes.router)
     app.include_router(qr_routes.router)
     app.include_router(identity_routes.router)
+    app.include_router(metrics_router)
 
     @app.get("/healthz", tags=["ops"])
     def healthz():

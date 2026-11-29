@@ -1,0 +1,122 @@
+# 会员空间平台 · 自托管监控环境
+#
+# ⚠️ **全部组件都在本机 / 客户自有云账号内运行**：
+#    - Prometheus / Grafana / node_exporter / postgres_exporter / redis_exporter
+#      全部是**开源镜像**，全部通过 `host.docker.internal` 或 compose 网络内的
+#      服务名互相访问；
+#    - **没有任何** `remote_write`、**没有任何** 托管监控服务、**没有任何**
+#      外发 webhook（Slack / 钉钉 / PagerDuty 等均未接入）；
+#    - 业务数据与指标数据**不离开客户云账号**。
+#
+# 启动：
+#     cd ops/monitoring && docker compose up -d
+# 验证：
+#     curl http://localhost:9090/api/v1/status    # Prometheus
+#     curl http://localhost:3000/api/health       # Grafana（admin / 见 README）
+#
+# 导入看板：Grafana → Dashboards → Import → 选
+#     ops/monitoring/grafana/dashboards/*.json
+# （本 compose 已通过 provisioning 自动加载 ⇒ 无需手工导入）
+
+name: msp-monitoring
+
+services:
+  prometheus:
+    image: prom/prometheus:v2.53.1
+    container_name: msp-prometheus
+    restart: unless-stopped
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=30d"
+      - "--web.enable-lifecycle"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/custom-queries/:/etc/prometheus/custom-queries/:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    networks:
+      - msp-net
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: msp-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      # ⚠️ 生产部署时用环境变量注入（不要写进仓库）
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_INSTALL_PLUGINS: ""
+      GF_SERVER_ROOT_URL: http://localhost:3000/
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - msp-net
+
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: msp-node-exporter
+    restart: unless-stopped
+    command:
+      - "--path.rootfs=/host"
+      - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)"
+      - "--collector.systemd"
+      - "--no-collector.wifi"
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    ports:
+      - "127.0.0.1:9100:9100"
+    networks:
+      - msp-net
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.15.0
+    container_name: msp-postgres-exporter
+    restart: unless-stopped
+    environment:
+      # ⚠️ 连接串只从环境变量读（客户统一约定），不写死在仓库里
+      DATA_SOURCE_NAME: "${POSTGRES_EXPORTER_DATA_SOURCE_NAME:-postgresql://monitor:monitor@host.docker.internal:5432/postgres?sslmode=disable}"
+      PG_EXPORTER_AUTO_DISCOVER_DATABASES: "true"
+      PG_EXPORTER_EXCLUDE_DATABASES: "template0,template1"
+      PG_EXPORTER_EXTEND_QUERY_PATH: "/etc/prometheus/custom-queries/postgres.yaml"
+    volumes:
+      - ./prometheus/custom-queries/postgres.yaml:/etc/prometheus/custom-queries/postgres.yaml:ro
+    ports:
+      - "127.0.0.1:9187:9187"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - msp-net
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.58.0
+    container_name: msp-redis-exporter
+    restart: unless-stopped
+    environment:
+      REDIS_ADDR: "${REDIS_EXPORTER_ADDR:-host.docker.internal:6379}"
+      REDIS_PASSWORD: "${REDIS_EXPORTER_PASSWORD:-}"
+    ports:
+      - "127.0.0.1:9121:9121"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - msp-net
+
+networks:
+  msp-net:
+    name: msp-monitoring-net
+
+volumes:
+  prometheus-data:
+  grafana-data:
