@@ -8,6 +8,15 @@ PR 正文里写清：改了什么、怎么验、验收标准逐条对应、评�
 
 ---
 
+## 会员空间平台 · 后端依赖约定
+
+会员空间平台后端单（Python / FastAPI）的 `requirements.txt` 与 `pyproject.toml` **必须显式写出**：
+
+- `alembic`（有 `alembic.ini` / `migrations/` 就不能只写在文档里）
+- `psycopg[binary]`（生产 PostgreSQL 16 驱动；连接串形如 `postgresql+psycopg://...`）
+
+测试可以用 SQLite，但依赖清单不能缺这两项。
+
 # 交付索引
 
 这个仓库是**多单累积**的：每张订单一个分支（`order-<订单号>`）、一个 PR，代码都在仓库根目录。
