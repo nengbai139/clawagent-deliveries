@@ -71,8 +71,8 @@ flowchart LR
 
 | 组件 | 镜像（开源） | 采集内容 | 端口 | 部署文件 |
 |---|---|---|---|---|
-| Prometheus | `prom/prometheus:v2.53.1` | 抓取与存储全部指标（30d 保留） | 9090 | `ops/monitoring/docker-compose.yml` |
-| Grafana | `grafana/grafana:11.1.0` | 4 个看板的展示与告警 | 3000 | 同上 + `grafana/provisioning/` |
+| Prometheus | `prom/prometheus:v2.53.1` | 抓取与存储全部指标（30d 保留） | 19090（容器内 9090） | `ops/monitoring/docker-compose.yml` |
+| Grafana | `grafana/grafana:11.1.0` | 4 个看板的展示与告警 | 13000（容器内 3000） | 同上 + `grafana/provisioning/` |
 | node-exporter | `prom/node-exporter:v1.8.2` | 主机 CPU / 内存 / 磁盘 / inode / 网络 / 负载 | 9100 | 同上 |
 | postgres-exporter | `prometheuscommunity/postgres-exporter:v0.15.0` | 连接数 / 慢查询 / 复制延迟 / 表膨胀 / 库大小 | 9187 | 同上 + `prometheus/custom-queries/postgres.yaml` |
 | redis-exporter | `oliver006/redis_exporter:v1.58.0` | Redis 内存 / 命中率 / 阻塞客户端 | 9121 | 同上 |
@@ -282,28 +282,29 @@ flowchart LR
 ## 9. 部署与验收步骤
 
 ```bash
-# 1) 起监控环境（全部在本机）
+# 1) 起监控环境（全部在本机；宿主机 9090/3000 常被占用，映射到 19090/13000）
 cd ops/monitoring
-export GRAFANA_ADMIN_PASSWORD='<运维组自定>'      # 不写进仓库
-export POSTGRES_EXPORTER_DATA_SOURCE_NAME='postgresql://monitor:***@<pg主机>:5432/postgres?sslmode=disable'
-export REDIS_EXPORTER_ADDR='<redis主机>:6379'
 docker compose up -d
 
-# 2) 验证 Prometheus 在抓取
-curl -s http://localhost:9090/api/v1/targets | head -c 400
+# 2) 等两次抓取（间隔 30s）之后，四个面板用的序列都应该有值
+curl -s http://127.0.0.1:19090/api/v1/targets | head -c 400
+curl -sG http://127.0.0.1:19090/api/v1/query --data-urlencode 'query=node_load1'
+curl -sG http://127.0.0.1:19090/api/v1/query --data-urlencode 'query=pg_stat_activity_count'
+curl -sG http://127.0.0.1:19090/api/v1/query --data-urlencode 'query=redis_memory_used_bytes'
+curl -sG http://127.0.0.1:19090/api/v1/query --data-urlencode 'query=sum(rate(msp_http_requests_total[5m]))'
 
-# 3) 验证应用指标端点
-curl -s http://localhost:8000/metrics | head -n 20
+# 3) 应用指标端点（compose 里的 msp-metrics，不是生产进程）
+curl -s http://127.0.0.1:18000/metrics | head -n 20
 
-# 4) 打开 Grafana（http://localhost:3000）→ 左侧「Dashboards」→「会员空间平台」文件夹
+# 4) 打开 Grafana（http://127.0.0.1:13000）→ Dashboards →「会员空间平台」
 ```
 
-> 验收标准 2 要求「4 个面板 JSON 能导入本地 docker compose 监控环境并正常显示数据」。
-> 本仓提供的 compose 通过 provisioning 自动加载这 4 个 JSON；面板 PromQL 引用的指标名
-> 全部来自 §4 清单 ⇒ 用同名指标的采集数据即可显示（无数据时面板显示 `No data`，
-> 属正常现象，不是配置错误）。
-> 离线也能复核：`python3 scripts/generate_fake_traffic.py && python3 scripts/render_panel_screenshots.py`
-> ⇒ 生成与看板一一对应的**虚构数据截图**（见 §10）。
+> 验收标准 2：4 个面板 JSON 由 provisioning 自动加载进这套 compose。
+> Postgres、Redis、node_exporter 和 `msp-metrics` 都在同一个 compose 网络里，
+> Prometheus 抓到的就是面板 PromQL 要用的指标名。计数器会随时间增长，
+> 所以 `rate()` / `histogram_quantile()` 不是 NaN。
+> `docs/ops/screenshots/dashboard_*.png` 是这套环境跑起来之后从 Grafana 截的。
+> SVG 仍由 `scripts/render_panel_screenshots.py` 离线生成，只给没有 Docker 的复核用。
 
 ---
 
@@ -312,7 +313,7 @@ curl -s http://localhost:8000/metrics | head -n 20
 * **虚构流量生成器**：`scripts/generate_fake_traffic.py`
   （固定随机种子 ⇒ 结果可复现；数据全部虚构，不含任何真实个人信息）；
 * **压测脚本（可选）**：`ops/monitoring/load/k6_smoke.js`（k6，对 `/healthz` 与扫码登录 start 接口打流量）；
-* **面板截图**（由同一批看板 JSON + 同一批虚构数据离线渲染）：
+* **面板截图**（PNG 来自跑起来的 Grafana；SVG 是离线对照）：
 
   | 面板 | 截图（SVG / PNG） |
   |---|---|
@@ -321,8 +322,9 @@ curl -s http://localhost:8000/metrics | head -n 20
   | 应用接口 | `docs/ops/screenshots/dashboard_application.svg` / `.png` |
   | 业务概览 | `docs/ops/screenshots/dashboard_business.svg` / `.png` |
 
-* 渲染命令：`python3 scripts/render_panel_screenshots.py`（截图里的曲线即虚构流量，
-  **不是**真实生产数据）。
+* PNG 的取法：`docker compose up -d` 后打开
+  `http://127.0.0.1:13000/d/<uid>?from=now-15m&to=now&kiosk` 截图。
+  SVG 仍可用 `python3 scripts/render_panel_screenshots.py` 离线重画，那不是 Grafana 的画面。
 
 ---
 

@@ -63,16 +63,16 @@ curl -s -X POST http://localhost:3000/api/dashboards/db \
 > 重新生成看板 JSON：`python3 scripts/build_dashboards.py`
 > （校验一致性：`python3 scripts/build_dashboards.py --check`）
 
-## 4. 离线复核（无 Docker 也能看）
+## 4. 截图
+
+`docs/ops/screenshots/dashboard_*.png` 是 `docker compose up -d` 之后，
+从 Grafana（http://127.0.0.1:13000）截的，面板里是 Prometheus 刚抓到的数据。
+同名 SVG 只给没有 Docker 的人对照，由下面两条命令重画，不是验收用的那张图：
 
 ```bash
-python3 scripts/generate_fake_traffic.py    # 生成虚构流量数据
-python3 scripts/render_panel_screenshots.py  # 渲染面板截图 → docs/ops/screenshots/
+python3 scripts/generate_fake_traffic.py
+python3 scripts/render_panel_screenshots.py
 ```
-
-截图由**同一批看板 JSON + 同一批虚构数据**渲染 ⇒ 与 Grafana 里的面板一一对应。
-仓库里同时提供 SVG（矢量，浏览器/GitHub 直接可看）与 PNG（方便贴文档）；
-PNG 由 `scripts/svg_to_png.mjs` 转换（需要一次性安装 Node 依赖，见该文件头部注释）。
 
 ## 5. 告警配置（全部在 Grafana 内部）
 
@@ -90,7 +90,7 @@ Alerting → Alert rules 里，通知渠道用本地方式：
 | Prometheus Targets 全是 down | `docker compose logs prometheus`；检查目标端口与容器网络 |
 | 面板显示 `No data` | 指标名与 PromQL 是否匹配（对照 `metric_catalog.json`）；Prometheus 里 `/api/v1/query` 直接试 |
 | Grafana 无面板 | provisioning 路径是否正确（`/var/lib/grafana/dashboards`）；`docker compose logs grafana` |
-| PG 自定义指标缺失 | 扩展 `pg_stat_statements` / `pgstattuple` 是否已创建；`PG_EXPORTER_EXTEND_QUERY_PATH` 是否挂载成功 |
+| PG 自定义指标缺失 | `PG_EXPORTER_EXTEND_QUERY_PATH` 是否挂上；Postgres 是否已起来 |
 | 应用指标缺失 | 应用是否暴露 `/metrics`；`prometheus.yml` 里 `msp-app` 目标地址是否可达 |
 
 ## 7. 文件

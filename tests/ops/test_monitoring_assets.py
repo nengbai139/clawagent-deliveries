@@ -291,6 +291,30 @@ def test_dashboards_are_in_sync_with_generator_script():
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+
+def test_demo_metrics_cover_dashboard_rates():
+    import importlib.util
+
+    path = REPO_ROOT / "ops" / "monitoring" / "demo" / "metrics_server.py"
+    spec = importlib.util.spec_from_file_location("msp_demo_metrics", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    early = mod.exposition(1700000000)
+    later = mod.exposition(1700000100)
+    for name in (
+        "msp_http_requests_total",
+        "msp_http_request_duration_seconds_bucket",
+        "msp_async_task_total",
+        "msp_business_logins_total",
+        "msp_business_ai_tool_calls_total",
+        "msp_queue_backlog_depth",
+    ):
+        assert name in later
+    assert 'status_class="5xx"' in later
+    assert 'le="+Inf"' in later
+    assert later != early
+
+
 def test_screenshots_exist_for_every_dashboard(dashboards):
     """每个看板都要有对应截图（由同一批 JSON + 虚构流量渲染）。"""
     assert SCREENSHOT_DIR.is_dir()
@@ -396,7 +420,7 @@ def test_prometheus_config_has_no_remote_write_and_no_external_alerting():
         "node-exporter:9100",
         "postgres-exporter:9187",
         "redis-exporter:9121",
-        "host.docker.internal:8000",
+        "msp-metrics:8000",
         "localhost:9090",
     )
     for target in targets:
@@ -414,6 +438,9 @@ def test_compose_only_uses_self_hosted_open_source_images():
         "prom/node-exporter",
         "prometheuscommunity/postgres-exporter",
         "oliver006/redis_exporter",
+        "postgres",
+        "redis",
+        "python",
     )
     for image in images:
         repository = image.rsplit(":", 1)[0]
