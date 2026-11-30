@@ -1,0 +1,9 @@
+$ python3 -m pytest -q test_perf_seed.py
+....................                                                     [100%]
+=============================== warnings summary ===============================
+test_perf_seed.py::test_migrated_schema_matches_spec
+  /data/clawagent/work/clawagent-work-3969029531/test_perf_seed.py:224: SAWarning: Did not recognize type 'vector' of column 'embedding'
+    columns = {c["name"]: c for c in inspector.get_columns(spec.name, schema=schema)}
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+20 passed, 1 warning in 196.12s (0:03:16)

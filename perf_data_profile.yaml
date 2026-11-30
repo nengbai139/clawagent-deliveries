@@ -1,0 +1,212 @@
+# 压测数据分布画像（S4-PERF-001 · 订单 2961）
+#
+# ⚠️ **这个文件的内容会进 `perf_seed_manifest.json` 的 `profile_sha256`**
+#    ⇒ 改一个字 ⇒ 基线哈希就变 ⇒ ⇒ 重置命令会拒绝清库 ⇒ ⇒ 改画像必须
+#    同时重新生成 manifest（`perf_seed.py manifest --freeze`）。
+#
+# 分布口径（贴近真实业务）：
+# - **按月分布**：12 个月带淡旺季权重（不是均匀）；
+# - **长尾**：企业之间的联系人/互动量按 Zipf 形状 ⇒ 少数头部企业贡献大头；
+# - **类别/状态权重**：供需类别、渠道、状态都有明确的业务占比。
+
+profile_version: 1
+
+# 随机种子（所有确定性生成都由它派生 ⇒ 换种子 = 换一套基线）
+seed: 20260901
+
+# 数据的「截止时刻」（生成的业务时间都不晚于它）
+as_of_utc: "2026-11-30T00:00:00+00:00"
+
+# 业务数据的日期区间（含起止日，统一 UTC）
+date_range:
+  start: "2025-12-01"
+  end: "2026-11-30"
+
+# 每篇知识库文档的切片数（2000 篇 × 50 = 100000 条切片，精确值）
+chunk_per_doc: 50
+
+# 冻结的目标数量（验收标准 1：八项精确相等、零容差）
+expected_counts:
+  organizations: 5000
+  contacts: 20000
+  interactions: 500000
+  demand_supply_items: 10000
+  knowledge_documents: 2000
+  document_chunks: 100000
+  events: 1000
+  event_registrations: 50000
+
+distribution:
+  # 12 个月（2025-12 … 2026-11）的权重：年底/年初低、年中与秋季旺季高
+  monthly_weights: [0.55, 0.62, 1.05, 1.18, 1.30, 1.42, 0.95, 0.86, 1.22, 1.08, 1.35, 0.92]
+
+  # ── 租户与场地维度（org_id / site_id）────────────────────────────
+  tenant_org_count: 5
+  tenant_weights: [0.34, 0.26, 0.20, 0.12, 0.08]
+  site_count: 50
+  # 场地权重按 Zipf 衰减 ⇒ 少数大场地承载多数会员企业
+  site_weight_exponent: 0.85
+
+  # ── 企业维度 ────────────────────────────────────────────────────
+  industries:
+    智能制造: 0.16
+    企业服务: 0.14
+    供应链物流: 0.12
+    生物医药: 0.09
+    新材料: 0.08
+    智能硬件: 0.08
+    工业设计: 0.07
+    绿色能源: 0.06
+    文化创意: 0.05
+    跨境贸易: 0.05
+    餐饮连锁: 0.04
+    文旅会展: 0.03
+    数字营销: 0.03
+  member_levels:
+    basic: 0.52
+    silver: 0.27
+    gold: 0.15
+    platinum: 0.06
+  enterprise_status_weights:
+    active: 0.93
+    inactive: 0.07
+  # 企业规模（员工数）区间与偏斜
+  employee_scale:
+    min: 5
+    max: 3000
+    exponent: 2.2
+
+  # ── 联系人长尾 ──────────────────────────────────────────────────
+  # 每家企业的「期望联系人数」λ_i = base + amplitude / (i+1)^exponent
+  contacts:
+    base: 3
+    amplitude: 250
+    exponent: 1.15
+    min_per_enterprise: 1
+    max_per_enterprise: 40
+    status_weights:
+      active: 0.9
+      inactive: 0.1
+    primary_ratio: 0.28
+
+  # ── 互动记录长尾 ────────────────────────────────────────────────
+  interactions:
+    amplitude: 1.0
+    exponent: 1.05
+    max_per_enterprise: 3000
+    contact_link_ratio: 0.95
+    channels:
+      visit: 0.26
+      call: 0.22
+      meeting: 0.18
+      email: 0.20
+      online: 0.14
+    types:
+      supply_demand_match: 0.24
+      visit: 0.18
+      consult: 0.17
+      event_join: 0.13
+      contract_sign: 0.10
+      complaint: 0.06
+      referral: 0.12
+    statuses:
+      planned: 0.12
+      ongoing: 0.10
+      finished: 0.68
+      closed: 0.10
+    amount_ratio: 0.55
+    amount_min_cents: 10000
+    amount_max_cents: 500000000
+
+  # ── 供需条目 ────────────────────────────────────────────────────
+  demand_supply_items:
+    amplitude: 1.0
+    exponent: 0.6
+    max_per_enterprise: 4
+    item_types:
+      supply: 0.46
+      demand: 0.54
+    categories:
+      office_space: 0.18
+      equipment: 0.15
+      staffing: 0.13
+      logistics: 0.12
+      marketing: 0.11
+      software: 0.10
+      training: 0.09
+      raw_material: 0.07
+      exhibition: 0.05
+    statuses:
+      draft: 0.08
+      published: 0.72
+      matched: 0.15
+      expired: 0.05
+    price_ratio: 0.85
+
+  # ── 知识库 ──────────────────────────────────────────────────────
+  knowledge_documents:
+    # 平台级文档（enterprise_id 为空）的比例 ⇒ 平台文档与会员文档混合
+    platform_ratio: 0.58
+    types:
+      sop: 0.36
+      policy: 0.18
+      case: 0.16
+      minutes: 0.14
+      guide: 0.16
+    categories:
+      运营手册: 0.30
+      招商政策: 0.22
+      会员服务: 0.18
+      空间运营: 0.14
+      行业案例: 0.09
+      合规制度: 0.07
+    statuses:
+      draft: 0.10
+      published: 0.82
+      archived: 0.08
+    version_max: 6
+
+  # ── 活动与报名 ──────────────────────────────────────────────────
+  events:
+    platform_ratio: 0.72
+    types:
+      member_day: 0.24
+      seminar: 0.22
+      roadshow: 0.18
+      training: 0.18
+      exhibition: 0.18
+    statuses:
+      preparing: 0.18
+      open: 0.42
+      ongoing: 0.12
+      finished: 0.24
+      cancelled: 0.04
+    capacity_min: 30
+    capacity_max: 600
+    registration:
+      amplitude: 1.0
+      exponent: 1.1
+      max_per_event: 800
+      statuses:
+        registered: 0.46
+        attended: 0.38
+        absent: 0.08
+        cancelled: 0.08
+      checkin_ratio: 0.38
+      sources:
+        miniprogram: 0.42
+        app: 0.24
+        web: 0.14
+        offline: 0.12
+        referral: 0.08
+
+  # ── 虚构词库（**不含任何真实企业/个人信息**）──────────────────────
+  lexicon:
+    company_prefixes: [示例, 测试, 占位]
+    cities: [示例市, 测试市, 占位市]
+    districts: [示例区, 测试区, 占位区]
+    streets: [虚构路, 示例路, 占位路]
+    titles: [运营负责人, 市场总监, 商务经理, 技术负责人, 采购主管, 渠道经理, 行政主管, 总经理助理]
+    units: [个, 套, 张, 人天, 场, 批]
+    doc_topics: [访客接待流程, 入驻办理流程, 供需撮合流程, 会员权益说明, 场地使用规范, 活动执行手册]
+    event_topics: [供需对接专场, 行业分享会, 会员开放日, 招商说明会, 供需展销会]

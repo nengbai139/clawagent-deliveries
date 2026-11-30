@@ -4,6 +4,9 @@ uvicorn[standard]>=0.27
 sqlalchemy>=2.0
 redis>=5.0
 pydantic>=2.5
+# 压测数据准备（订单 2961）：PostgreSQL 16 驱动 + 分布画像
+psycopg[binary]>=3.1
+pyyaml>=6.0
 
 # 测试依赖
 pytest>=8.0

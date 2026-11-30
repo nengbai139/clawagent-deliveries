@@ -1,0 +1,9 @@
+$ psql "$PERF_DATABASE_URL" -Atc "TABLE perf.v_counts"
+events|1000
+knowledge_documents|2000
+organizations|5000
+demand_supply_items|10000
+contacts|20000
+event_registrations|50000
+document_chunks|100000
+interactions|500000

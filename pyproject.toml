@@ -13,6 +13,9 @@ dependencies = [
     "sqlalchemy>=2.0",
     "redis>=5.0",
     "pydantic>=2.5",
+    # 压测数据准备（订单 2961）：PostgreSQL 16 驱动 + 分布画像
+    "psycopg[binary]>=3.1",
+    "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
@@ -23,10 +26,10 @@ test = [
 ]
 
 [tool.setuptools]
-packages = ["app"]
+packages = ["app", "app.perf"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "test_perf_seed.py"]
 pythonpath = ["."]
 addopts = "-ra"
 filterwarnings = ["ignore::DeprecationWarning"]

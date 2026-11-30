@@ -1,0 +1,313 @@
+{
+  "checks": [
+    {
+      "actual": 5000,
+      "check": "count_equals_expected",
+      "expected": 5000,
+      "object": "organizations",
+      "passed": true
+    },
+    {
+      "actual": 5000,
+      "check": "active_equals_total",
+      "expected": 5000,
+      "object": "organizations",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "check": "no_orphan_rows",
+      "expected": 0,
+      "object": "organizations",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "check": "pii_hit_count_is_zero",
+      "expected": 0,
+      "object": "organizations",
+      "passed": true
+    },
+    {
+      "actual": 20000,
+      "check": "count_equals_expected",
+      "expected": 20000,
+      "object": "contacts",
+      "passed": true
+    },
+    {
+      "actual": 20000,
+      "check": "active_equals_total",
+      "expected": 20000,
+      "object": "contacts",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "check": "no_orphan_rows",
+      "expected": 0,
+      "object": "contacts",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "check": "pii_hit_count_is_zero",
+      "expected": 0,
+      "object": "contacts",
+      "passed": true
+    },
+    {
+      "actual": 500000,
+      "check": "count_equals_expected",
+      "expected": 500000,
+      "object": "interactions",
+      "passed": true
+    },
+    {
+      "actual": 500000,
+      "check": "active_equals_total",
+      "expected": 500000,
+      "object": "interactions",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "check": "no_orphan_rows",
+      "expected": 0,
+      "object": "interactions",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "check": "pii_hit_count_is_zero",
+      "expected": 0,
+      "object": "interactions",
+      "passed": true
+    },
+    {
+      "actual": 10000,
+      "check": "count_equals_expected",
+      "expected": 10000,
+      "object": "demand_supply_items",
+      "passed": true
+    },
+    {
+      "actual": 10000,
+      "check": "active_equals_total",
+      "expected": 10000,
+      "object": "demand_supply_items",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "check": "no_orphan_rows",
+      "expected": 0,
+      "object": "demand_supply_items",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "check": "pii_hit_count_is_zero",
+      "expected": 0,
+      "object": "demand_supply_items",
+      "passed": true
+    },
+    {
+      "actual": 2000,
+      "check": "count_equals_expected",
+      "expected": 2000,
+      "object": "knowledge_documents",
+      "passed": true
+    },
+    {
+      "actual": 2000,
+      "check": "active_equals_total",
+      "expected": 2000,
+      "object": "knowledge_documents",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "check": "no_orphan_rows",
+      "expected": 0,
+      "object": "knowledge_documents",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "check": "pii_hit_count_is_zero",
+      "expected": 0,
+      "object": "knowledge_documents",
+      "passed": true
+    },
+    {
+      "actual": 100000,
+      "check": "count_equals_expected",
+      "expected": 100000,
+      "object": "document_chunks",
+      "passed": true
+    },
+    {
+      "actual": 100000,
+      "check": "active_equals_total",
+      "expected": 100000,
+      "object": "document_chunks",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "check": "no_orphan_rows",
+      "expected": 0,
+      "object": "document_chunks",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "check": "pii_hit_count_is_zero",
+      "expected": 0,
+      "object": "document_chunks",
+      "passed": true
+    },
+    {
+      "actual": 1000,
+      "check": "count_equals_expected",
+      "expected": 1000,
+      "object": "events",
+      "passed": true
+    },
+    {
+      "actual": 1000,
+      "check": "active_equals_total",
+      "expected": 1000,
+      "object": "events",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "check": "no_orphan_rows",
+      "expected": 0,
+      "object": "events",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "check": "pii_hit_count_is_zero",
+      "expected": 0,
+      "object": "events",
+      "passed": true
+    },
+    {
+      "actual": 50000,
+      "check": "count_equals_expected",
+      "expected": 50000,
+      "object": "event_registrations",
+      "passed": true
+    },
+    {
+      "actual": 50000,
+      "check": "active_equals_total",
+      "expected": 50000,
+      "object": "event_registrations",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "check": "no_orphan_rows",
+      "expected": 0,
+      "object": "event_registrations",
+      "passed": true
+    },
+    {
+      "actual": 0,
+      "check": "pii_hit_count_is_zero",
+      "expected": 0,
+      "object": "event_registrations",
+      "passed": true
+    }
+  ],
+  "columns": [
+    {
+      "active_count": 5000,
+      "expected_count": 5000,
+      "object": "organizations",
+      "orphan_count": 0,
+      "pii_hit_count": 0,
+      "table_sha256": "78e6dae5b00a0d27d03b40d63210e8d1a6f7ef78c321a24809ae1b3591cf8a18",
+      "total_count": 5000
+    },
+    {
+      "active_count": 20000,
+      "expected_count": 20000,
+      "object": "contacts",
+      "orphan_count": 0,
+      "pii_hit_count": 0,
+      "table_sha256": "5d223d3fc0046b7725fc8d723a4e32aae17e50af58962a0e47f90f72de490939",
+      "total_count": 20000
+    },
+    {
+      "active_count": 500000,
+      "expected_count": 500000,
+      "object": "interactions",
+      "orphan_count": 0,
+      "pii_hit_count": 0,
+      "table_sha256": "dbad92530f3893d894f8f368e64f198094dd27a0e462c38a205adad5015c0821",
+      "total_count": 500000
+    },
+    {
+      "active_count": 10000,
+      "expected_count": 10000,
+      "object": "demand_supply_items",
+      "orphan_count": 0,
+      "pii_hit_count": 0,
+      "table_sha256": "6cfb70f11875d99873f19df356845c21be9a7942286fb7bd82496d045c2b9f81",
+      "total_count": 10000
+    },
+    {
+      "active_count": 2000,
+      "expected_count": 2000,
+      "object": "knowledge_documents",
+      "orphan_count": 0,
+      "pii_hit_count": 0,
+      "table_sha256": "7d2cf4828985c41c12a74317cfe895d16018bfbba1c03fded941ea4638e950d1",
+      "total_count": 2000
+    },
+    {
+      "active_count": 100000,
+      "expected_count": 100000,
+      "object": "document_chunks",
+      "orphan_count": 0,
+      "pii_hit_count": 0,
+      "table_sha256": "7a9b4a71645c08d305a74f489b95408f35811c1dec9d6c2907029dfad2875f82",
+      "total_count": 100000
+    },
+    {
+      "active_count": 1000,
+      "expected_count": 1000,
+      "object": "events",
+      "orphan_count": 0,
+      "pii_hit_count": 0,
+      "table_sha256": "211669ff901d76682e3664506dcb5105ce23a618980c4662e8d31ffc487f1b59",
+      "total_count": 1000
+    },
+    {
+      "active_count": 50000,
+      "expected_count": 50000,
+      "object": "event_registrations",
+      "orphan_count": 0,
+      "pii_hit_count": 0,
+      "table_sha256": "91d23b7200bf6c16a9787b12f73cbfbff27de644cac7cd9fdcf62fe4f0ad31ef",
+      "total_count": 50000
+    }
+  ],
+  "dataset_sha256": "3abeb357b8896b08cf16f472969f5c4c99896892002f44b8c4cc4848cca90f58",
+  "elapsed_seconds": 42.953,
+  "environment": "perf",
+  "failed_checks": 0,
+  "generated_at": "2026-11-30T10:21:30.524787+00:00",
+  "pii_hit_count": 0,
+  "profile_sha256": "70dadb150b2b38e23e8768ff26717718ea95457e5e6ee0e3c3781abe346da2f1",
+  "schema": "perf",
+  "schema_revision": "0001_perf_schema",
+  "seed": 20260901,
+  "total_rows": 688000
+}
