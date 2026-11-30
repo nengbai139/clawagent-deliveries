@@ -22,8 +22,13 @@ test = [
     "fakeredis>=2.21",
 ]
 
-[tool.setuptools]
-packages = ["app"]
+[tool.setuptools.packages.find]
+# ⚠️ **为什么用自动发现而不是写死列表**（2026-11-30，订单 #2889）：
+#   这个交付仓库是**多单累积**的 ⇒ 每单分支带的包**不一样**（订单 2968 有
+#   `app.iam.*` / `app.api.iam.*`，订单 2889 又有 `app.crm.*` / `app.api.crm.*`）
+#   ⇒ ⇒ 写死 `packages = ["app"]` ⇒ **子包根本不会被打进安装包**
+#   （只有顶层 `app`）⇒ ⇒ 改成**自动发现** ⇒ 一份通用、新单不用改配置。
+include = ["app*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
