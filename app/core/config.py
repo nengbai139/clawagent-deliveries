@@ -22,6 +22,21 @@ ENV_QR_SKIP_TOTP = "APP_QR_LOGIN_SKIP_TOTP"
 ENV_QR_FORCE_TOTP = "APP_QR_LOGIN_FORCE_TOTP"
 ENV_QR_ALLOWLIST = "APP_QR_REDIRECT_ALLOWLIST"
 
+# 报备域（S6-REF-007）相关配置：规则版本、每日限流、保护期、报备日切分
+ENV_REF_RULES_VERSION = "APP_REF_RULES_VERSION"
+ENV_REF_DAILY_REPORT_LIMIT = "APP_REF_DAILY_REPORT_LIMIT"
+ENV_REF_PROTECTION_PERIOD_DAYS = "APP_REF_PROTECTION_PERIOD_DAYS"
+ENV_REF_DAY_START_OFFSET_HOURS = "APP_REF_DAY_START_OFFSET_HOURS"
+
+# 报备规则的当前版本（报备方已同意的版本与之不一致 ⇒ 409 RULE_REACCEPT_REQUIRED）
+DEFAULT_REF_RULES_VERSION = "2026-01"
+# 每个报备方每天最多提交多少单报备
+DEFAULT_REF_DAILY_REPORT_LIMIT = 20
+# 受理成功后的保护期天数
+DEFAULT_REF_PROTECTION_PERIOD_DAYS = 30
+# 报备日按 UTC 往前推多少小时切分（8 ⇒ 北京时间 00:00 切日）
+DEFAULT_REF_DAY_START_OFFSET_HOURS = 8
+
 
 def _env_bool(name: str, default: bool) -> bool:
     raw = os.getenv(name)
@@ -92,6 +107,15 @@ class Settings:
     qr_login_force_totp: bool = False
     # redirect_uri 白名单（逗号分隔），为空时 fail-closed
     qr_redirect_allowlist: tuple[str, ...] = ()
+    # ---- 报备域（S6-REF-007）----
+    # 平台当前的报备规则版本
+    ref_rules_version: str = DEFAULT_REF_RULES_VERSION
+    # 每个报备方每天最多提交多少单（超出 ⇒ 429）
+    ref_daily_report_limit: int = DEFAULT_REF_DAILY_REPORT_LIMIT
+    # 受理成功后的保护期天数
+    ref_protection_period_days: int = DEFAULT_REF_PROTECTION_PERIOD_DAYS
+    # 报备日切分（UTC 往前推多少小时 ⇒ 8 = 北京时间 00:00 切日）
+    ref_day_start_offset_hours: int = DEFAULT_REF_DAY_START_OFFSET_HOURS
 
     @property
     def is_production(self) -> bool:
@@ -118,6 +142,18 @@ class Settings:
             qr_login_skip_totp=_env_bool(ENV_QR_SKIP_TOTP, False),
             qr_login_force_totp=_env_bool(ENV_QR_FORCE_TOTP, False),
             qr_redirect_allowlist=allowlist,
+            ref_rules_version=os.getenv(
+                ENV_REF_RULES_VERSION, DEFAULT_REF_RULES_VERSION
+            ),
+            ref_daily_report_limit=_env_int(
+                ENV_REF_DAILY_REPORT_LIMIT, DEFAULT_REF_DAILY_REPORT_LIMIT
+            ),
+            ref_protection_period_days=_env_int(
+                ENV_REF_PROTECTION_PERIOD_DAYS, DEFAULT_REF_PROTECTION_PERIOD_DAYS
+            ),
+            ref_day_start_offset_hours=_env_int(
+                ENV_REF_DAY_START_OFFSET_HOURS, DEFAULT_REF_DAY_START_OFFSET_HOURS
+            ),
         )
 
     def with_overrides(self, **kwargs) -> "Settings":

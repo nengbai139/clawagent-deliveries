@@ -10,18 +10,24 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from app.api.iam.auth import login as login_routes
 from app.api.iam.auth import totp as totp_routes
 from app.api.iam.auth import qr as qr_routes
 from app.api.iam.me import identities as identity_routes
+from app.api.ref import reports as ref_routes
 from app.core.config import Settings
 from app.core.config import validate_settings
 from app.core.db import build_engine, build_session_factory, create_all, require_migrated
+from app.core.errors import error_body
 from app.core.redis_client import build_redis_client
 from app.iam.auth.qr.registry import ProviderRegistry
 from app.iam.auth.totp import NotImplementedTotpVerifier
+from app.ref.attribution import StubAttributionService
+from app.ref.identity import StubReporterIdentityProvider
+from app.ref.service import RefError
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -34,6 +40,8 @@ def create_app(
     redis_client=None,
     providers: list | None = None,
     totp_verifier=None,
+    reporter_identity_provider=None,
+    attribution_service=None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
 
@@ -70,11 +78,28 @@ def create_app(
     app.state.redis = redis_client if redis_client is not None else build_redis_client(settings.redis_url)
     app.state.qr_providers = ProviderRegistry(providers or [])
     app.state.totp_verifier = totp_verifier or NotImplementedTotpVerifier()
+    # ---- 报备域（S6-REF-007）----
+    # 报备方身份来自**统一身份模块（S2-IAM）**；本单先用接口桩
+    # （`StubReporterIdentityProvider` 校验平台签发的 access_token）⇒
+    # S2-IAM 的接口定稿后换成真实实现即可，接口层/业务层不用改。
+    app.state.ref_identity_provider = reporter_identity_provider or (
+        StubReporterIdentityProvider(secret=settings.token_secret)
+    )
+    # 归属判定服务同样先用接口桩（对接点见 docs/orders/2913.md）。
+    app.state.ref_attribution_service = attribution_service or StubAttributionService()
+
+    @app.exception_handler(RefError)
+    async def _ref_error_handler(request: Request, exc: RefError):
+        """业务错误 ⇒ 机器可读的 {"code", "message"}（与 app/core/errors.py 同形）。"""
+        return JSONResponse(
+            status_code=exc.http_status, content=error_body(exc.code, exc.message)
+        )
 
     app.include_router(login_routes.router)
     app.include_router(totp_routes.router)
     app.include_router(qr_routes.router)
     app.include_router(identity_routes.router)
+    app.include_router(ref_routes.router)
 
     @app.get("/healthz", tags=["ops"])
     def healthz():
