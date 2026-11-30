@@ -1,7 +1,7 @@
 # 故障注入运行记录（订单 2963）
 # 命令：BASE_URL=http://127.0.0.1:18090 RUN_MODE=test_env STAGE_PLAN=30s:10 \
 #       /tmp/k6bin/k6 run /tmp/member-list-fail-threshold.js
-# 生成时间(UTC)：2026-11-30T13:05:22Z
+# 生成时间(UTC)：2026-11-30T14:05:02Z
 
 
          /\      Grafana   /‾‾/  
@@ -17,7 +17,7 @@
      scenarios: (100.00%) 1 scenario, 10 max VUs, 1m0s max duration (incl. graceful stop):
               * member_list_read: Up to 10 looping VUs for 30s over 1 stages (gracefulRampDown: 30s, exec: default, gracefulStop: 30s)
 
-time="2026-11-30T21:05:22+08:00" level=info msg="setup 校验通过：base=http://<redacted-host> industry=智能制造 lifecycle=active keyword_enterprise=虚构天穹工业机器人有限公司 keyword_contact=吴文博（虚构） total_pages=25" source=console
+time="2026-11-30T22:05:02+08:00" level=info msg="setup 校验通过：base=http://<redacted-host> industry=智能制造 lifecycle=active keyword_enterprise=虚构天穹工业机器人有限公司 keyword_contact=吴文博（虚构） total_pages=25" source=console
 
 running (0m01.0s), 00/10 VUs, 0 complete and 0 interrupted iterations
 member_list_read   [   3% ] 00/10 VUs  01.0s/30.0s
@@ -116,23 +116,22 @@ member_list_read   [ 100% ] 09/10 VUs  30.0s/30.0s
    ✓ http_req_failed{request_type:default_list} 阈值 rate<0.005 => pass
    ✗ http_req_duration{request_type:filter_industry_lifecycle} 阈值 p(95)<1 => fail
    ✓ http_req_failed{request_type:filter_industry_lifecycle} 阈值 rate<0.005 => pass
-   ✓ http_req_duration{request_type:search_enterprise_name} 阈值 p(95)<1 => pass
+   ✗ http_req_duration{request_type:search_enterprise_name} 阈值 p(95)<1 => fail
    ✓ http_req_failed{request_type:search_enterprise_name} 阈值 rate<0.005 => pass
    ✗ http_req_duration{request_type:search_contact_name} 阈值 p(95)<1 => fail
    ✓ http_req_failed{request_type:search_contact_name} 阈值 rate<0.005 => pass
 
   分组统计：
    request_type                       samples   p95(ms)      error_rate
-   overall                           546        1.41985275     0
-   default_list                     135    1.512     0
-   filter_industry_lifecycle        135    1.164     0
-   search_enterprise_name           135    0.973     0
-   search_contact_name              135    1.007     0
+   overall                           546        1.49767     0
+   default_list                     135    1.589     0
+   filter_industry_lifecycle        135    1.215     0
+   search_enterprise_name           135    1.014     0
+   search_contact_name              135    1.039     0
    总体结论：fail
-time="2026-11-30T21:05:52+08:00" level=error msg="failed to handle the end-of-test summary" error="Could not save some summary information:\n\t- could not open '/tmp/member-list-fault-run/member-list-summary.json': open /tmp/member-list-fault-run/member-list-summary.json: no such file or directory"
 
 running (0m30.2s), 00/10 VUs, 135 complete and 0 interrupted iterations
 member_list_read ✓ [ 100% ] 00/10 VUs  30s
-time="2026-11-30T21:05:53+08:00" level=error msg="thresholds on metrics 'http_req_duration, http_req_duration{request_type:default_list}, http_req_duration{request_type:filter_industry_lifecycle}, http_req_duration{request_type:search_contact_name}' have been crossed"
+time="2026-11-30T22:05:33+08:00" level=error msg="thresholds on metrics 'http_req_duration, http_req_duration{request_type:default_list}, http_req_duration{request_type:filter_industry_lifecycle}, http_req_duration{request_type:search_contact_name}, http_req_duration{request_type:search_enterprise_name}' have been crossed"
 
 # k6 退出码：99（期望非零）

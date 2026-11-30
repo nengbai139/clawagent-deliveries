@@ -1,10 +1,11 @@
-== 运行参数 ==
-BASE_URL=http://127.0.0.1:18090
-RUN_MODE=test_env  STAGE_PLAN=20s:10  THINK_TIME_S=1
-PAGE_SIZE=20  MAX_PAGE=20  SEED_VERSION=n/a
-GIT_COMMIT=4eae911
-== 运行 k6 ==
-/tmp/k6bin/k6 run --out json=/tmp/member-list-raw.jsonl --system-tags=status,method,url,error,error_code,scenario,expected_response -e BASE_URL='http://127.0.0.1:18090' -e RUN_MODE='test_env' -e STAGE_PLAN='20s:10' -e PAGE_SIZE='20' -e MAX_PAGE='20' -e THINK_TIME_S='1' -e SEED_VERSION='n/a' -e GIT_COMMIT='4eae911' -e K6_VERSION='k6 v0.54.0 (commit/baba871c8a, go1.23.1, linux/arm64)' -e RUN_ID='run-20261130T130252Z' -e OUTPUT_DIR='/tmp/smoke2' perf/member-list/member-space-members.k6.js
+# 订单 2963 · 会员列表压测运行记录
+# BASE_URL=http://127.0.0.1:18081
+# RUN_MODE=mock  STAGE_PLAN=30s:10  THINK_TIME_S=1
+# PAGE_SIZE=20  MAX_PAGE=20  SEED_VERSION=members.seed.v1
+# GIT_COMMIT=61dda98  K6_VERSION=k6 v0.54.0 (commit/baba871c8a, go1.23.1, linux/arm64)  RUN_ID=run-20261130T140429Z
+# 命令：k6 run --out json="${RAW_DIR}/member-list-raw.jsonl" --system-tags=status,method,url,error,error_code,scenario,expected_response -e BASE_URL='http://127.0.0.1:18081' -e RUN_MODE='mock' -e STAGE_PLAN='30s:10' -e PAGE_SIZE='20' -e MAX_PAGE='20' -e THINK_TIME_S='1' -e SEED_VERSION='members.seed.v1' -e GIT_COMMIT='61dda98' -e K6_VERSION='k6 v0.54.0 (commit/baba871c8a, go1.23.1, linux/arm64)' -e RUN_ID='run-20261130T140429Z' -e OUTPUT_DIR='/tmp/mock-smoke' perf/member-list/member-space-members.k6.js
+# 开始时间(UTC)：2026-11-30T14:04:29Z
+
 
          /\      Grafana   /‾‾/  
     /\  /  \     |\  __   /  /   
@@ -14,72 +15,105 @@ GIT_COMMIT=4eae911
 
      execution: local
         script: perf/member-list/member-space-members.k6.js
-        output: json (/tmp/member-list-raw.jsonl)
+        output: json (/dev/shm/member-list-raw.jsonl)
 
-     scenarios: (100.00%) 1 scenario, 10 max VUs, 50s max duration (incl. graceful stop):
-              * member_list_read: Up to 10 looping VUs for 20s over 1 stages (gracefulRampDown: 30s, exec: default, gracefulStop: 30s)
+     scenarios: (100.00%) 1 scenario, 10 max VUs, 1m0s max duration (incl. graceful stop):
+              * member_list_read: Up to 10 looping VUs for 30s over 1 stages (gracefulRampDown: 30s, exec: default, gracefulStop: 30s)
 
-time="2026-11-30T21:02:52+08:00" level=info msg="setup 校验通过：base=http://<redacted-host> industry=智能制造 lifecycle=active keyword_enterprise=虚构天穹工业机器人有限公司 keyword_contact=吴文博（虚构） total_pages=25" source=console
+time="2026-11-30T22:04:29+08:00" level=info msg="setup 校验通过：base=http://<redacted-host> industry=智能制造 lifecycle=active keyword_enterprise=虚构天穹工业机器人有限公司 keyword_contact=吴文博（虚构） total_pages=25" source=console
 
-running (01.0s), 00/10 VUs, 0 complete and 0 interrupted iterations
-member_list_read   [   5% ] 00/10 VUs  01.0s/20.0s
+running (0m01.0s), 00/10 VUs, 0 complete and 0 interrupted iterations
+member_list_read   [   3% ] 00/10 VUs  00.8s/30.0s
 
-running (02.0s), 00/10 VUs, 0 complete and 0 interrupted iterations
-member_list_read   [  10% ] 00/10 VUs  02.0s/20.0s
+running (0m02.0s), 00/10 VUs, 0 complete and 0 interrupted iterations
+member_list_read   [   6% ] 00/10 VUs  01.8s/30.0s
 
-running (03.0s), 01/10 VUs, 0 complete and 0 interrupted iterations
-member_list_read   [  15% ] 01/10 VUs  03.0s/20.0s
+running (0m03.0s), 00/10 VUs, 0 complete and 0 interrupted iterations
+member_list_read   [   9% ] 00/10 VUs  02.8s/30.0s
 
-running (04.0s), 01/10 VUs, 1 complete and 0 interrupted iterations
-member_list_read   [  20% ] 01/10 VUs  04.0s/20.0s
+running (0m04.0s), 01/10 VUs, 0 complete and 0 interrupted iterations
+member_list_read   [  13% ] 01/10 VUs  03.8s/30.0s
 
-running (05.0s), 02/10 VUs, 2 complete and 0 interrupted iterations
-member_list_read   [  25% ] 02/10 VUs  05.0s/20.0s
+running (0m05.0s), 01/10 VUs, 1 complete and 0 interrupted iterations
+member_list_read   [  16% ] 01/10 VUs  04.8s/30.0s
 
-running (06.0s), 02/10 VUs, 4 complete and 0 interrupted iterations
-member_list_read   [  30% ] 02/10 VUs  06.0s/20.0s
+running (0m06.0s), 01/10 VUs, 2 complete and 0 interrupted iterations
+member_list_read   [  19% ] 01/10 VUs  05.8s/30.0s
 
-running (07.0s), 03/10 VUs, 6 complete and 0 interrupted iterations
-member_list_read   [  35% ] 03/10 VUs  07.0s/20.0s
+running (0m07.0s), 02/10 VUs, 3 complete and 0 interrupted iterations
+member_list_read   [  23% ] 02/10 VUs  06.8s/30.0s
 
-running (08.0s), 03/10 VUs, 9 complete and 0 interrupted iterations
-member_list_read   [  40% ] 03/10 VUs  08.0s/20.0s
+running (0m08.0s), 02/10 VUs, 5 complete and 0 interrupted iterations
+member_list_read   [  26% ] 02/10 VUs  07.8s/30.0s
 
-running (09.0s), 04/10 VUs, 12 complete and 0 interrupted iterations
-member_list_read   [  45% ] 04/10 VUs  09.0s/20.0s
+running (0m09.0s), 02/10 VUs, 7 complete and 0 interrupted iterations
+member_list_read   [  29% ] 02/10 VUs  08.8s/30.0s
 
-running (10.0s), 04/10 VUs, 16 complete and 0 interrupted iterations
-member_list_read   [  50% ] 04/10 VUs  10.0s/20.0s
+running (0m10.0s), 03/10 VUs, 9 complete and 0 interrupted iterations
+member_list_read   [  33% ] 03/10 VUs  09.8s/30.0s
 
-running (11.0s), 05/10 VUs, 20 complete and 0 interrupted iterations
-member_list_read   [  55% ] 05/10 VUs  11.0s/20.0s
+running (0m11.0s), 03/10 VUs, 11 complete and 0 interrupted iterations
+member_list_read   [  36% ] 03/10 VUs  10.8s/30.0s
 
-running (12.0s), 05/10 VUs, 25 complete and 0 interrupted iterations
-member_list_read   [  60% ] 05/10 VUs  12.0s/20.0s
+running (0m12.0s), 03/10 VUs, 14 complete and 0 interrupted iterations
+member_list_read   [  39% ] 03/10 VUs  11.8s/30.0s
 
-running (13.0s), 06/10 VUs, 30 complete and 0 interrupted iterations
-member_list_read   [  65% ] 06/10 VUs  13.0s/20.0s
+running (0m13.0s), 04/10 VUs, 17 complete and 0 interrupted iterations
+member_list_read   [  43% ] 04/10 VUs  12.8s/30.0s
 
-running (14.0s), 06/10 VUs, 36 complete and 0 interrupted iterations
-member_list_read   [  70% ] 06/10 VUs  14.0s/20.0s
+running (0m14.0s), 04/10 VUs, 20 complete and 0 interrupted iterations
+member_list_read   [  46% ] 04/10 VUs  13.8s/30.0s
 
-running (15.0s), 07/10 VUs, 42 complete and 0 interrupted iterations
-member_list_read   [  75% ] 07/10 VUs  15.0s/20.0s
+running (0m15.0s), 04/10 VUs, 24 complete and 0 interrupted iterations
+member_list_read   [  49% ] 04/10 VUs  14.8s/30.0s
 
-running (16.0s), 07/10 VUs, 49 complete and 0 interrupted iterations
-member_list_read   [  80% ] 07/10 VUs  16.0s/20.0s
+running (0m16.0s), 05/10 VUs, 28 complete and 0 interrupted iterations
+member_list_read   [  53% ] 05/10 VUs  15.8s/30.0s
 
-running (17.0s), 08/10 VUs, 56 complete and 0 interrupted iterations
-member_list_read   [  85% ] 08/10 VUs  17.0s/20.0s
+running (0m17.0s), 05/10 VUs, 32 complete and 0 interrupted iterations
+member_list_read   [  56% ] 05/10 VUs  16.8s/30.0s
 
-running (18.0s), 08/10 VUs, 64 complete and 0 interrupted iterations
-member_list_read   [  90% ] 08/10 VUs  18.0s/20.0s
+running (0m18.0s), 05/10 VUs, 37 complete and 0 interrupted iterations
+member_list_read   [  59% ] 05/10 VUs  17.8s/30.0s
 
-running (19.0s), 09/10 VUs, 72 complete and 0 interrupted iterations
-member_list_read   [  95% ] 09/10 VUs  19.0s/20.0s
+running (0m19.0s), 06/10 VUs, 42 complete and 0 interrupted iterations
+member_list_read   [  63% ] 06/10 VUs  18.8s/30.0s
 
-running (20.0s), 09/10 VUs, 81 complete and 0 interrupted iterations
-member_list_read   [ 100% ] 09/10 VUs  20.0s/20.0s
+running (0m20.0s), 06/10 VUs, 46 complete and 0 interrupted iterations
+member_list_read   [  66% ] 06/10 VUs  19.8s/30.0s
+
+running (0m21.0s), 06/10 VUs, 52 complete and 0 interrupted iterations
+member_list_read   [  69% ] 06/10 VUs  20.8s/30.0s
+
+running (0m22.0s), 07/10 VUs, 58 complete and 0 interrupted iterations
+member_list_read   [  73% ] 07/10 VUs  21.8s/30.0s
+
+running (0m23.0s), 07/10 VUs, 63 complete and 0 interrupted iterations
+member_list_read   [  76% ] 07/10 VUs  22.8s/30.0s
+
+running (0m24.0s), 07/10 VUs, 70 complete and 0 interrupted iterations
+member_list_read   [  79% ] 07/10 VUs  23.8s/30.0s
+
+running (0m25.0s), 08/10 VUs, 77 complete and 0 interrupted iterations
+member_list_read   [  83% ] 08/10 VUs  24.8s/30.0s
+
+running (0m26.0s), 08/10 VUs, 83 complete and 0 interrupted iterations
+member_list_read   [  86% ] 08/10 VUs  25.8s/30.0s
+
+running (0m27.0s), 08/10 VUs, 91 complete and 0 interrupted iterations
+member_list_read   [  89% ] 08/10 VUs  26.8s/30.0s
+
+running (0m28.0s), 09/10 VUs, 99 complete and 0 interrupted iterations
+member_list_read   [  93% ] 09/10 VUs  27.8s/30.0s
+
+running (0m29.0s), 09/10 VUs, 105 complete and 0 interrupted iterations
+member_list_read   [  96% ] 09/10 VUs  28.8s/30.0s
+
+running (0m30.0s), 09/10 VUs, 114 complete and 0 interrupted iterations
+member_list_read   [  99% ] 09/10 VUs  29.8s/30.0s
+
+running (0m31.0s), 03/10 VUs, 123 complete and 0 interrupted iterations
+member_list_read ↓ [ 100% ] 10/10 VUs  30s
 
   阈值判定（总体 + 四类分组）：
    ✓ http_req_duration 阈值 p(95)<1000 => pass
@@ -95,22 +129,15 @@ member_list_read   [ 100% ] 09/10 VUs  20.0s/20.0s
 
   分组统计：
    request_type                       samples   p95(ms)      error_rate
-   overall                           366        1.389183     0
-   default_list                     90    1.435     0
-   filter_industry_lifecycle        90    1.192     0
-   search_enterprise_name           90    0.992     0
-   search_contact_name              90    1.027     0
+   overall                           509        41.835306     0
+   default_list                     126    0.988     0
+   filter_industry_lifecycle        126    42.264     0
+   search_enterprise_name           126    41.803     0
+   search_contact_name              126    41.833     0
    总体结论：pass
 
-running (20.1s), 00/10 VUs, 90 complete and 0 interrupted iterations
-member_list_read ✓ [ 100% ] 00/10 VUs  20s
-k6 退出码：0
-已整理逐请求记录：360 条 → /tmp/smoke2/member-list-metrics.jsonl（跳过 setup 探测 6 条、其它指标点 3706 条）
-汇总已写回真实退出码：0（起 2026-11-30T13:02:52Z / 止 2026-11-30T13:03:12Z）
-已生成报告：/tmp/smoke2/member-list-report.md
-== 结果文件 ==
--rw-r--r-- 1 clawagent clawagent 140177 Nov 30 21:03 /tmp/smoke2/member-list-metrics.jsonl
--rw-r--r-- 1 clawagent clawagent   3579 Nov 30 21:03 /tmp/smoke2/member-list-report.md
--rw-r--r-- 1 clawagent clawagent   4548 Nov 30 21:03 /tmp/smoke2/member-list-run.log
--rw-r--r-- 1 clawagent clawagent   3556 Nov 30 21:03 /tmp/smoke2/member-list-summary.json
-exit=0
+running (0m31.3s), 00/10 VUs, 126 complete and 0 interrupted iterations
+member_list_read ✓ [ 100% ] 00/10 VUs  30s
+
+# 结束时间(UTC)：2026-11-30T14:05:02Z
+# k6 退出码：0

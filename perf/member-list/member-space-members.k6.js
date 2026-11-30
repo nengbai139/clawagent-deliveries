@@ -39,7 +39,7 @@ const GIT_COMMIT = __ENV.GIT_COMMIT || 'unknown';
 const TEST_TOKEN = __ENV.TEST_TOKEN || '';
 const TEST_ACCOUNT = __ENV.TEST_ACCOUNT || '';
 const TEST_PASSWORD = __ENV.TEST_PASSWORD || '';
-const REQUEST_TIMEOUT = (__ENV.REQUEST_TIMEOUT || '30s');
+const REQUEST_TIMEOUT = (__ENV.REQUEST_TIMEOUT || '20s');
 const K6_VERSION = __ENV.K6_VERSION || 'unknown';
 
 // 运行标识与时间：k6 的 handleSummary 里拿不到 state.runId / k6Version，
