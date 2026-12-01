@@ -2,13 +2,9 @@
 Python 3.12.13
 
 === PostgreSQL server version (raw) ===
-                                            version                                             
-------------------------------------------------------------------------------------------------
- PostgreSQL 16.15 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
-(1 row)
+PostgreSQL 16.15 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
 
-
-=== alembic upgrade head ===
+=== alembic upgrade head (PostgreSQL) ===
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
 
@@ -17,20 +13,42 @@ INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
 0004_crm_memberships (head)
 
-=== pytest -q (DATABASE_URL → PostgreSQL 16) ===
-...................................................................      [100%]
+=== pytest -v (DATABASE_URL -> PostgreSQL 16) ===
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+数据库后端：**PostgreSQL**（127.0.0.1:55432/claw2889）
+rootdir: /private/tmp/clawagent-deliveries-2889/repo
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 67 items
+
+tests/crm/test_membership_history.py ........................            [ 35%]
+tests/iam/test_config_production_guard.py ......                         [ 44%]
+tests/iam/test_migrations_match_models.py .....                          [ 52%]
+tests/iam/test_production_requires_migrations.py .....                   [ 59%]
+tests/iam/test_qr_login.py ...........................                   [100%]
+
 =============================== warnings summary ===============================
 .v/lib/python3.12/site-packages/fastapi/testclient.py:1
   /private/tmp/clawagent-deliveries-2889/repo/.v/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-67 passed, 1 warning in 9.56s
+======================== 67 passed, 1 warning in 10.06s ========================
 pytest_exit=0
 
-=== information_schema: crm_change_log.operation_id ===
- column_name  |     data_type     | character_maximum_length 
---------------+-------------------+--------------------------
- operation_id | character varying |                      128
-(1 row)
+=== negative control 1: no DATABASE_URL => must FAIL (exit != 0) ===
+pytest_exit_without_db=1
+19 passed, 1 warning, 48 errors in 5.60s
 
+=== negative control 2: DATABASE_URL=sqlite:// without selfcheck flag => must FAIL ===
+pytest_exit_sqlite=1
+
+=== negative control 3: sqlite selfcheck is labeled as NOT acceptance evidence ===
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+数据库后端：**SQLite（⚠️ 离线自检，不是交付证据 —— 本单验收路径是 PostgreSQL 16）**
+
+=== information_schema: crm_change_log.operation_id ===
+operation_id         | character varying    | 128

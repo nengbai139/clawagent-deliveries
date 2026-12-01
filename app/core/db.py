@@ -1,7 +1,9 @@
 """数据库引擎与会话工厂。
 
 生产：PostgreSQL 16（URL 从环境变量 APP_DATABASE_URL 读取）。
-测试：SQLite 内存库 + StaticPool。
+测试：**同样跑 PostgreSQL 16**（URL 从 `DATABASE_URL` 读）⇒ ⇒
+      `sqlite+pysqlite:///:memory:` 分支只留给本地冒烟，**不是验收路径**
+      （订单 #2889 评审退回整改：SQLite 上的绿灯不能当交付证据）。
 """
 
 from __future__ import annotations

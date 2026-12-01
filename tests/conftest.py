@@ -32,7 +32,7 @@ from sqlalchemy.orm import Session
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.core.config import Settings  # noqa: E402
-from app.core.db import Base, build_engine  # noqa: E402
+from app.core.db import Base, build_engine, create_all  # noqa: E402
 from app.crm.change_log import ChangeLogBase, ensure_change_log_table  # noqa: E402
 from app.iam.auth.passwords import hash_password  # noqa: E402
 from app.iam.models import Employee, STATUS_ACTIVE, STATUS_DISABLED  # noqa: E402
@@ -44,20 +44,60 @@ ALLOWED_REDIRECT_URI = "https://portal.example.test/iam/qr/callback"
 def resolve_database_url() -> str:
     """验收路径优先读测试库（会 TRUNCATE）：`DATABASE_URL` → `TEST_DATABASE_URL`。
     不优先 `APP_DATABASE_URL`：那常是开发/生产库。
+
+    ⚠️ **为什么这里是「报错」而不是「跳过」**（实测 2026-12-01，订单 #2889
+    评审退回整改）：
+
+    评审退回的根因是「验收证据全部来自内存 SQLite」⇒ ⇒ 整改后**必须**跑在
+    真 PostgreSQL 16 上 ⇒ ⇒ 但如果「没配数据库」时只是 `pytest.skip` ⇒ ⇒
+    pytest 的**退出码仍是 0** ⇒ ⇒ 评审/CI 看到的是「全绿」⇒ ⇒ 而真相是
+    **48 条一条没跑** ⇒ ⇒ ⇒ 这跟退回前「本地全绿、真栈报错」是**同一个坑
+    的另一半** ⇒ ⇒ 所以这里**必须报错**（退出码非 0）⇒ ⇒ 少配一个环境变量
+    就不许「看起来通过」。
+
+    ⚠️ **SQLite 同理**：默认也**报错** ⇒ ⇒ 因为 SQLite 冒烟出来的绿灯
+    **不能当交付证据**（这正是退回理由）。
+    ⇒ ⇒ 但评审说「SQLite 路径**可**保留为离线自检并标注清楚」⇒ ⇒ 所以留了
+    一个**显式开关** `ALLOW_SQLITE_SELFCHECK=1` ⇒ ⇒ 开了才允许跑 ⇒ ⇒ 而且
+    跑的时候**每次都在报告里打标**（「离线自检，不是交付证据」）⇒ ⇒
+    ⇒ 这样「离线自检」这个口子存在，但**它的绿灯不可能被误当成验收证据**。
     """
     for key in ("DATABASE_URL", "TEST_DATABASE_URL"):
         raw = (os.getenv(key) or "").strip()
         if not raw:
             continue
         if raw.startswith("sqlite"):
-            pytest.skip(f"{key} 指向 SQLite；验收请用 PostgreSQL 16。")
+            if os.getenv("ALLOW_SQLITE_SELFCHECK") == "1":
+                return raw
+            pytest.fail(
+                f"{key} 指向 SQLite ⇒ 本单的验收路径是 PostgreSQL 16\n"
+                f"（SQLite 冒烟绿灯不能当交付证据：crm_change_log 的 "
+                f"before/after 结构与排序在两种后端上行为不同）\n"
+                f"请设 DATABASE_URL=postgresql+psycopg://… 再跑。\n"
+                f"（确实只想做离线自检 ⇒ 显式设 ALLOW_SQLITE_SELFCHECK=1，"
+                f"但那份结果不能当交付证据）",
+                pytrace=False,
+            )
         return raw
 
     app_url = (os.getenv("APP_DATABASE_URL") or "").strip()
     if app_url and not app_url.startswith("sqlite"):
         return app_url
+    if app_url.startswith("sqlite") and os.getenv("ALLOW_SQLITE_SELFCHECK") == "1":
+        return app_url
 
-    pytest.skip("未设置 DATABASE_URL / TEST_DATABASE_URL（PostgreSQL 16）。")
+    pytest.fail(
+        "未设置 DATABASE_URL / TEST_DATABASE_URL ⇒ 验收路径是 PostgreSQL 16\n"
+        "请先起库并导出连接串，例如：\n"
+        "  docker run -d --name claw2889-pg -p 55432:5432 "
+        "-e POSTGRES_USER=claw -e POSTGRES_PASSWORD=claw "
+        "-e POSTGRES_DB=claw2889 postgres:16-alpine\n"
+        "  export DATABASE_URL='postgresql+psycopg://claw:claw@127.0.0.1:55432/claw2889'\n"
+        "  export APP_DATABASE_URL=\"$DATABASE_URL\"\n"
+        "（不配就报错而不是跳过 ⇒ 免得「一条没跑」被当成「全绿」）",
+        pytrace=False,
+    )
+    raise AssertionError("unreachable")  # pragma: no cover
 
 
 def _alembic_upgrade(url: str) -> None:
@@ -99,16 +139,66 @@ def database_url() -> str:
     return resolve_database_url()
 
 
+def _sqlite_file_url() -> str:
+    """离线自检用的**临时文件** SQLite（不是 `:memory:`）。"""
+    import tempfile
+
+    path = os.path.join(tempfile.mkdtemp(prefix="crm2889-selfcheck-"), "selfcheck.db")
+    return f"sqlite+pysqlite:///{path}"
+
+
+def pytest_report_header(config) -> str:
+    """在报告头部打出**这次到底跑在哪个后端上**。
+
+    ⚠️ **为什么要有这一行**（实测 2026-12-01，订单 #2889 评审退回整改）：
+    评审退回的根因是「验收证据全部来自内存 SQLite」⇒ ⇒ 所以每个交付都
+    必须能一眼看出「证据跑在哪个后端上」⇒ ⇒ 把它放进**报告头部**⇒ ⇒
+    任何人拿到 JUnit XML / 控制台输出，都不用再猜。
+
+    ⚠️ **SQLite 自检时额外打红字**：离线自检的绿灯**不是交付证据**⇒ ⇒
+    这一行是防止它被误当成验收结果的最后一道标记。
+    """
+    url = (
+        os.getenv("DATABASE_URL")
+        or os.getenv("TEST_DATABASE_URL")
+        or os.getenv("APP_DATABASE_URL")
+        or ""
+    ).strip()
+    if url.startswith("sqlite"):
+        return (
+            "数据库后端：**SQLite（⚠️ 离线自检，不是交付证据 —— "
+            "本单验收路径是 PostgreSQL 16）**"
+        )
+    if not url:
+        return "数据库后端：**未配置**（⇒ 用例会报错，不会静默跳过）"
+    return f"数据库后端：**PostgreSQL**（{url.split('@')[-1]}）"
+
+
 @pytest.fixture(scope="session")
 def engine(database_url: str):
     """会话级引擎：PostgreSQL + Alembic。"""
-    _alembic_upgrade(database_url)
-    eng = build_engine(database_url)
+    if database_url.startswith("sqlite"):
+        # ⚠️ **离线自检路径**（`ALLOW_SQLITE_SELFCHECK=1`）⇒ ⇒
+        #    ① **不能用 `:memory:`** ⇒ ⇒ SQLite 的内存库是**每个连接一个独立
+        #    的库** ⇒ ⇒ alembic 那条连接建的表，测试这条连接**看不见** ⇒ ⇒
+        #    （实测：48 条全在 setup 里报 "no such table"）⇒ ⇒ 改成**临时
+        #    文件库** ⇒ ⇒ 同进程内所有连接看的是同一个文件。
+        #    ② 不跑 alembic ⇒ ⇒ 改用 `create_all` 建表（迁移链是给真栈验的）。
+        eng = build_engine(_sqlite_file_url())
+        create_all(eng)
+    else:
+        _alembic_upgrade(database_url)
+        eng = build_engine(database_url)
     # 桩表不进主迁移链 ⇒ 测试库显式建。
     # ⚠️ 必须先 DROP 再 create：`create_all` 不会 ALTER 已有列
     # （operation_id 64→128 这类加宽否则会继续 VARCHAR(64) 截断）。
+    # ⚠️ **SQLite 没有 `DROP TABLE … CASCADE`**（实测：near "CASCADE": syntax
+    #    error）⇒ ⇒ 按方言分支。
     with eng.begin() as conn:
-        conn.execute(text("DROP TABLE IF EXISTS crm_change_log CASCADE"))
+        if eng.dialect.name == "postgresql":
+            conn.execute(text("DROP TABLE IF EXISTS crm_change_log CASCADE"))
+        else:
+            conn.execute(text("DROP TABLE IF EXISTS crm_change_log"))
     ensure_change_log_table(eng)
     yield eng
     eng.dispose()
