@@ -803,15 +803,20 @@ def test_missing_change_log_table_returns_503(
     # 把桩表删掉 ⇒ 模拟「企业变更历史」工单还没合入
     db_session.execute(text("DROP TABLE crm_change_log"))
     db_session.commit()
+    try:
+        resp = client.get(f"/api/crm/memberships/{m.id}/history", headers=auth)
+        assert resp.status_code == 503, resp.text
+        assert resp.json()["code"] == "change_log_unavailable"
 
-    resp = client.get(f"/api/crm/memberships/{m.id}/history", headers=auth)
-    assert resp.status_code == 503, resp.text
-    assert resp.json()["code"] == "change_log_unavailable"
+        resp2 = client.get(
+            f"/api/crm/companies/{company.id}/membership-timeline", headers=auth
+        )
+        assert resp2.status_code == 503
+    finally:
+        # PG 共享库 ⇒ 必须补回，否则后续用例 TRUNCATE 会炸
+        from app.crm.change_log import ensure_change_log_table
 
-    resp2 = client.get(
-        f"/api/crm/companies/{company.id}/membership-timeline", headers=auth
-    )
-    assert resp2.status_code == 503
+        ensure_change_log_table(db_session.get_bind())
 
 
 def test_merged_membership_moved_to_other_company_keeps_original_company(

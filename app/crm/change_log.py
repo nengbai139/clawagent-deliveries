@@ -66,7 +66,11 @@ class CrmChangeLog(ChangeLogBase):
     actor_name: Mapped[str | None] = mapped_column(String(64), nullable=True)
     reason: Mapped[str | None] = mapped_column(String(255), nullable=True)
     #: 幂等键：同一个 operation_id 重放 ⇒ 不再写新行（返回既有行）
-    operation_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    # ⚠️ 必须 ≥ 65：日终同步用
+    # `daily-status-sync:{uuid}:{YYYY-MM-DD}` = 18+36+1+10 = 65 字符。
+    # SQLite 不强制 VARCHAR 长度 ⇒ 内存库测不出；PostgreSQL 会
+    # StringDataRightTruncation（订单 #2889 真栈验收踩到）。
+    operation_id: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
     )
