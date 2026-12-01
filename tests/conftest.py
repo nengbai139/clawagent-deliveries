@@ -19,8 +19,30 @@
 
 from __future__ import annotations
 
-import os
 import sys
+
+# ⚠️ **Python 版本门**（实测 2026-12-01，订单 #2913/#2961/#2963/#2974/#2889）。
+#
+# `pyproject.toml` 里写了 `requires-python = ">=3.11"` ⇒ ⇒ 但
+# `pip install -r requirements.txt` **不看它** ⇒ ⇒ 陌生人用系统 Python 3.9
+# 装完依赖后 ⇒ ⇒ 撞上的是 SQLAlchemy 的一坨天书：
+#   `MappedAnnotationError: Could not resolve all types within mapped
+#    annotation: "Mapped[str | None]"`
+# ⇒ ⇒ 那看着像「代码坏了」⇒ ⇒ 其实只是**版本不对**（`str | None` 是 3.10+
+# 语法）⇒ ⇒ 所以这里**先拦一道**，把话说明白。
+#
+# ⚠️ **为什么放 conftest 顶部**（而不是 README 里写一句）：README 会被跳过
+# ⇒ ⇒ 而 conftest 是 pytest **第一个**加载的文件 ⇒ ⇒ 版本不对时**第一眼**
+# 就看到这句话 ⇒ ⇒ 不会先去读一堆 SQLAlchemy 栈。
+if sys.version_info < (3, 11):
+    raise RuntimeError(
+        f"本单要求 Python 3.11+（当前 {sys.version.split()[0]}）\n"
+        f"代码用了 3.10+ 的类型语法（`str | None`）⇒ ⇒ 3.9 上装完依赖后会撞\n"
+        f"SQLAlchemy 的 `MappedAnnotationError` 天书 ⇒ ⇒ 那是**版本不对**，不是代码坏了。\n"
+        f"请用 3.11+ 重跑，例如：`python3.11 -m venv .v && .v/bin/pip install -r requirements.txt`"
+    )
+
+import os
 from pathlib import Path
 
 import fakeredis
