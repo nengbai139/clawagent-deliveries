@@ -12,6 +12,13 @@ from dataclasses import dataclass, replace
 # 扫码登录相关环境变量名（README 对接说明里用同一套名字）
 ENV_APP_ENV = "APP_ENV"
 ENV_DATABASE_URL = "APP_DATABASE_URL"
+# 是否允许「应用启动时按模型建表」（create_all）。
+#
+# ⚠️ **默认 False**（实测 2026-12-01，订单 #2913/#2961/#2963/#2974/#2889）：
+# 模块级 `app = create_app()` 会在 import 时建表 ⇒ ⇒ 表由模型建出、
+# `alembic_version` 不存在 ⇒ ⇒ 迁移链从没被执行过 ⇒ ⇒ 评审退回的根因。
+# ⇒ ⇒ 只给本地开发开（`APP_ALLOW_AUTO_CREATE_TABLES=1`），生产永远不许开。
+ENV_ALLOW_AUTO_CREATE_TABLES = "APP_ALLOW_AUTO_CREATE_TABLES"
 ENV_REDIS_URL = "REDIS_URL"
 ENV_TOKEN_SECRET = "APP_TOKEN_SECRET"
 ENV_TOKEN_TTL = "APP_TOKEN_TTL_SECONDS"
@@ -92,6 +99,18 @@ class Settings:
     qr_login_force_totp: bool = False
     # redirect_uri 白名单（逗号分隔），为空时 fail-closed
     qr_redirect_allowlist: tuple[str, ...] = ()
+    # 是否允许「应用启动时按模型建表」（create_all）。
+    #
+    # ⚠️ **默认 False**（实测 2026-12-01，订单 #2913/#2961/#2963/#2974/
+    #    #2889 五单同款）：`app/main.py` 末尾有**模块级 `app = create_app()`**
+    # ⇒ ⇒ 任何 `import app.main` 都会立刻建表 ⇒ ⇒ **表由模型建出、
+    # `alembic_version` 不存在** ⇒ ⇒ 迁移链其实从没被执行过 ⇒ ⇒
+    # 而评审退回 #2889 的理由正是这个。
+    #
+    # ⚠️ **生产永远不许开**（`is_production` 时一律 `require_migrated`）。
+    # ⚠️ 本地开发确实要「一条命令就能跑」⇒ ⇒ 显式设
+    #    `APP_ALLOW_AUTO_CREATE_TABLES=1` 恢复旧行为（**不作交付证据**）。
+    allow_auto_create_tables: bool = False
 
     @property
     def is_production(self) -> bool:
@@ -118,6 +137,9 @@ class Settings:
             qr_login_skip_totp=_env_bool(ENV_QR_SKIP_TOTP, False),
             qr_login_force_totp=_env_bool(ENV_QR_FORCE_TOTP, False),
             qr_redirect_allowlist=allowlist,
+            allow_auto_create_tables=_env_bool(
+                ENV_ALLOW_AUTO_CREATE_TABLES, False
+            ),
         )
 
     def with_overrides(self, **kwargs) -> "Settings":
