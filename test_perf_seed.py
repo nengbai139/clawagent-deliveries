@@ -12,9 +12,8 @@
 ⚠️ **跑测试会重写压测 schema**：本套测试会**清空并重建** `perf` schema 里的
 数据 ⇒ ⇒ 请在**压测库**上跑（`PERF_DATABASE_URL` 指向压测库）。
 
-⚠️ **没配 PostgreSQL 也能跑**：没有 `PERF_DATABASE_URL`（或连不上）⇒ ⇒ 自动
-退化到 **SQLite 文件库**（同一套代码路径，SQLite 没有 schema 概念 ⇒ 表不带
-前缀）⇒ ⇒ 评审机器上「一条命令就能复核」。
+⚠️ **验收只认 PostgreSQL 16**：必须设置可连通的 `PERF_DATABASE_URL`
+（`postgresql+psycopg://...`），先跑压测专用 Alembic 链再建数据。
 """
 
 from __future__ import annotations
@@ -58,23 +57,21 @@ def profile():
 
 
 @pytest.fixture(scope=SESSION_SCOPE)
-def database_url(tmp_path_factory) -> str:
-    """压测库连接串：优先 `PERF_DATABASE_URL`；连不上 ⇒ 退化到 SQLite 文件库。"""
+def database_url() -> str:
+    """压测库连接串：必须 `PERF_DATABASE_URL` 指向 PostgreSQL 16。"""
     url = os.getenv("PERF_DATABASE_URL", "").strip()
-    if url:
-        try:
-            engine = create_engine(url)
-            with engine.connect():
-                pass
-            engine.dispose()
-            return url
-        except Exception as exc:  # pragma: no cover - 环境问题
-            pytest.fail(
-                f"PERF_DATABASE_URL 连不上（{exc}）⇒ 请给一个可用的压测库，"
-                f"或**不设**该变量（会自动退化成 SQLite 兜底）"
-            )
-    db_path = tmp_path_factory.mktemp("perf") / "perf.db"
-    return f"sqlite+pysqlite:///{db_path}"
+    if not url:
+        pytest.skip("未设置 PERF_DATABASE_URL（PostgreSQL 16）。")
+    if url.startswith("sqlite"):
+        pytest.skip("PERF_DATABASE_URL 指向 SQLite；验收请用 PostgreSQL 16。")
+    try:
+        engine = create_engine(url)
+        with engine.connect():
+            pass
+        engine.dispose()
+    except Exception as exc:  # pragma: no cover - 环境问题
+        pytest.fail(f"PERF_DATABASE_URL 连不上（{exc}）⇒ 请给可用的 PostgreSQL 16 压测库。")
+    return url
 
 
 @pytest.fixture(scope=SESSION_SCOPE)
@@ -367,7 +364,10 @@ def test_transaction_rolls_back_on_failure(engine, generated, monkeypatch, tmp_p
         raise RuntimeError("模拟生成失败")
 
     monkeypatch.setattr(perf_seed.PerfDataGenerator, "generate", boom)
-    monkeypatch.setenv("PERF_DATABASE_URL", str(engine.url))
+    monkeypatch.setenv(
+        "PERF_DATABASE_URL",
+        engine.url.render_as_string(hide_password=False),
+    )
     monkeypatch.setenv("PERF_ENVIRONMENT", "perf")
 
     args = perf_seed.build_parser().parse_args(

@@ -101,7 +101,7 @@
 | 6 | `reset` 必须带 `--confirm-perf-reset` | 拒绝清库 |
 | 7 | 并发重置串行化（`pg_advisory_xact_lock`） | 第二个重置等待 |
 
-## 8. 本地复核（没有 PostgreSQL 也能跑）
+## 8. 本地复核（PostgreSQL 16）
 
 ```bash
 docker compose up -d          # PostgreSQL 16 + pgvector + Redis
@@ -111,9 +111,7 @@ python3 -m alembic -c alembic_perf.ini upgrade head
 python3 -m pytest -q test_perf_seed.py
 ```
 
-⚠️ **不设 `PERF_DATABASE_URL` 时**，测试会自动退化到 **SQLite 文件库**
-（同一套代码路径；SQLite 没有 schema 概念 ⇒ 表不带前缀）⇒ 评审机器上
-「一条命令就能复核」；但**正式口径（数量、哈希）以 PostgreSQL 16 为准**。
+⚠️ **必须设置 `PERF_DATABASE_URL`** 指向 PostgreSQL 16；不设则跳过验收测试。
 
 ## 9. 与生产环境的差异（待客户提供生产摘要后对齐）
 
