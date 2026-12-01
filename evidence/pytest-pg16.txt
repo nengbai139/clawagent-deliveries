@@ -1,10 +1,10 @@
 === Python ===
-Python 3.12.3
+Python 3.12.13
 
 === PostgreSQL server version (raw) ===
-PostgreSQL 16.16 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+PostgreSQL 16.15 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
 
-=== alembic upgrade head ===
+=== alembic upgrade head (PostgreSQL, FRESH database) ===
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
 INFO  [alembic.runtime.migration] Running upgrade  -> 0001_employees, 创建 employees 表（S2-IAM-011 扫码登录适配器接口、state 校验与身份绑定流程）
@@ -16,16 +16,42 @@ INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
 0003_audit_logs (head)
 
-=== pytest -q ===
-......................................................ss                 [100%]
+=== alembic_version (证明表由迁移链建出，不是 create_all) ===
+  0003_audit_logs
+
+=== pytest (DATABASE_URL -> PostgreSQL 16, fresh DB) ===
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+数据库后端：**PostgreSQL**（127.0.0.1:55432/claw2963）
+rootdir: /private/tmp/clawagent-deliveries-2963
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 58 items
+
+tests/iam/test_config_production_guard.py ......                         [ 10%]
+tests/iam/test_migrations_match_models.py .....                          [ 18%]
+tests/iam/test_production_requires_migrations.py .......                 [ 31%]
+tests/iam/test_qr_login.py ...........................                   [ 77%]
+tests/perf/test_member_list_k6.py .............                          [100%]
+
 =============================== warnings summary ===============================
 .v/lib/python3.12/site-packages/fastapi/testclient.py:1
-  /data/clawagent/work/clawagent-work-2977463918/.v/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  /private/tmp/clawagent-deliveries-2963/.v/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-=========================== short test summary info ============================
-SKIPPED [1] tests/perf/test_member_list_k6.py:202: 本机没有安装 k6
-SKIPPED [1] tests/perf/test_member_list_k6.py:234: 本机没有安装 k6
-54 passed, 2 skipped, 1 warning in 6.99s
+======================== 58 passed, 1 warning in 24.77s ========================
 pytest_exit=0
+
+=== negative control 1: no DATABASE_URL => must FAIL (exit != 0) ===
+pytest_exit_without_db=1
+1 failed, 33 passed, 1 warning, 24 errors in 22.51s
+
+=== negative control 2: DATABASE_URL=sqlite:// without selfcheck flag => must FAIL ===
+pytest_exit_sqlite=1
+
+=== negative control 3: sqlite selfcheck is labeled as NOT acceptance evidence ===
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0
+数据库后端：**SQLite（⚠️ 离线自检，不是交付证据 —— 本单验收路径是 PostgreSQL 16）**

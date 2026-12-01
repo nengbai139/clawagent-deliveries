@@ -3,6 +3,8 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+# 本地虚拟环境（**不入库** ⇒ 交付仓库只含源码与证据）
+.v/
 *.egg-info/
 .coverage
 htmlcov/
