@@ -58,12 +58,31 @@ def profile():
 
 @pytest.fixture(scope=SESSION_SCOPE)
 def database_url() -> str:
-    """压测库连接串：必须 `PERF_DATABASE_URL` 指向 PostgreSQL 16。"""
+    """压测库连接串：必须 `PERF_DATABASE_URL` 指向 PostgreSQL 16。
+
+    ⚠️ **为什么这里是「报错」而不是「跳过」**（实测 2026-12-01，订单 #2889
+    评审退回整改的同款问题）：
+
+    若「没配压测库」只是 `pytest.skip` ⇒ ⇒ pytest 的**退出码仍是 0**
+    ⇒ ⇒ 评审/CI 看到「全绿」⇒ ⇒ 而真相是**那 15 条压测用例一条没跑**
+    ⇒ ⇒ ⇒ 这是**假绿** ⇒ ⇒ ⇒ 所以这里**必须报错**（退出码非 0）。
+
+    ⚠️ **SQLite 同理**：SQLite 冒烟出来的绿灯**不能当交付证据**。
+    """
     url = os.getenv("PERF_DATABASE_URL", "").strip()
     if not url:
-        pytest.skip("未设置 PERF_DATABASE_URL（PostgreSQL 16）。")
+        pytest.fail(
+            "未设置 PERF_DATABASE_URL ⇒ 压测路径需要 PostgreSQL 16 压测库\n"
+            "例：export PERF_DATABASE_URL='postgresql+psycopg://claw:claw@127.0.0.1:55432/claw2961'\n"
+            "（不配就报错而不是跳过 ⇒ 免得「一条没跑」被当成「全绿」）",
+            pytrace=False,
+        )
     if url.startswith("sqlite"):
-        pytest.skip("PERF_DATABASE_URL 指向 SQLite；验收请用 PostgreSQL 16。")
+        pytest.fail(
+            "PERF_DATABASE_URL 指向 SQLite ⇒ 验收口径只认 PostgreSQL 16\n"
+            "（SQLite 冒烟绿灯不能当交付证据）",
+            pytrace=False,
+        )
     try:
         engine = create_engine(url)
         with engine.connect():
