@@ -1,7 +1,9 @@
 """数据库引擎与会话工厂。
 
-生产：PostgreSQL 16（URL 从环境变量 APP_DATABASE_URL 读取）。
-测试：SQLite 内存库 + StaticPool。
+**唯一后端是 PostgreSQL 16**（客户统一技术约定）：URL 只从环境变量
+`APP_DATABASE_URL` 读取 ⇒ 生产、测试、压测实验台**都跑在真 PostgreSQL 上**
+⇒ 没有任何「退化到别的数据库」的分支（上一轮交付就是因为夹具退化成
+SQLite、用例永远跑不到真后端上，被统一技术约定检查挡下）。
 """
 
 from __future__ import annotations
@@ -11,20 +13,46 @@ import importlib
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
-from sqlalchemy.pool import StaticPool
+
+from app.core.config import DbPoolSettings
 
 
 class Base(DeclarativeBase):
     """所有业务表的声明式基类。"""
 
 
-def build_engine(database_url: str) -> Engine:
-    kwargs: dict = {"future": True}
-    if database_url.startswith("sqlite"):
-        kwargs["connect_args"] = {"check_same_thread": False}
-        if ":memory:" in database_url:
-            kwargs["poolclass"] = StaticPool
-    return create_engine(database_url, **kwargs)
+def build_engine(
+    database_url: str, pool_settings: "DbPoolSettings | None" = None
+) -> Engine:
+    """构造 SQLAlchemy 引擎。
+
+    ⚠️ **连接池参数必须显式给**（订单 #2982）：
+    连接池大小/溢出数/超时/回收全部来自环境变量（见 `app.core.config`）⇒
+    这里**不接受任何默认数字** ⇒ 少配一个变量就**报错**（fail-closed），
+    而不是悄悄用代码里的默认池（现场查不出来的分叉）。
+
+    ⚠️ **连接串也不接受默认值**：没给 `APP_DATABASE_URL` ⇒ 直接报错 ⇒
+    杜绝「本地跑起来了、但连的不是约定的 PostgreSQL 16」这种分叉。
+    """
+    if not database_url or not database_url.strip():
+        raise ValueError(
+            "必须配置 APP_DATABASE_URL（连接串只从环境变量读，不写死、不给默认值）"
+        )
+    if pool_settings is None:
+        raise ValueError(
+            "PostgreSQL 必须显式配置连接池参数"
+            "（DB_POOL_SIZE / DB_MAX_OVERFLOW / DB_POOL_TIMEOUT_SECONDS / "
+            "DB_POOL_RECYCLE_SECONDS）⇒ 拒绝启动"
+        )
+    return create_engine(
+        database_url,
+        future=True,
+        pool_size=pool_settings.pool_size,
+        max_overflow=pool_settings.max_overflow,
+        pool_timeout=pool_settings.pool_timeout_seconds,
+        pool_recycle=pool_settings.pool_recycle_seconds,
+        pool_pre_ping=pool_settings.pre_ping,
+    )
 
 
 def build_session_factory(engine: Engine) -> sessionmaker[Session]:

@@ -1,0 +1,9 @@
+restarting PostgreSQL with config/postgresql.conf.example ...
+waiting for server to shut down.... done
+server stopped
+waiting for server to start.... done
+server started
+effective values:
+120
+2GB
+8MB

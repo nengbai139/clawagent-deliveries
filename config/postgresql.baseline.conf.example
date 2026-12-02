@@ -1,0 +1,18 @@
+# PostgreSQL 16 基线参数（订单 #2982 · 数据库连接池与参数调优）
+#
+# 用法（**改的是配置，不是代码**）：
+#   1. 把本文件放进数据目录，或在 postgresql.conf 里加一行
+#      `include_if_exists = '<绝对路径>/postgresql.baseline.conf'`；
+#   2. **重启** PostgreSQL（max_connections / shared_buffers 只在启动时生效）；
+#   3. 核验：`psql "$APP_DATABASE_URL" -Atc "show max_connections; show shared_buffers; show work_mem"`
+#      ⇒ 期望依次为 100、2GB、4MB。
+#
+# ⚠️ **回滚**：换回调优前的文件并重启即可（对应值见 docs/tuning-report.md 的参数矩阵）。
+#
+# ⚠️ **数值的适用范围**：100 / 2GB / 4MB 是**实验参照**（8GiB 内存、4 worker 的
+#    私有化实验机），**不是现网声明**；上生产前必须按实机的 CPU、内存与
+#    「进程数 × (pool_size + max_overflow)」预算重新换算。
+
+max_connections = 100
+shared_buffers = 2GB
+work_mem = 4MB

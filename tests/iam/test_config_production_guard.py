@@ -28,37 +28,71 @@ from app.core.config import (
     validate_settings,
 )
 
+# 生产校验还会看连接串（订单 #2982 修订：没配 APP_DATABASE_URL 也拒绝启动）
+# ⇒ 这里给一个**不会去连接**的占位 DSN（这些用例只校验配置闸门，不碰数据库）。
+PLACEHOLDER_DSN = "postgresql+psycopg://user@127.0.0.1:5432/placeholder"
+
 
 def test_prod_with_default_secret_is_rejected():
     """生产 + 兜底默认值 ⇒ 必须报错（否则等于用公开的密钥签发令牌）。"""
     with pytest.raises(ValueError) as exc:
-        validate_settings(Settings(app_env="prod", token_secret=DEFAULT_TOKEN_SECRET))
+        validate_settings(
+            Settings(
+                app_env="prod",
+                database_url=PLACEHOLDER_DSN,
+                token_secret=DEFAULT_TOKEN_SECRET,
+            )
+        )
     assert "APP_TOKEN_SECRET" in str(exc.value)
 
 
 def test_prod_with_real_secret_is_ok():
     """生产 + 真密钥 ⇒ 放行。"""
-    validate_settings(Settings(app_env="prod", token_secret="a-real-secret"))
+    validate_settings(
+        Settings(
+            app_env="prod",
+            database_url=PLACEHOLDER_DSN,
+            token_secret="a-real-secret",
+        )
+    )
 
 
 def test_production_spelling_is_also_prod():
     """APP_ENV=production 同样算生产。"""
     with pytest.raises(ValueError):
         validate_settings(
-            Settings(app_env="production", token_secret=DEFAULT_TOKEN_SECRET)
+            Settings(
+                app_env="production",
+                database_url=PLACEHOLDER_DSN,
+                token_secret=DEFAULT_TOKEN_SECRET,
+            )
         )
 
 
 def test_non_prod_with_default_secret_is_ok():
     """本地开发与单测不该被拦（默认值在本地没有风险）。"""
-    validate_settings(Settings(app_env="local", token_secret=DEFAULT_TOKEN_SECRET))
-    validate_settings(Settings(app_env="", token_secret=DEFAULT_TOKEN_SECRET))
+    validate_settings(
+            Settings(
+                app_env="local",
+                database_url=PLACEHOLDER_DSN,
+                token_secret=DEFAULT_TOKEN_SECRET,
+            )
+        )
+    validate_settings(
+            Settings(
+                app_env="",
+                database_url=PLACEHOLDER_DSN,
+                token_secret=DEFAULT_TOKEN_SECRET,
+            )
+        )
 
 
 def test_prod_with_empty_secret_is_rejected():
     """生产 + 空密钥 ⇒ 必须报错（空 ⇒ 签的令牌任何人都能伪造）。"""
     with pytest.raises(ValueError):
-        validate_settings(Settings(app_env="prod", token_secret=""))
+        validate_settings(
+            Settings(app_env="prod", database_url=PLACEHOLDER_DSN, token_secret="")
+        )
 
 
 def test_from_env_reads_the_guard():

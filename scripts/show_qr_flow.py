@@ -1,16 +1,21 @@
 """取证脚本：用 FakeProvider 跑一遍扫码登录全流程，打印每一步的 HTTP 状态码与响应体。
 
 用法（在仓库根目录执行）：
+    export APP_DATABASE_URL='postgresql+psycopg://user@127.0.0.1:5432/member_space_test'
     python3 scripts/show_qr_flow.py
 
 输出即 README §9.3 的证据：未绑定 → bind_required → 口令登录 → 绑定 → 再扫码直接登录
 → state 篡改 400 → state 重复使用 400 → 非白名单 redirect_uri 400 → disabled 员工 403 → 解绑。
 脚本只用虚构数据（虚构员工「张三（虚构）」、虚构企业 corp-fake-001），不涉及任何真实个人信息。
+
+⚠️ **后端只有 PostgreSQL 16**（订单 #2982 修订）：连接串**只从环境变量读**
+⇒ 没有 PostgreSQL 就**直接退出**（不退化成别的数据库 ⇒ 证据不失真）。
 """
 
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -19,9 +24,11 @@ sys.path.insert(0, str(ROOT))
 
 import fakeredis  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy import create_engine  # noqa: E402
+from sqlalchemy.pool import NullPool  # noqa: E402
 
 from app.core.config import Settings  # noqa: E402
-from app.core.db import build_engine, build_session_factory, create_all  # noqa: E402
+from app.core.db import build_session_factory, create_all  # noqa: E402
 from app.iam.auth.passwords import hash_password  # noqa: E402
 from app.iam.models import Employee, UserIdentity  # noqa: E402
 from app.main import create_app  # noqa: E402
@@ -30,14 +37,27 @@ from tests.fakes.fake_qr_provider import FakeProvider  # noqa: E402
 REDIRECT_URI = "https://portal.example.test/iam/qr/callback"
 
 
+def _database_url() -> str:
+    """连接串只从环境变量读（**没有默认值** ⇒ 没有 PostgreSQL 就退出）。"""
+    for key in ("APP_DATABASE_URL", "DATABASE_URL", "TEST_DATABASE_URL"):
+        value = os.environ.get(key, "").strip()
+        if value:
+            return value
+    raise SystemExit(
+        "没有 PostgreSQL 16 ⇒ 退出（不退化成别的数据库）："
+        "请设置 APP_DATABASE_URL / DATABASE_URL / TEST_DATABASE_URL 之一"
+    )
+
+
 def build():
     settings = Settings(
         app_env="test",
+        database_url=_database_url(),
         token_secret="test-secret",
         qr_login_skip_totp=True,
         qr_redirect_allowlist=(REDIRECT_URI,),
     )
-    engine = build_engine("sqlite+pysqlite:///:memory:")
+    engine = create_engine(settings.database_url, poolclass=NullPool, future=True)
     create_all(engine)
     session_factory = build_session_factory(engine)
     redis_client = fakeredis.FakeRedis(decode_responses=True)

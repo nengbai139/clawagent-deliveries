@@ -1,0 +1,7 @@
+summarize: baseline=baseline tuned=tuned rounds=3/3
+  p95_ms: baseline=440.265 tuned=301.467 delta_pct=-31.53
+  wait_mean_ms: baseline=227.490 tuned=132.140 delta_pct=-41.91
+  wait_p95_ms: baseline=285.951 tuned=147.387 delta_pct=-48.46
+  wait_max_ms: baseline=909.152 tuned=495.506 delta_pct=-45.50
+  error_rate: baseline=0.000 tuned=0.000 delta_pct=N/A
+written: data/logs/comparison_run1.csv

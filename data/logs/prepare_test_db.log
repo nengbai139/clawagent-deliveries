@@ -1,0 +1,12 @@
+### 1/2 建库（已存在就跳过）
+database exists: member_space_test
+### 2/2 迁移链建表（alembic upgrade head）
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+### 服务端版本（证据：后端确实是 PostgreSQL 16）
+                                                                    version                                                                     
+------------------------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+(1 row)
+
+done.
