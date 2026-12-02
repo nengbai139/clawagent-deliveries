@@ -2,10 +2,18 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
+.venv*/
+v/
 venv/
 *.egg-info/
 .coverage
 htmlcov/
+
+# ⚠️ **旧版虚拟环境目录名（.v/）也必须忽略**（2026-12-03 修）：
+# 它在 2026-12-01 之前被提交进本仓库并被各订单分支继承 ⇒ 每张新单都会
+# 白带一份 39MB 的虚拟环境（评审克隆下来看到的是垃圾，不是交付物）。
+.v/
+.v*/
 
 # 本地 SQLite 数据库（本地复核用，不入库）
 local_roles.db
