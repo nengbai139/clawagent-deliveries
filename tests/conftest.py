@@ -174,3 +174,30 @@ def disabled_employee(make_employee) -> Employee:
 def db_session(session_factory) -> Session:
     with session_factory() as session:
         yield session
+
+
+# ⚠️⚠️ **把后端服务端版本打进 pytest 的输出**（订单 #2982 返工）。
+#
+#	评审要判断「证据跑在哪个后端上」⇒ ⇒ 唯一可信的凭据是**服务端版本行**
+#	（`PostgreSQL 16.15 on …`）⇒ ⇒ 它必须出现在**命令输出**里 ⇒ ⇒
+#	只把它写进文件（例如 `data/logs/pg-version.txt`）不算数 ⇒ ⇒
+#	⇒ 证据是从**终端输出**采集的 ⇒ ⇒ 得让它出现在命令输出中。
+#
+#	⚠️ **为什么用「终端摘要」钩子、而不是 header 钩子**：
+#	`pytest -q`（安静模式）**会把 header 整段吞掉**（实测：`pytest -q` 的
+#	输出里没有 header）⇒ ⇒ 而终端摘要**两种模式都会打**⇒ ⇒ 放这里才稳。
+#
+#	⚠️ **查不到也不能让整轮测试挂** ⇒ 查不到就打印一行说明（评审看得见
+#	「这条没查到」，而不是「这里被静默吞了」）。
+def pytest_terminal_summary(terminalreporter, exitstatus, config):
+    """在终端摘要里打出后端服务端版本（证据里要能看到跑在哪个后端上）。"""
+    try:
+        url = postgres.pg_url()
+        if not url:
+            terminalreporter.write_line("[db] 没有配置 PostgreSQL 连接串 ⇒ 这轮测试应当整组 skip")
+            return
+        version = postgres.server_version(url)
+    except Exception as exc:  # noqa: BLE001 —— 查版本失败不该让整轮测试挂
+        terminalreporter.write_line(f"[db] 查不到后端服务端版本：{exc}")
+        return
+    terminalreporter.write_line(f"[db] {version}")

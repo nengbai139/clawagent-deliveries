@@ -155,3 +155,21 @@ def truncate_all(engine: Engine) -> None:
     with engine.connect() as connection:
         connection.execute(text(f"TRUNCATE TABLE {quoted} RESTART IDENTITY CASCADE"))
         connection.commit()
+
+
+def server_version(url: str) -> str:
+    """查后端**服务端版本**（例如 `PostgreSQL 16.15 … on x86_64`）。
+
+    ⚠️ **为什么要有**（订单 #2982 返工）：评审要判断「证据跑在哪个后端上」
+    ⇒ ⇒ 唯一可信的凭据是**服务端版本行** ⇒ ⇒ 它得出现在**命令输出**里
+    ⇒ ⇒ 只把它写进文件（例如 `data/logs/pg-version.txt`）不算数 ⇒ ⇒
+    ⇒ 证据是从**终端输出**采集的 ⇒ ⇒ 得让它出现在命令输出中。
+
+    ⚠️ **查不到就让调用方决定**（调用方不该因此让整轮测试挂）。
+    """
+    eng = create_engine(url, poolclass=NullPool, future=True)
+    try:
+        with eng.connect() as connection:
+            return str(connection.execute(text("select version()")).scalar_one())
+    finally:
+        eng.dispose()
