@@ -1,14 +1,24 @@
 #!/usr/bin/env bash
-# 把一份 PostgreSQL 参数文件挂进数据目录并重启（订单 #2982）
+# 把一份 PostgreSQL 参数文件挂进**标准的 conf.d 目录**并重启（订单 #2982）
 #
 # 用法：
 #   PGDATA=/var/lib/postgresql/16/main \
 #   PGCTL=/usr/lib/postgresql/16/bin/pg_ctl \
 #   scripts/apply_pg_config.sh config/postgresql.baseline.conf.example
 #
-# ⚠️ **参数以配置文件为准**（不 ALTER SYSTEM、不手改 postgresql.conf 正文）：
-#    本脚本把参数文件拷到 "$PGDATA/conf.d/2982.conf"，并在 postgresql.conf
-#    末尾加一行 include（幂等）⇒ **可回滚**：换回另一份文件再跑一次即可。
+# ⚠️ **用 PostgreSQL 官方的 include_dir 机制**（不自定义 include 行）：
+#    Debian/Ubuntu 的 postgresql.conf 末尾本来就有 `include_dir = 'conf.d'`
+#    （发行版打包时通常被注释掉）⇒ ⇒ 本脚本只做两件事：
+#      ① 确保这行是**生效**的（被注释就打开，没有就追加一行）；
+#      ② 把参数文件拷进 "$PGDATA/conf.d/2982.conf"。
+#    ⇒ ⇒ 参数以**提交进仓库的那份文件**为准（不 ALTER SYSTEM、不手改正文）
+#    ⇒ ⇒ **可回滚**：换回另一份文件再跑一次即可。
+#
+# ⚠️ **为什么不用自定义 include 行**（2026-12-03 评审侧 critic 指出）：
+#    自定义的 `include_if_exists = 'conf.d/2982.conf'` 挂在 postgresql.conf
+#    **末尾** ⇒ ⇒ 一旦发行版或管理员在它之后又写了同名参数 ⇒ **后写的赢**
+#    ⇒ ⇒ 我们的调优值会被悄悄覆盖 ⇒ ⇒ 用官方 `include_dir`（发行版自己
+#    就在用、语义标准、参数文件统一放在 conf.d/）⇒ ⇒ 行为可预期。
 #
 # ⚠️ **max_connections / shared_buffers 只在重启后生效** ⇒ 本脚本一定重启；
 #    重启后请用 `psql ... -Atc "show max_connections; show shared_buffers; show work_mem"`
@@ -34,13 +44,25 @@ if [ ! -f "$CONF_FILE" ]; then
   exit 1
 fi
 
+# ── ① 确保官方 include_dir 是生效的 ────────────────────────────────
+CONF_DIR_LINE="include_dir = 'conf.d'"
+if grep -qE "^[[:space:]]*include_dir[[:space:]]*=[[:space:]]*'conf\.d'" "$PGDATA/postgresql.conf"; then
+  echo "postgresql.conf 里 include_dir 'conf.d' 已是生效的 ✓"
+elif grep -qE "^[[:space:]]*#[[:space:]]*include_dir[[:space:]]*=[[:space:]]*'conf\.d'" "$PGDATA/postgresql.conf"; then
+  # 发行版把官方那行注释掉了 ⇒ **打开它**（只动这一行，不碰别的参数）
+  sed -i "s|^[[:space:]]*#[[:space:]]*\(include_dir[[:space:]]*=[[:space:]]*'conf\.d'\)|\1|" \
+    "$PGDATA/postgresql.conf"
+  echo "已打开 postgresql.conf 里被注释掉的 include_dir 'conf.d' ✓"
+else
+  printf '\n# 订单 #2982：启用官方 include_dir（参数文件见 conf.d/2982.conf）\n%s\n' "$CONF_DIR_LINE" \
+    >> "$PGDATA/postgresql.conf"
+  echo "postgresql.conf 里没有 include_dir ⇒ 已追加一行 ✓"
+fi
+
+# ── ② 把参数文件放进标准 drop-in 目录 ───────────────────────────────
 mkdir -p "$PGDATA/conf.d"
 cp "$CONF_FILE" "$PGDATA/conf.d/2982.conf"
-INCLUDE_LINE="include_if_exists = 'conf.d/2982.conf'"
-if ! grep -qF "$INCLUDE_LINE" "$PGDATA/postgresql.conf"; then
-  printf '\n# 订单 #2982：连接池与参数调优（由 scripts/apply_pg_config.sh 挂载）\n%s\n' "$INCLUDE_LINE" \
-    >> "$PGDATA/postgresql.conf"
-fi
+echo "已安装参数文件：$PGDATA/conf.d/2982.conf（源：$CONF_FILE）"
 
 echo "restarting PostgreSQL with $CONF_FILE ..."
 if [ -n "${PGLOG:-}" ]; then
