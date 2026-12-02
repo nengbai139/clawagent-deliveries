@@ -19,6 +19,16 @@
 | 驱动 / 压测客户端 | psycopg 3.3.9 / aiohttp 3.14.5 |
 | 测试框架 | pytest 9.2.0 |
 
+**后端版本（服务端版本行 ⇒ 证据里的后端确实是 PostgreSQL 16）**：
+
+```
+$ psql -h 127.0.0.1 -p 55432 -U postgres -d member_space_lab -c "select version()"
+ PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+```
+
+> 原始输出留档在 `data/logs/pg-version.txt`；客户端 `psql --version` ⇒
+> `psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)`。
+
 ### 1.2 口径（基线与调优两轮**完全一致**）
 
 - **同机、同数据、同脚本**：同一台机器、同一份固定种子（`BENCH_SEED=20261202`）的

@@ -15,16 +15,19 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from sqlalchemy import text
 
 from app.core.config import (
     ENV_DB_MAX_OVERFLOW,
     ENV_DB_POOL_RECYCLE_SECONDS,
     ENV_DB_POOL_SIZE,
     ENV_DB_POOL_TIMEOUT_SECONDS,
+    DbPoolSettings,
     Settings,
 )
 from app.core.db import build_engine
 from bench_app.settings import ConfigError, load_settings, parse_env_file
+from tests.support import postgres
 
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE_ENV = ROOT / "config" / "baseline.env"
@@ -201,10 +204,36 @@ def test_PostgreSQL缺池参数拒绝建引擎() -> None:
     assert "连接池参数" in str(excinfo.value)
 
 
-def test_SQLite不需要池参数() -> None:
-    """本地单测用 SQLite ⇒ 不该被 PostgreSQL 的 fail-closed 规则波及。"""
-    engine = build_engine("sqlite+pysqlite:///:memory:")
-    assert engine.pool is not None
+def test_没有连接串拒绝建引擎() -> None:
+    """**没配连接串 ⇒ 拒绝建引擎**（不静默连到别的库、不退回别的数据库）。"""
+    with pytest.raises(ValueError) as excinfo:
+        build_engine("")
+    assert "APP_DATABASE_URL" in str(excinfo.value)
+
+
+def test_真PostgreSQL上建出的引擎带上了池参数() -> None:
+    """**在真 PostgreSQL 16 上**验证池参数确实生效（不是只在内存库里自说自话）。
+
+    ⚠️ 连接串**只从环境变量读** ⇒ 没有 PostgreSQL 就 **skip**（不退化成别的库）。
+    """
+    url = postgres.require_pg_url()
+    pool = DbPoolSettings(
+        pool_size=7,
+        max_overflow=3,
+        pool_timeout_seconds=11,
+        pool_recycle_seconds=13,
+    )
+    engine = build_engine(url, pool_settings=pool)
+    try:
+        assert engine.pool.size() == 7
+        assert engine.pool._max_overflow == 3
+        assert engine.pool._timeout == 11
+        assert engine.pool._recycle == 13
+        with engine.connect() as connection:
+            version = connection.execute(text("select version()")).scalar_one()
+        assert "PostgreSQL 16" in version, f"后端不是 PostgreSQL 16：{version}"
+    finally:
+        engine.dispose()
 
 
 def test_引擎的池参数来自配置() -> None:

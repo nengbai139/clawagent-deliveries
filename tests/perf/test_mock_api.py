@@ -1,4 +1,8 @@
-"""压测实验台 API 的测试（订单 #2982）。"""
+"""压测实验台 API 的测试（订单 #2982）。
+
+⚠️ **后端只有 PostgreSQL 16**（订单 #2982 修订）：连接串**只从环境变量读**
+⇒ 没有 PostgreSQL 就**整组 skip**（不退化成别的数据库）。
+"""
 
 from __future__ import annotations
 
@@ -7,11 +11,12 @@ from fastapi.testclient import TestClient
 from app.core.config import DbPoolSettings
 from bench_app.mock_api import create_app
 from bench_app.settings import LabSettings
+from tests.support import postgres
 
 
 def _settings() -> LabSettings:
     return LabSettings(
-        database_url="sqlite+pysqlite:///:memory:",
+        database_url=postgres.require_pg_url(),
         pool=DbPoolSettings(
             pool_size=3,
             max_overflow=2,

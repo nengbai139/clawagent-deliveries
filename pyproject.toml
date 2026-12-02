@@ -13,6 +13,10 @@ dependencies = [
     "sqlalchemy>=2.0",
     "redis>=5.0",
     "pydantic>=2.5",
+    # 迁移链（客户统一技术约定：表由 Alembic 迁移建出）
+    "alembic>=1.13",
+    # PostgreSQL 16 驱动（postgresql+psycopg://）
+    "psycopg[binary]>=3.1",
 ]
 
 [project.optional-dependencies]
@@ -23,7 +27,6 @@ test = [
 ]
 # 压测与连接池调优（订单 #2982）
 bench = [
-    "psycopg[binary]>=3.1",
     "aiohttp>=3.9",
 ]
 

@@ -51,7 +51,7 @@ class PoolProbe:
     两个包都只做计时，**不改变行为**；计时结果放在 thread-local 里 ⇒
     每次 checkout 能拿到自己那一笔的拆解。
 
-    ⚠️ **不是 QueuePool（如 SQLite 的 StaticPool）就不装探针** ⇒ 只量总耗时。
+    ⚠️ **不是 QueuePool 就不装探针** ⇒ 只量总耗时。
     """
 
     def __init__(self, engine: Engine) -> None:

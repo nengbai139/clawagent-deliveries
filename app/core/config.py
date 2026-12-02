@@ -139,6 +139,11 @@ def validate_settings(settings: "Settings") -> None:
     """
     if not settings.is_production:
         return
+    if not settings.database_url.strip():
+        raise ValueError(
+            "生产环境必须设置 APP_DATABASE_URL"
+            "（不设默认值 ⇒ 缺配置时直接起不来，而不是悄悄连到别的库）"
+        )
     if not settings.token_secret.strip():
         raise ValueError(
             "生产环境必须设置 APP_TOKEN_SECRET（当前为空 ⇒ 签发的登录令牌任何人都能伪造）"
@@ -155,7 +160,11 @@ class Settings:
     """运行期配置快照。"""
 
     app_env: str = "local"
-    database_url: str = "sqlite+pysqlite:///:memory:"
+    # ⚠️ **没有默认连接串**（订单 #2982 修订）：上一轮交付被「统一技术约定」检查
+    #    挡下 ⇒ 夹具/默认把库钉死成 SQLite ⇒ 用例永远跑不到真 PostgreSQL 上
+    #    ⇒ 证据是假的 ⇒ ⇒ 现在**只有 PostgreSQL 16** 一个后端 ⇒ 连接串
+    #    **只从环境变量读**（`APP_DATABASE_URL`）⇒ 没配就是没配（不静默回退）。
+    database_url: str = ""
     redis_url: str = "redis://localhost:6379/0"
     token_secret: str = DEFAULT_TOKEN_SECRET
     token_ttl_seconds: int = 3600
@@ -184,7 +193,7 @@ class Settings:
     def db_pool_settings(self) -> DbPoolSettings | None:
         """把四个连接池环境变量收成一份配置。
 
-        - 四个都缺 ⇒ 返回 None（本地 SQLite / 单测不需要连接池参数）；
+        - 四个都缺 ⇒ 返回 None（**未配置**连接池参数 ⇒ 建引擎时 fail-closed）；
         - 缺一部分 ⇒ **报错**（配置写一半最容易出事故）；
         - 全部齐 ⇒ 返回 DbPoolSettings（数值非法由其 `__post_init__` 拦）。
         """
@@ -233,9 +242,7 @@ class Settings:
         )
         return cls(
             app_env=environ.get(ENV_APP_ENV, "local"),
-            database_url=environ.get(
-                ENV_DATABASE_URL, "sqlite+pysqlite:///:memory:"
-            ),
+            database_url=environ.get(ENV_DATABASE_URL, ""),
             redis_url=environ.get(ENV_REDIS_URL, "redis://localhost:6379/0"),
             token_secret=environ.get(ENV_TOKEN_SECRET, DEFAULT_TOKEN_SECRET),
             token_ttl_seconds=_env_int(ENV_TOKEN_TTL, 3600),

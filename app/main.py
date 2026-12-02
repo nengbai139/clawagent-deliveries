@@ -3,7 +3,7 @@
 生产启动：
     uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000
 
-测试：直接调用 create_app(...) 注入 SQLite 引擎、fakeredis 与 FakeProvider。
+测试：直接调用 create_app(...) 注入引擎（**真 PostgreSQL 16**）、fakeredis 与 FakeProvider。
 """
 
 from __future__ import annotations
@@ -34,7 +34,16 @@ def create_app(
     redis_client=None,
     providers: list | None = None,
     totp_verifier=None,
+    auto_create_tables: bool | None = None,
 ) -> FastAPI:
+    """装配应用。
+
+    ⚠️ **`auto_create_tables`**（订单 #2982 修订）：
+    - `None`（默认）⇒ 生产**不建表**只校验迁移，非生产仍然 `create_all`；
+    - `False` ⇒ **只校验**「迁移跑过了」（`require_migrated`）⇒ ⇒ **测试用的
+      就是这条路径** ⇒ 表**只能**由 `alembic upgrade head` 建出 ⇒ ⇒
+      「create_all 顶替迁移链」这种假证据在测试里根本不可能发生。
+    """
     settings = settings or Settings.from_env()
 
     # ⚠️ **生产守卫**（2026-11-25，订单 #2968 合规体检）：生产环境用**兜底
@@ -62,11 +71,15 @@ def create_app(
     #
     #	  - **生产**：表必须已经由 `alembic upgrade head` 建好 ⇒ 缺表就**报错
     #	    并说清怎么建**（fail-closed）⇒ 而不是悄悄建出一张和迁移不一致的表；
-    #	  - **非生产**：仍然 `create_all`（本地开发与单测要的是「一条命令就能跑」）。
-    if settings.is_production:
-        require_migrated(engine)
-    else:
+    #	  - **非生产**：仍然 `create_all`（本地开发要的是「一条命令就能跑」）；
+    #	  - **单测**（订单 #2982 修订）：显式传 `auto_create_tables=False` ⇒
+    #	    只校验迁移 ⇒ ⇒ **表只能由迁移链建出** ⇒ ⇒ 测试证据不会假。
+    if auto_create_tables is None:
+        auto_create_tables = not settings.is_production
+    if auto_create_tables:
         create_all(engine)
+    else:
+        require_migrated(engine)
 
     app.state.settings = settings
     app.state.engine = engine
@@ -101,4 +114,7 @@ def create_app(
     return app
 
 
-app = create_app()
+# ⚠️ **模块级不再建 app**（订单 #2982 修订）：
+# `import app.main` 就建引擎/建表 ⇒ 副作用（而且**没有 APP_DATABASE_URL 时会
+# 直接炸**）⇒ ⇒ 启动一律用工厂：
+#     uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000

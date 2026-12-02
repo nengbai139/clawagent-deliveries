@@ -126,7 +126,7 @@ def create_app(settings: LabSettings | None = None) -> FastAPI:
             **settings.public_dict(),
             "worker_index": os.environ.get("BENCH_WORKER_INDEX"),
             "worker_port": os.environ.get("BENCH_WORKER_PORT"),
-            # ⚠️ 不同池类型的统计接口不一样（SQLite 的 StaticPool 没有 overflow）
+            # ⚠️ 不同池类型的统计接口不一样（非 QueuePool 没有 overflow）
             "pool_checked_in": getattr(pool, "checkedin", lambda: None)(),
             "pool_size_now": getattr(pool, "size", lambda: None)(),
             "pool_overflow_now": getattr(pool, "overflow", lambda: None)(),
