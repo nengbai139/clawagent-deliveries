@@ -13,17 +13,42 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.core.config import DbPoolSettings
+
 
 class Base(DeclarativeBase):
     """所有业务表的声明式基类。"""
 
 
-def build_engine(database_url: str) -> Engine:
+def build_engine(
+    database_url: str, pool_settings: "DbPoolSettings | None" = None
+) -> Engine:
+    """构造 SQLAlchemy 引擎。
+
+    ⚠️ **PostgreSQL 必须显式给连接池参数**（订单 #2982）：
+    连接池大小/溢出数/超时/回收全部来自环境变量（见 `app.core.config`）⇒
+    这里**不接受任何默认数字** ⇒ 少配一个变量就**报错**（fail-closed），
+    而不是悄悄用代码里的默认池（现场查不出来的分叉）。
+    """
     kwargs: dict = {"future": True}
     if database_url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}
         if ":memory:" in database_url:
             kwargs["poolclass"] = StaticPool
+    else:
+        if pool_settings is None:
+            raise ValueError(
+                "PostgreSQL 必须显式配置连接池参数"
+                "（DB_POOL_SIZE / DB_MAX_OVERFLOW / DB_POOL_TIMEOUT_SECONDS / "
+                "DB_POOL_RECYCLE_SECONDS）⇒ 拒绝启动"
+            )
+        kwargs.update(
+            pool_size=pool_settings.pool_size,
+            max_overflow=pool_settings.max_overflow,
+            pool_timeout=pool_settings.pool_timeout_seconds,
+            pool_recycle=pool_settings.pool_recycle_seconds,
+            pool_pre_ping=pool_settings.pre_ping,
+        )
     return create_engine(database_url, **kwargs)
 
 

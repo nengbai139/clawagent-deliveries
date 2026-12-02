@@ -9,3 +9,9 @@ pydantic>=2.5
 pytest>=8.0
 httpx>=0.27
 fakeredis>=2.21
+
+# 压测/调优依赖（订单 #2982：数据库连接池与参数调优）
+# - psycopg[binary]：PostgreSQL 16 驱动（SQLAlchemy 2 用 postgresql+psycopg://）
+# - aiohttp：压测客户端（httpx 在 150 并发下 CPU 开销过大，会成为压测端瓶颈）
+psycopg[binary]>=3.1
+aiohttp>=3.9

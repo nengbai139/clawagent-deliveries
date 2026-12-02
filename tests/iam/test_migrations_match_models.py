@@ -60,6 +60,19 @@ def _schema_fingerprint(engine) -> dict:
     return out
 
 
+def _bench_base():
+    """实验台的模型基类（订单 #2982 加的实验表也在迁移链里）。
+
+    ⚠️ **为什么这里要把它算进来**：订单 #2982 的压测实验台
+    （`bench_app/models.py`：`lab_tenants` / `lab_records`）**也在同一条迁移链上**
+    （`migrations/versions/0004_create_bench_lab_tables.py`）⇒ ⇒
+    「迁移链建出来的表」必须包含实验表 ⇒ ⇒ 期望值 = 业务模型表 ∪ 实验表。
+    """
+    from bench_app.models import Base as BenchBase
+
+    return BenchBase
+
+
 def _run_alembic(db_path: Path, *args: str) -> None:
     env = dict(os.environ)
     env["APP_DATABASE_URL"] = f"sqlite+pysqlite:///{db_path}"
@@ -93,6 +106,8 @@ def test_migration_chain_matches_models(tmp_path):
 
     engine = build_engine(f"sqlite+pysqlite:///{models_db}")
     Base.metadata.create_all(engine)
+    # 实验台表也在迁移链上 ⇒ 期望值里也要有（订单 #2982）
+    _bench_base().metadata.create_all(engine)
 
     a = _schema_fingerprint(migrated)
     b = _schema_fingerprint(engine)
@@ -122,7 +137,7 @@ def test_migration_chain_has_exactly_the_model_tables(tmp_path):
     _run_alembic(db, "upgrade", "head")
     engine = create_engine(f"sqlite+pysqlite:///{db}")
     names = set(inspect(engine).get_table_names()) - {"alembic_version"}
-    expected = set(Base.metadata.tables)
+    expected = set(Base.metadata.tables) | set(_bench_base().metadata.tables)
     assert names == expected, f"迁移链建出 {sorted(names)}，模型声明 {sorted(expected)}"
     assert expected, "模型里一张表都没有 ⇒ 一定是 import 没生效"
 
@@ -156,7 +171,7 @@ def test_business_tables_have_the_standard_columns(tmp_path):
 
     _import_all_models()
 
-    for table in sorted(Base.metadata.tables):
+    for table in sorted(set(Base.metadata.tables) | set(_bench_base().metadata.tables)):
         cols = {c["name"] for c in insp.get_columns(table)}
         missing = required - cols
         assert not missing, f"{table} 缺统一约定的字段：{sorted(missing)}"
@@ -172,6 +187,6 @@ def test_soft_delete_column_is_nullable(tmp_path):
     _run_alembic(db, "upgrade", "head")
     engine = create_engine(f"sqlite+pysqlite:///{db}")
     insp = inspect(engine)
-    for table in sorted(Base.metadata.tables):
+    for table in sorted(set(Base.metadata.tables) | set(_bench_base().metadata.tables)):
         col = next(c for c in insp.get_columns(table) if c["name"] == "deleted_at")
         assert col["nullable"] is True, f"{table}.deleted_at 必须可空（NULL = 未删除）"

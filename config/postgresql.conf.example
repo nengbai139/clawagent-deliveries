@@ -1,0 +1,22 @@
+# PostgreSQL 16 调优参数（订单 #2982 · 数据库连接池与参数调优）
+#
+# ⚠️ **本文件是「调优后」的一组**（基线见 `config/postgresql.baseline.conf.example`）。
+#
+# 用法（**改的是配置，不是代码**）：
+#   1. 把本文件放进数据目录，或在 postgresql.conf 里加一行
+#      `include_if_exists = '<绝对路径>/postgresql.conf'`；
+#   2. **重启** PostgreSQL（max_connections / shared_buffers 只在启动时生效；
+#      work_mem 可以 `pg_reload_conf()` 生效，但为了口径一致，重启）；
+#   3. 核验：`psql "$APP_DATABASE_URL" -Atc "show max_connections; show shared_buffers; show work_mem"`
+#      ⇒ 期望依次为 120、2GB、8MB。
+#
+# ⚠️ **回滚**：换回 `config/postgresql.baseline.conf.example` 并重启
+#    （100 / 2GB / 4MB）。
+#
+# ⚠️ **数值的适用范围**：120 / 2GB / 8MB 是**实验参照**（8GiB 内存、4 worker 的
+#    私有化实验机），**不是现网声明**；上生产前必须按实机的 CPU、内存与
+#    「进程数 × (pool_size + max_overflow)」预算重新换算。
+
+max_connections = 120
+shared_buffers = 2GB
+work_mem = 8MB

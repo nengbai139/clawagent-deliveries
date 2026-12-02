@@ -49,7 +49,11 @@ def create_app(
     )
 
     if engine is None:
-        engine = build_engine(settings.database_url)
+        # ⚠️ **连接池参数来自环境变量**（订单 #2982）：PostgreSQL 下缺任何一项
+        #    都会在 `build_engine` 里**报错**⇒ 不会带着「悄悄的默认值」上线。
+        engine = build_engine(
+            settings.database_url, pool_settings=settings.db_pool_settings
+        )
     # ⚠️ **生产不建表，只校验**（2026-11-25 合规体检）。
     #
     #	原先这里无条件 `create_all(engine)` ⇒ ⇒ 生产建表靠**应用启动副作用** ⇒

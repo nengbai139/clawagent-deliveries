@@ -1,0 +1,31 @@
+{
+  "label": "baseline",
+  "pg_params": {
+    "max_connections": "100",
+    "shared_buffers": "2GB",
+    "work_mem": "4MB"
+  },
+  "rows": 100000,
+  "repeats": 10,
+  "sort_ms_mean": 40.66286841407418,
+  "sort_ms_min": 40.02167098224163,
+  "sort_ms_max": 42.26617235690355,
+  "buffer_hit_ratio": 0.999855,
+  "plan": [
+    "Aggregate  (cost=12497.82..12497.83 rows=1 width=16) (actual time=66.931..66.932 rows=1 loops=1)",
+    "  Buffers: local hit=443, temp read=221 written=441",
+    "  CTE ordered",
+    "    ->  Sort  (cost=9747.82..9997.82 rows=100000 width=8) (actual time=30.320..39.826 rows=100000 loops=1)",
+    "          Sort Key: probe_rows.amount_cents, probe_rows.tenant_id",
+    "          Sort Method: external merge  Disk: 1768kB",
+    "          Buffers: local hit=443, temp read=221 written=222",
+    "          ->  Seq Scan on probe_rows  (cost=0.00..1443.00 rows=100000 width=8) (actual time=0.006..7.715 rows=100000 loops=1)",
+    "                Buffers: local hit=443",
+    "  ->  CTE Scan on ordered  (cost=0.00..2000.00 rows=100000 width=4) (actual time=30.323..58.378 rows=100000 loops=1)",
+    "        Buffers: local hit=443, temp read=221 written=441",
+    "Planning:",
+    "  Buffers: shared hit=18 read=1",
+    "Planning Time: 0.661 ms",
+    "Execution Time: 67.794 ms"
+  ]
+}
