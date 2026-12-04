@@ -90,9 +90,26 @@ def build_customer_key(customer_name: str, customer_uscc: str | None) -> str:
 
 
 def day_start(now: datetime, offset_hours: int) -> datetime:
-    """报备日的起点（UTC 基准往前推 `offset_hours` ⇒ 默认 UTC+8 切日）。"""
-    start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-    return start - timedelta(hours=offset_hours)
+    """报备日的起点（按 `offset_hours` 的**本地墙上时间**切日；默认 UTC+8 ⇒ 北京时间零点）。
+
+    ⚠️⚠️ **不能拿「UTC 零点再减 offset」**（订单 #2913 复核返工点）：
+
+        原来写的是 ``now.replace(hour=0, ...) - timedelta(hours=offset_hours)``
+        ⇒ ⇒ 那是「**当前 UTC 日期**对应的本地零点」⇒ ⇒ 在 UTC 16:00–24:00
+        （**北京时间次日 00:00–08:00**）之间，UTC 日期还停在前一天 ⇒ ⇒ 起点
+        算成了**前一天**的本地零点 ⇒ ⇒ 前一天的报备被算进今天 ⇒ ⇒ 报备方
+        在北京时间 00:00–08:00 之间会被误判成「今天已经 20 单」⇒ ⇒ **被
+        误拦（429）**。
+
+        例：某报备方北京时间 12-01 提交了 20 单；12-02 00:30 提交当天第 1 单
+        ⇒ ⇒ 被返回 429，要到 08:00 之后才恢复。
+
+    ⇒ ⇒ 现在：**先把时刻换算到本地墙上时间 → 取本地零点 → 再换算回 UTC**
+    ⇒ ⇒ 这样不管当前时刻落在本地哪一天，算出来的都是**那一天**的零点。
+    """
+    local_now = now + timedelta(hours=offset_hours)
+    local_start = local_now.replace(hour=0, minute=0, second=0, microsecond=0)
+    return local_start - timedelta(hours=offset_hours)
 
 
 def count_submitted_today(

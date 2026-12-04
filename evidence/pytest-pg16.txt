@@ -1,345 +1,193 @@
-=== ① 运行环境与依赖版本 ===
+=== ① 运行环境与依赖版本（本地复核机）===
 $ uname -srm
-Linux 6.8.0-124-generic aarch64
-$ .v/bin/python3 -V
-Python 3.12.3
-fastapi 0.165.0
-sqlalchemy 2.1.9
-alembic 1.20.1
-pytest 9.2.0
-pydantic 2.14.4
-psycopg 3.3.9
-redis 8.2.0
+Darwin 25.5.0 arm64
+$ python3 -V
+Python 3.12.13
+$ pip list（只列本单相关）
+  alembic           1.20.1
+  fakeredis         2.41.0
+  fastapi           0.165.1
+  httpx             0.29.0
+  psycopg           3.3.9
+  psycopg-binary    3.3.9
+  pydantic          2.14.4
+  pytest            9.2.0
+  redis             8.2.0
+  SQLAlchemy        2.1.9
+  uvicorn           0.55.0
 
-=== ② PostgreSQL 服务端版本（原始输出）===
-$ psql -c 'select version()'
-PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+=== ② PostgreSQL 服务端版本（原始输出；真 PG16，不是 SQLite）===
+$ docker exec pg16-2913 psql -U pguser -d member2913 -c "select version();"
+                                                            version                                                           
+  ----------------------------------------------------------------------------------------------------------------------------
+   PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+  (1 row)
+  
+$ docker exec pg16-2913 psql -U pguser -d member2913 -c "show server_version;"
+           server_version          
+  ---------------------------------
+   16.16 (Debian 16.16-1.pgdg13+1)
+  (1 row)
+  
 
-=== ③ 迁移链（表由 alembic 建出，不是 create_all）===
-# RESET_DB=1 ⇒ 先清空目标库，再从零跑一遍迁移链（**只对专用测试库用**）
-$ psql -c 'drop schema public cascade; create schema public;'
-NOTICE:  drop cascades to 7 other objects
-DETAIL:  drop cascades to table alembic_version
-drop cascades to table employees
-drop cascades to table user_identities
-drop cascades to table audit_logs
-drop cascades to table ref_reporters
-drop cascades to table ref_reports
-drop cascades to table ref_report_events
-DROP SCHEMA
-CREATE SCHEMA
+=== ③ 迁移链：清空 schema 后从零 alembic upgrade head（表由迁移建出，不是 create_all）===
+$ psql -c "drop schema public cascade; create schema public;"
+  NOTICE:  drop cascades to 7 other objects
+  DETAIL:  drop cascades to table alembic_version
+  drop cascades to table employees
+  drop cascades to table user_identities
+  drop cascades to table audit_logs
+  drop cascades to table ref_reporters
+  drop cascades to table ref_reports
+  drop cascades to table ref_report_events
+  DROP SCHEMA
+  CREATE SCHEMA
 $ alembic upgrade head
-INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
-INFO  [alembic.runtime.migration] Will assume transactional DDL.
-INFO  [alembic.runtime.migration] Running upgrade  -> 0001_employees, 创建 employees 表（S2-IAM-011 扫码登录适配器接口、state 校验与身份绑定流程）
-INFO  [alembic.runtime.migration] Running upgrade 0001_employees -> 0002_user_identities, 创建 user_identities 表（S2-IAM-011 扫码登录适配器接口、state 校验与身份绑定流程）
-INFO  [alembic.runtime.migration] Running upgrade 0002_user_identities -> 0003_audit_logs, 创建 audit_logs 表（S2-IAM-011 扫码登录适配器接口、state 校验与身份绑定流程）
-INFO  [alembic.runtime.migration] Running upgrade 0003_audit_logs -> 0004_ref_reports, 创建报备相关表（S6-REF-007 报备提交、撤回与进度查询接口）
+  INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+  INFO  [alembic.runtime.migration] Will assume transactional DDL.
+  INFO  [alembic.runtime.migration] Running upgrade  -> 0001_employees, 创建 employees 表（S2-IAM-011 扫码登录适配器接口、state 校验与身份绑定流程）
+  INFO  [alembic.runtime.migration] Running upgrade 0001_employees -> 0002_user_identities, 创建 user_identities 表（S2-IAM-011 扫码登录适配器接口、state 校验与身份绑定流程）
+  INFO  [alembic.runtime.migration] Running upgrade 0002_user_identities -> 0003_audit_logs, 创建 audit_logs 表（S2-IAM-011 扫码登录适配器接口、state 校验与身份绑定流程）
+  INFO  [alembic.runtime.migration] Running upgrade 0003_audit_logs -> 0004_ref_reports, 创建报备相关表（S6-REF-007 报备提交、撤回与进度查询接口）
 $ alembic current
-INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
-INFO  [alembic.runtime.migration] Will assume transactional DDL.
-0004_ref_reports (head)
-$ psql -c '\dt'
-             List of relations
- Schema |       Name        | Type  | Owner 
---------+-------------------+-------+-------
- public | alembic_version   | table | claw
- public | audit_logs        | table | claw
- public | employees         | table | claw
- public | ref_report_events | table | claw
- public | ref_reporters     | table | claw
- public | ref_reports       | table | claw
- public | user_identities   | table | claw
-(7 rows)
+  0004_ref_reports (head)
+$ psql -c "\dt"
+                List of relations
+   Schema |       Name        | Type  | Owner  
+  --------+-------------------+-------+--------
+   public | alembic_version   | table | pguser
+   public | audit_logs        | table | pguser
+   public | employees         | table | pguser
+   public | ref_report_events | table | pguser
+   public | ref_reporters     | table | pguser
+   public | ref_reports       | table | pguser
+   public | user_identities   | table | pguser
+  (7 rows)
+  
 
+=== ④ 全量测试（pytest -v；含 AC1–AC4 与新增跨日用例）===
+$ pytest -v
+  ============================= test session starts ==============================
+  platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /private/tmp/deliv2913/.venv-local/bin/python
+  cachedir: .pytest_cache
+  rootdir: /private/tmp/deliv2913
+  configfile: pyproject.toml
+  testpaths: tests
+  plugins: anyio-4.16.0
+  collecting ... collected 67 items
+  
+  tests/iam/test_config_production_guard.py::test_prod_with_default_secret_is_rejected PASSED [  1%]
+  tests/iam/test_config_production_guard.py::test_prod_with_real_secret_is_ok PASSED [  2%]
+  tests/iam/test_config_production_guard.py::test_production_spelling_is_also_prod PASSED [  4%]
+  tests/iam/test_config_production_guard.py::test_non_prod_with_default_secret_is_ok PASSED [  5%]
+  tests/iam/test_config_production_guard.py::test_prod_with_empty_secret_is_rejected PASSED [  7%]
+  tests/iam/test_config_production_guard.py::test_from_env_reads_the_guard PASSED [  8%]
+  tests/iam/test_migrations_match_models.py::test_migration_chain_matches_models PASSED [ 10%]
+  tests/iam/test_migrations_match_models.py::test_migration_chain_has_exactly_the_model_tables PASSED [ 11%]
+  tests/iam/test_migrations_match_models.py::test_downgrade_base_removes_everything PASSED [ 13%]
+  tests/iam/test_migrations_match_models.py::test_business_tables_have_the_standard_columns PASSED [ 14%]
+  tests/iam/test_migrations_match_models.py::test_soft_delete_column_is_nullable PASSED [ 16%]
+  tests/iam/test_production_requires_migrations.py::test_require_migrated_accepts_a_migrated_db PASSED [ 17%]
+  tests/iam/test_production_requires_migrations.py::test_require_migrated_rejects_an_empty_db PASSED [ 19%]
+  tests/iam/test_production_requires_migrations.py::test_require_migrated_rejects_a_partially_migrated_db PASSED [ 20%]
+  tests/iam/test_production_requires_migrations.py::test_prod_app_refuses_to_start_without_migrations PASSED [ 22%]
+  tests/iam/test_production_requires_migrations.py::test_non_prod_still_auto_creates PASSED [ 23%]
+  tests/iam/test_qr_login.py::test_start_returns_authorize_url_and_sets_http_only_cookie PASSED [ 25%]
+  tests/iam/test_qr_login.py::test_callback_with_tampered_state_returns_400 PASSED [ 26%]
+  tests/iam/test_qr_login.py::test_callback_with_missing_cookie_returns_400 PASSED [ 28%]
+  tests/iam/test_qr_login.py::test_callback_with_mismatched_cookie_returns_400 PASSED [ 29%]
+  tests/iam/test_qr_login.py::test_callback_with_expired_state_returns_400 PASSED [ 31%]
+  tests/iam/test_qr_login.py::test_callback_with_really_expired_state_returns_400 PASSED [ 32%]
+  tests/iam/test_qr_login.py::test_callback_with_reused_state_returns_400 PASSED [ 34%]
+  tests/iam/test_qr_login.py::test_callback_with_unknown_provider_returns_404 PASSED [ 35%]
+  tests/iam/test_qr_login.py::test_unbound_identity_returns_bind_required_then_bind_then_login PASSED [ 37%]
+  tests/iam/test_qr_login.py::test_bind_ticket_is_single_use PASSED        [ 38%]
+  tests/iam/test_qr_login.py::test_bind_requires_authentication PASSED     [ 40%]
+  tests/iam/test_qr_login.py::test_unbind_then_scan_returns_bind_required_again PASSED [ 41%]
+  tests/iam/test_qr_login.py::test_start_with_redirect_uri_not_in_allowlist_returns_400 PASSED [ 43%]
+  tests/iam/test_qr_login.py::test_start_with_allowlist_empty_fails_closed PASSED [ 44%]
+  tests/iam/test_qr_login.py::test_start_rejects_redirect_uri_same_path_other_host PASSED [ 46%]
+  tests/iam/test_qr_login.py::test_start_rejects_redirect_uri_with_extra_query PASSED [ 47%]
+  tests/iam/test_qr_login.py::test_start_accepts_allowlist_entry_with_trailing_slash PASSED [ 49%]
+  tests/iam/test_qr_login.py::test_disabled_employee_qr_login_returns_403 PASSED [ 50%]
+  tests/iam/test_qr_login.py::test_cross_org_identity_returns_403 PASSED   [ 52%]
+  tests/iam/test_qr_login.py::test_qr_login_requires_totp_by_default PASSED [ 53%]
+  tests/iam/test_qr_login.py::test_qr_login_skips_totp_when_env_flag_true PASSED [ 55%]
+  tests/iam/test_qr_login.py::test_provider_exchange_failure_returns_502 PASSED [ 56%]
+  tests/iam/test_qr_login.py::test_state_consumed_even_when_identity_unbound PASSED [ 58%]
+  tests/iam/test_qr_login.py::test_callback_with_invalid_code_returns_502[unknown-code] PASSED [ 59%]
+  tests/iam/test_qr_login.py::test_fake_provider_satisfies_protocol PASSED [ 61%]
+  tests/iam/test_qr_login.py::test_provider_registry_is_case_insensitive PASSED [ 62%]
+  tests/iam/test_qr_login.py::test_state_store_uses_expected_keys PASSED   [ 64%]
+  tests/ref/test_ref_reports.py::test_submit_report_returns_status_and_reason_code PASSED [ 65%]
+  tests/ref/test_ref_reports.py::test_submit_report_requires_authentication PASSED [ 67%]
+  tests/ref/test_ref_reports.py::test_submit_report_with_invalid_token_returns_401 PASSED [ 68%]
+  tests/ref/test_ref_reports.py::test_daily_limit_21st_submission_returns_429 PASSED [ 70%]
+  tests/ref/test_ref_reports.py::test_daily_limit_counts_withdrawn_reports_too PASSED [ 71%]
+  tests/ref/test_ref_reports.py::test_get_other_reporters_report_returns_404 PASSED [ 73%]
+  tests/ref/test_ref_reports.py::test_withdraw_other_reporters_report_returns_404 PASSED [ 74%]
+  tests/ref/test_ref_reports.py::test_get_unknown_report_returns_404 PASSED [ 76%]
+  tests/ref/test_ref_reports.py::test_withdraw_accepted_report_frees_customer_for_other_reporter PASSED [ 77%]
+  tests/ref/test_ref_reports.py::test_accepted_report_cannot_be_modified_but_can_be_withdrawn_then_resubmitted PASSED [ 79%]
+  tests/ref/test_ref_reports.py::test_update_submitted_report_is_allowed PASSED [ 80%]
+  tests/ref/test_ref_reports.py::test_withdraw_converted_report_returns_409 PASSED [ 82%]
+  tests/ref/test_ref_reports.py::test_withdraw_submitted_report_is_allowed PASSED [ 83%]
+  tests/ref/test_ref_reports.py::test_list_masks_contact_mobile PASSED     [ 85%]
+  tests/ref/test_ref_reports.py::test_list_supports_status_filter_and_paging PASSED [ 86%]
+  tests/ref/test_ref_reports.py::test_list_rejects_unknown_status PASSED   [ 88%]
+  tests/ref/test_ref_reports.py::test_detail_contains_status_timeline PASSED [ 89%]
+  tests/ref/test_ref_reports.py::test_detail_timeline_marks_protection_period_as_scheduled PASSED [ 91%]
+  tests/ref/test_ref_reports.py::test_rules_version_mismatch_returns_409_and_accept_recovers PASSED [ 92%]
+  tests/ref/test_ref_reports.py::test_accept_unknown_rules_version_returns_400 PASSED [ 94%]
+  tests/ref/test_ref_reports.py::test_channel_and_introducer_share_the_same_account_type PASSED [ 95%]
+  tests/ref/test_ref_reports.py::test_openapi_documents_ref_endpoints_and_error_codes PASSED [ 97%]
+  tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight PASSED [ 98%]
+  tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight PASSED [100%]
+  
+  =============================== warnings summary ===============================
+  .venv-local/lib/python3.12/site-packages/fastapi/testclient.py:1
+  
+  ======================== 67 passed, 1 warning in 12.71s ========================
 
-=== ④ 本单接口测试（21 条）===
-============================= test session starts ==============================
-platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- ./.v/bin/python3
-cachedir: .pytest_cache
-rootdir: .
-configfile: pyproject.toml
-plugins: anyio-4.16.0
-collecting ... collected 22 items
+=== ⑤ 跨日回归用例单独输出（AC1 的返工点）===
+$ pytest -v tests/ref/test_ref_reports.py -k "day_start or beijing_midnight or daily_limit"
+  ============================= test session starts ==============================
+  platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /private/tmp/deliv2913/.venv-local/bin/python
+  cachedir: .pytest_cache
+  rootdir: /private/tmp/deliv2913
+  configfile: pyproject.toml
+  plugins: anyio-4.16.0
+  collecting ... collected 24 items / 20 deselected / 4 selected
+  
+  tests/ref/test_ref_reports.py::test_daily_limit_21st_submission_returns_429 PASSED [ 25%]
+  tests/ref/test_ref_reports.py::test_daily_limit_counts_withdrawn_reports_too PASSED [ 50%]
+  tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight PASSED [ 75%]
+  tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight PASSED [100%]
+  
+  =============================== warnings summary ===============================
+  .venv-local/lib/python3.12/site-packages/fastapi/testclient.py:1
+  
+  ================= 4 passed, 20 deselected, 1 warning in 1.33s ==================
 
-tests/ref/test_ref_reports.py::test_submit_report_returns_status_and_reason_code PASSED [  4%]
-tests/ref/test_ref_reports.py::test_submit_report_requires_authentication PASSED [  9%]
-tests/ref/test_ref_reports.py::test_submit_report_with_invalid_token_returns_401 PASSED [ 13%]
-tests/ref/test_ref_reports.py::test_daily_limit_21st_submission_returns_429 PASSED [ 18%]
-tests/ref/test_ref_reports.py::test_daily_limit_counts_withdrawn_reports_too PASSED [ 22%]
-tests/ref/test_ref_reports.py::test_get_other_reporters_report_returns_404 PASSED [ 27%]
-tests/ref/test_ref_reports.py::test_withdraw_other_reporters_report_returns_404 PASSED [ 31%]
-tests/ref/test_ref_reports.py::test_get_unknown_report_returns_404 PASSED [ 36%]
-tests/ref/test_ref_reports.py::test_withdraw_accepted_report_frees_customer_for_other_reporter PASSED [ 40%]
-tests/ref/test_ref_reports.py::test_accepted_report_cannot_be_modified_but_can_be_withdrawn_then_resubmitted PASSED [ 45%]
-tests/ref/test_ref_reports.py::test_update_submitted_report_is_allowed PASSED [ 50%]
-tests/ref/test_ref_reports.py::test_withdraw_converted_report_returns_409 PASSED [ 54%]
-tests/ref/test_ref_reports.py::test_withdraw_submitted_report_is_allowed PASSED [ 59%]
-tests/ref/test_ref_reports.py::test_list_masks_contact_mobile PASSED     [ 63%]
-tests/ref/test_ref_reports.py::test_list_supports_status_filter_and_paging PASSED [ 68%]
-tests/ref/test_ref_reports.py::test_list_rejects_unknown_status PASSED   [ 72%]
-tests/ref/test_ref_reports.py::test_detail_contains_status_timeline PASSED [ 77%]
-tests/ref/test_ref_reports.py::test_detail_timeline_marks_protection_period_as_scheduled PASSED [ 81%]
-tests/ref/test_ref_reports.py::test_rules_version_mismatch_returns_409_and_accept_recovers PASSED [ 86%]
-tests/ref/test_ref_reports.py::test_accept_unknown_rules_version_returns_400 PASSED [ 90%]
-tests/ref/test_ref_reports.py::test_channel_and_introducer_share_the_same_account_type PASSED [ 95%]
-tests/ref/test_ref_reports.py::test_openapi_documents_ref_endpoints_and_error_codes PASSED [100%]
-
-=============================== warnings summary ===============================
-.v/lib/python3.12/site-packages/fastapi/testclient.py:1
-  ./.v/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
-    from starlette.testclient import TestClient as TestClient  # noqa
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 22 passed, 1 warning in 2.48s =========================
-
-=== ④b 全量回归（含上一单 IAM 的 43 条）===
-.................................................................        [100%]
-=============================== warnings summary ===============================
-.v/lib/python3.12/site-packages/fastapi/testclient.py:1
-  ./.v/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
-    from starlette.testclient import TestClient as TestClient  # noqa
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-65 passed, 1 warning in 10.63s
-
-=== ⑤ 四条验收标准的定向用例（JUnit XML ⇒ evidence/acceptance.xml）===
-....                                                                     [100%]
-=============================== warnings summary ===============================
-.v/lib/python3.12/site-packages/fastapi/testclient.py:1
-  ./.v/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
-    from starlette.testclient import TestClient as TestClient  # noqa
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-4 passed, 18 deselected, 1 warning in 0.77s
-
-=== ⑥ AST 扫描：没有硬编码的连接串/限流参数 ===
-=== ① 连接串字面量扫描（app/**/*.py）===
-[允许·默认值] app/core/config.py:96 'sqlite+pysqlite:///:memory:'（环境变量可覆盖）
-[允许·默认值] app/core/config.py:97 'redis://localhost:6379/0'（环境变量可覆盖）
-[允许·默认值] app/core/config.py:134 'sqlite+pysqlite:///:memory:'（环境变量可覆盖）
-[允许·默认值] app/core/config.py:136 'redis://localhost:6379/0'（环境变量可覆盖）
-
-=== ② 报备域参数魔法数扫描（app/ref/**, app/api/ref/**）===
-（无）
-
-=== ③ 每日限额的读取路径 ===
-（无）app/ref/service.py 读 settings.ref_daily_report_limit（来自环境变量）
-
-违规条数：0
-结论：通过（业务代码里没有硬编码的连接串/限流参数）
-
-=== ⑦ 关键流程的真实响应 ===
-INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
-INFO  [alembic.runtime.migration] Will assume transactional DDL.
-
-### ① 渠道方 A 提交报备（归属判定通过）
-HTTP 201
-{
-  "id": "78693171-d030-49f0-8335-b677baa024b4",
-  "status": "accepted",
-  "reason_code": "ATTRIBUTED",
-  "customer": {
-    "name": "杭州虚构科技有限公司",
-    "uscc": null,
-    "customer_key": "name:杭州虚构科技有限公司"
-  },
-  "contact": {
-    "name": "联系人（虚构）",
-    "mobile": "138****5678",
-    "mobile_masked": true
-  },
-  "intended_product": "会员年卡",
-  "submitted_at": "2026-12-04T05:41:49.099070Z",
-  "protection_period_end_at": "2027-01-03T05:41:49.106716Z",
-  "withdrawn_at": null,
-  "reward_status": "none"
-}
-
-### ② 转介绍人 B 报同一企业（客户已被占用 ⇒ 归属判定不通过）
-HTTP 201
-{
-  "id": "25873ca2-ce8c-4cc2-98d9-057fd983cd8e",
-  "status": "rejected",
-  "reason_code": "CUSTOMER_ALREADY_OWNED",
-  "customer": {
-    "name": "杭州虚构科技有限公司",
-    "uscc": null,
-    "customer_key": "name:杭州虚构科技有限公司"
-  },
-  "contact": {
-    "name": "联系人（虚构）",
-    "mobile": "138****5678",
-    "mobile_masked": true
-  },
-  "intended_product": "会员年卡",
-  "submitted_at": "2026-12-04T05:41:49.123646Z",
-  "protection_period_end_at": null,
-  "withdrawn_at": null,
-  "reward_status": "none"
-}
-
-### ③ A 撤回报备（⇒ 释放客户标识）
-HTTP 200
-{
-  "id": "78693171-d030-49f0-8335-b677baa024b4",
-  "status": "withdrawn",
-  "reason_code": "ATTRIBUTED",
-  "customer": {
-    "name": "杭州虚构科技有限公司",
-    "uscc": null,
-    "customer_key": "name:杭州虚构科技有限公司"
-  },
-  "contact": {
-    "name": "联系人（虚构）",
-    "mobile": "138****5678",
-    "mobile_masked": true
-  },
-  "intended_product": "会员年卡",
-  "submitted_at": "2026-12-04T05:41:49.099070Z",
-  "protection_period_end_at": "2027-01-03T05:41:49.106716Z",
-  "withdrawn_at": "2026-12-04T05:41:49.138070Z",
-  "reward_status": "none"
-}
-
-### ④ B 再报同一企业（⇒ 可以被 accepted）
-HTTP 201
-{
-  "id": "9cd8a86f-b955-4eb4-a310-bb66179c43f0",
-  "status": "accepted",
-  "reason_code": "ATTRIBUTED",
-  "customer": {
-    "name": "杭州虚构科技有限公司",
-    "uscc": null,
-    "customer_key": "name:杭州虚构科技有限公司"
-  },
-  "contact": {
-    "name": "联系人（虚构）",
-    "mobile": "138****5678",
-    "mobile_masked": true
-  },
-  "intended_product": "会员年卡",
-  "submitted_at": "2026-12-04T05:41:49.148162Z",
-  "protection_period_end_at": "2027-01-03T05:41:49.150810Z",
-  "withdrawn_at": null,
-  "reward_status": "none"
-}
-
-### ⑤ A 的报备列表（联系人手机号脱敏）
-HTTP 200
-{
-  "items": [
-    {
-      "id": "78693171-d030-49f0-8335-b677baa024b4",
-      "status": "withdrawn",
-      "reason_code": "ATTRIBUTED",
-      "customer": {
-        "name": "杭州虚构科技有限公司",
-        "uscc": null,
-        "customer_key": "name:杭州虚构科技有限公司"
-      },
-      "contact": {
-        "name": "联系人（虚构）",
-        "mobile": "138****5678",
-        "mobile_masked": true
-      },
-      "intended_product": "会员年卡",
-      "remark": "备注（虚构）",
-      "rules_version": "2026-01",
-      "submitted_at": "2026-12-04T05:41:49.099070Z",
-      "protection_period_end_at": "2027-01-03T05:41:49.106716Z",
-      "converted_at": null,
-      "withdrawn_at": "2026-12-04T05:41:49.138070Z",
-      "reward_status": "none"
-    }
-  ],
-  "page": 1,
-  "page_size": 20,
-  "total": 1,
-  "total_pages": 1
-}
-
-### ⑥ B 看自己那条报备的详情（状态时间线）
-HTTP 200
-{
-  "id": "9cd8a86f-b955-4eb4-a310-bb66179c43f0",
-  "status": "accepted",
-  "reason_code": "ATTRIBUTED",
-  "customer": {
-    "name": "杭州虚构科技有限公司",
-    "uscc": null,
-    "customer_key": "name:杭州虚构科技有限公司"
-  },
-  "contact": {
-    "name": "联系人（虚构）",
-    "mobile": "13812345678",
-    "mobile_masked": false
-  },
-  "intended_product": "会员年卡",
-  "remark": "备注（虚构）",
-  "rules_version": "2026-01",
-  "submitted_at": "2026-12-04T05:41:49.148162Z",
-  "protection_period_end_at": "2027-01-03T05:41:49.150810Z",
-  "converted_at": null,
-  "withdrawn_at": null,
-  "reward_status": "none",
-  "timeline": [
-    {
-      "type": "submitted",
-      "label": "提交",
-      "occurred_at": "2026-12-04T05:41:49.148162Z",
-      "state": "actual",
-      "from_status": null,
-      "to_status": "submitted",
-      "detail": {
-        "customer_key": "name:杭州虚构科技有限公司"
-      }
-    },
-    {
-      "type": "accepted",
-      "label": "受理",
-      "occurred_at": "2026-12-04T05:41:49.148162Z",
-      "state": "actual",
-      "from_status": "submitted",
-      "to_status": "accepted",
-      "detail": {
-        "reason_code": "ATTRIBUTED",
-        "protection_period_end_at": "2027-01-03T05:41:49.150810Z"
-      }
-    },
-    {
-      "type": "protection_period_ended",
-      "label": "保护期截止",
-      "occurred_at": "2027-01-03T05:41:49.150810Z",
-      "state": "scheduled",
-      "from_status": null,
-      "to_status": null,
-      "detail": {}
-    },
-    {
-      "type": "reward_changed",
-      "label": "奖励状态变更",
-      "occurred_at": null,
-      "state": "actual",
-      "from_status": null,
-      "to_status": null,
-      "detail": {
-        "reward_status": "none"
-      }
-    }
-  ]
-}
-
-### ⑦ B 访问 A 的报备详情（⇒ 404）
-HTTP 404
-{
-  "code": "REPORT_NOT_FOUND",
-  "message": "报备不存在"
-}
-
-### ⑧ 超出当日额度（⇒ 429）
-HTTP 429
-{
-  "code": "DAILY_LIMIT_EXCEEDED",
-  "message": "每个报备方每天最多提交 4 单报备，今天已提交 4 单"
-}
+=== ⑥ 变异检查：把 day_start 退回**旧实现** ⇒ 新增用例必须失败（证明用例真能抓住这个 bug）===
+$ # 旧实现：先取 UTC 零点，再减 offset_hours（= 评审说的「与说明不符」）
+$ pytest -v tests/ref/test_ref_reports.py -k "day_start or beijing_midnight"
+  tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight FAILED [ 50%]
+  tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight FAILED [100%]
+          assert start_0030 == start_0759
+  >       assert start_0030 == datetime(2026, 11, 30, 16, 0, tzinfo=timezone.utc)
+  E       assert datetime.datetime(2026, 11, 29, 16, 0, tzinfo=datetime.timezone.utc) == datetime.datetime(2026, 11, 30, 16, 0, tzinfo=datetime.timezone.utc)
+  tests/ref/test_ref_reports.py:518: AssertionError
+              assert r.status_code == 201, r.text
+  >       assert r.status_code == 201, r.text
+  E       AssertionError: {"code":"DAILY_LIMIT_EXCEEDED","message":"每个报备方每天最多提交 20 单报备，今天已提交 20 单"}
+  E       assert 429 == 201
+  tests/ref/test_ref_reports.py:547: AssertionError
+  FAILED tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight
+  FAILED tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight
+  ================= 2 failed, 22 deselected, 1 warning in 0.66s ==================
+$ # 恢复修复后的实现
+$ pytest -v tests/ref/test_ref_reports.py -k "day_start or beijing_midnight"
+  tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight PASSED [ 50%]
+  tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight PASSED [100%]
+  ================= 2 passed, 22 deselected, 1 warning in 0.88s ==================

@@ -15,11 +15,14 @@ HS256 工具 ⇒ 令牌是签名校验过的）。
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
+
 import pytest
 from sqlalchemy import select
 
 from app.iam.auth.tokens import issue_access_token
 from app.ref.models import RefReport, utcnow
+from app.ref.service import day_start
 
 
 def _auth(settings, subject: str, reporter_type: str = "channel") -> dict:
@@ -471,3 +474,104 @@ def test_openapi_documents_ref_endpoints_and_error_codes(client):
         "409"
         in paths["/api/ref/reports"]["post"]["responses"]  # RULE_REACCEPT_REQUIRED
     )
+
+
+# ---------------------------------------------------------------------------
+# 跨日切分（订单 #2913 复核返工点）
+#
+# 评审原话：「复核时发现『每天最多 20 单』的切日算错了：时间每天 0 点到北京
+# 8 点之间，前一天的报备方会被算进今天，报备方会被误拦。」
+#
+# ⇒ ⇒ 下面两条用例把「**北京时间 00:00–08:00 换日**」钉死：
+#   ① `day_start` 必须按**本地墙上时间**切（23:59 与次日 00:00 属两天）；
+#   ② 接口层：前一天满 20 单 ⇒ 北京时间 00:30 / 07:59 的提交**都要成功**，
+#      同一个北京日内的第 21 单仍是 429，次日 00:00 恢复。
+# ---------------------------------------------------------------------------
+
+BJ = timezone(timedelta(hours=8))
+
+
+def _freeze(monkeypatch, moment: datetime) -> None:
+    """把 service 里的「当前时刻」钉在 `moment`（UTC 带时区）。"""
+    monkeypatch.setattr("app.ref.service.utcnow", lambda: moment)
+
+
+def test_day_start_cuts_by_local_midnight_not_utc_midnight():
+    """`day_start` 必须按**本地墙上时间**切日（⇒ 23:59 与次日 00:00 属两天）。"""
+    # 北京 12-01 00:30 ⇒ UTC 11-30 16:30（**UTC 日期还停在前一天**⇒ 就是出 bug 的那个窗口）
+    at_0030 = datetime(2026, 11, 30, 16, 30, tzinfo=timezone.utc)
+    # 北京 12-01 07:59 ⇒ UTC 11-30 23:59（同一个窗口）
+    at_0759 = datetime(2026, 11, 30, 23, 59, tzinfo=timezone.utc)
+    # 北京 12-01 23:59 ⇒ UTC 12-01 15:59
+    at_2359 = datetime(2026, 12, 1, 15, 59, tzinfo=timezone.utc)
+    # 北京 12-02 00:00 ⇒ UTC 12-01 16:00
+    next_0000 = datetime(2026, 12, 1, 16, 0, tzinfo=timezone.utc)
+
+    start_0030 = day_start(at_0030, 8)
+    start_0759 = day_start(at_0759, 8)
+    start_2359 = day_start(at_2359, 8)
+    start_next = day_start(next_0000, 8)
+
+    # 00:30 与 07:59 都属于**同一个**北京日 ⇒ 起点相同
+    assert start_0030 == start_0759
+    # 那个起 = 北京 12-01 00:00 = UTC 11-30 16:00
+    assert start_0030 == datetime(2026, 11, 30, 16, 0, tzinfo=timezone.utc)
+    # 北京 12-01 23:59 还是同一个北京日 ⇒ 起点不变
+    assert start_2359 == start_0030
+    # 北京 12-02 00:00 ⇒ **换日** ⇒ 起点 +24h（⇒ 与前一天不是同一天）
+    assert start_next == start_0030 + timedelta(days=1)
+    assert start_next != start_0030
+
+
+def test_daily_limit_resets_at_beijing_midnight(client, reporter_a, monkeypatch):
+    """**跨日**：北京时间 00:00 换日 ⇒ 前一天的 20 单**不该**算进今天。
+
+    评审给的例子：某报备方北京时间 12-01 提交了 20 单；12-02 00:30 提交当天
+    第 1 单 ⇒ **会被返回 429，要到 08:00 之后才恢复**（这是错的）。
+    """
+    limit = 20
+
+    # ① 前一个北京日（北京时间 11-30 12:00 ⇒ UTC 11-30 04:00）提交满 20 单
+    _freeze(monkeypatch, datetime(2026, 11, 30, 4, 0, tzinfo=timezone.utc))
+    for i in range(limit):
+        r = client.post(
+            "/api/ref/reports",
+            json=_payload(f"虚构企业前一{i:02d}（杭州）"),
+            headers=reporter_a,
+        )
+        assert r.status_code == 201, r.text
+
+    # ② 北京时间 12-01 00:30（UTC 11-30 16:30）⇒ 当天第 1 单 ⇒ **必须成功**
+    _freeze(monkeypatch, datetime(2026, 11, 30, 16, 30, tzinfo=timezone.utc))
+    r = client.post("/api/ref/reports", json=_payload("虚构企业甲（杭州）"), headers=reporter_a)
+    assert r.status_code == 201, r.text
+
+    # ③ 北京时间 12-01 07:59（UTC 11-30 23:59）⇒ 当天第 2 单 ⇒ **必须成功**
+    _freeze(monkeypatch, datetime(2026, 11, 30, 23, 59, tzinfo=timezone.utc))
+    r = client.post("/api/ref/reports", json=_payload("虚构企业乙（杭州）"), headers=reporter_a)
+    assert r.status_code == 201, r.text
+
+    # ④ 把北京时间 12-01 这一天填到 20 单（当天已 2 单 ⇒ 再 18 单）
+    _freeze(monkeypatch, datetime(2026, 12, 1, 8, 0, tzinfo=timezone.utc))  # 北京 16:00
+    for i in range(limit - 2):
+        r = client.post(
+            "/api/ref/reports",
+            json=_payload(f"虚构企业填{i:02d}（杭州）"),
+            headers=reporter_a,
+        )
+        assert r.status_code == 201, r.text
+
+    # ⑤ 同一个北京日的第 21 单 ⇒ 429（限额对**当天**仍然生效）
+    r = client.post("/api/ref/reports", json=_payload("虚构企业第21（杭州）"), headers=reporter_a)
+    assert r.status_code == 429, r.text
+    assert r.json()["code"] == "DAILY_LIMIT_EXCEEDED"
+
+    # ⑥ 北京时间 12-01 23:59 ⇒ 还是同一个北京日 ⇒ 429
+    _freeze(monkeypatch, datetime(2026, 12, 1, 15, 59, tzinfo=timezone.utc))
+    r = client.post("/api/ref/reports", json=_payload("虚构企业深夜（杭州）"), headers=reporter_a)
+    assert r.status_code == 429, r.text
+
+    # ⑦ 北京时间 12-02 00:00（UTC 12-01 16:00）⇒ **换日** ⇒ 当天第 1 单 ⇒ 成功
+    _freeze(monkeypatch, datetime(2026, 12, 1, 16, 0, tzinfo=timezone.utc))
+    r = client.post("/api/ref/reports", json=_payload("虚构企业次日（杭州）"), headers=reporter_a)
+    assert r.status_code == 201, r.text
