@@ -1,15 +1,21 @@
 """取证脚本：把报备接口的关键流程跑一遍，打印每一步的 HTTP 状态码与响应体。
 
-用法：
+用法（**必须连真 PostgreSQL 16**，SQLite 冒烟不算交付证据）：
+
+    export DATABASE_URL='postgresql+psycopg://claw:claw@127.0.0.1:55432/claw2913'
     python3 scripts/show_ref_flow.py
 
 覆盖：提交（归属判定通过 / 被占客户拒绝）、撤回、撤回后别的报备方可被受理、
 列表脱敏、详情时间线、限流 429、访问他人报备 404。
+
+⚠️ 脚本会先跑 `alembic upgrade head`（表由**迁移链**建出来），
+   并清掉演示用报备方（chan-001 / intro-001）的历史数据 ⇒ 可重复执行。
 """
 
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -20,11 +26,12 @@ if str(ROOT) not in sys.path:
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app.core.config import Settings  # noqa: E402
-from app.core.db import build_engine, create_all  # noqa: E402
+from app.core.db import build_engine  # noqa: E402
 from app.iam.auth.tokens import issue_access_token  # noqa: E402
 from app.main import create_app  # noqa: E402
 
 SECRET = "demo-only-secret"
+DEMO_SUBJECTS = ("chan-001", "intro-001")
 
 
 def _auth(subject: str, reporter_type: str = "channel") -> dict:
@@ -96,15 +103,70 @@ def show(title: str, response, *, full: bool = False) -> dict:
     return body
 
 
+def _database_url() -> str:
+    """连接串只从环境变量读；验收路径只认真 PostgreSQL 16。"""
+    for key in ("DATABASE_URL", "TEST_DATABASE_URL", "APP_DATABASE_URL"):
+        raw = (os.getenv(key) or "").strip()
+        if not raw:
+            continue
+        if raw.startswith("sqlite"):
+            raise SystemExit(
+                f"{key} 指向 SQLite ⇒ 验收请用 PostgreSQL 16"
+                "（形如 postgresql+psycopg://user:pass@127.0.0.1:5432/db）"
+            )
+        return raw
+    raise SystemExit(
+        "未设置 DATABASE_URL ⇒ 先 export DATABASE_URL="
+        "'postgresql+psycopg://user:pass@127.0.0.1:5432/db'"
+    )
+
+
+def _migrate(url: str) -> None:
+    """表由**迁移链**建出来（不是 create_all）。"""
+    from alembic import command
+    from alembic.config import Config
+
+    os.environ["APP_DATABASE_URL"] = url
+    cfg = Config(str(ROOT / "alembic.ini"))
+    cfg.set_main_option("script_location", str(ROOT / "migrations"))
+    cfg.set_main_option("sqlalchemy.url", url)
+    command.upgrade(cfg, "head")
+
+
+def _clean_demo_data(engine) -> None:
+    """清掉演示用报备方的历史数据 ⇒ 脚本可重复执行。"""
+    from sqlalchemy import delete
+
+    with engine.begin() as conn:
+        reporter_ids = [
+            row[0]
+            for row in conn.exec_driver_sql(
+                "select id from ref_reporters where iam_subject in ('chan-001','intro-001')"
+            )
+        ]
+        if not reporter_ids:
+            return
+        ids = ", ".join(f"'{rid}'" for rid in reporter_ids)
+        conn.exec_driver_sql(
+            f"delete from ref_report_events where report_id in "
+            f"(select id from ref_reports where reporter_id in ({ids}))"
+        )
+        conn.exec_driver_sql(f"delete from ref_reports where reporter_id in ({ids})")
+        conn.exec_driver_sql(f"delete from ref_reporters where id in ({ids})")
+
+
 def main() -> int:
+    url = _database_url()
+    _migrate(url)
+    engine = build_engine(url)
+    _clean_demo_data(engine)
+
     settings = Settings(
         app_env="local",
-        database_url="sqlite+pysqlite:///:memory:",
+        database_url=url,
         token_secret=SECRET,
-        ref_daily_report_limit=3,  # 演示用：小额度，方便看到 429
+        ref_daily_report_limit=4,  # 演示用：小额度，方便看到 429
     )
-    engine = build_engine(settings.database_url)
-    create_all(engine)
     app = create_app(settings=settings, engine=engine)
     client = TestClient(app)
 
@@ -126,7 +188,7 @@ def main() -> int:
         client.post(f"/api/ref/reports/{report_id}/withdraw", headers=a),
     )
 
-    show(
+    body4 = show(
         "④ B 再报同一企业（⇒ 可以被 accepted）",
         client.post("/api/ref/reports", json=_payload(customer), headers=b),
     )
@@ -139,7 +201,8 @@ def main() -> int:
 
     show(
         "⑥ B 看自己那条报备的详情（状态时间线）",
-        client.get("/api/ref/reports", headers=b),
+        client.get(f"/api/ref/reports/{body4['id']}", headers=b),
+        full=True,
     )
 
     show(
@@ -148,7 +211,7 @@ def main() -> int:
         full=True,
     )
 
-    # 限流：额度 3 单 ⇒ 第 4 单 429
+    # 限流：额度 4 单 ⇒ 第 5 单 429（① 已用 1 单，这里再补 3 单 ⇒ 共 4 单）
     for i in range(3):
         client.post("/api/ref/reports", json=_payload(f"虚构企业{i}（杭州）"), headers=a)
     show(

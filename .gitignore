@@ -3,7 +3,7 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
-# 本地虚拟环境（**不入库** ⇒ 交付仓库只含源码与证据）
+# 本地虚拟环境（历史提交里已跟踪的那部分本单不删，只是不再新增）
 .v/
 *.egg-info/
 .coverage
@@ -12,3 +12,6 @@ htmlcov/
 # 本地 SQLite 数据库（本地复核用，不入库）
 local_roles.db
 *.db
+
+# 本地跑的证据文件（交付用的那一份在 evidence/ 里，入库）
+evidence/*.local.txt

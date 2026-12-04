@@ -1,0 +1,211 @@
+
+### ① 渠道方 A 提交报备（归属判定通过）
+HTTP 201
+{
+  "id": "78693171-d030-49f0-8335-b677baa024b4",
+  "status": "accepted",
+  "reason_code": "ATTRIBUTED",
+  "customer": {
+    "name": "杭州虚构科技有限公司",
+    "uscc": null,
+    "customer_key": "name:杭州虚构科技有限公司"
+  },
+  "contact": {
+    "name": "联系人（虚构）",
+    "mobile": "138****5678",
+    "mobile_masked": true
+  },
+  "intended_product": "会员年卡",
+  "submitted_at": "2026-12-04T05:41:49.099070Z",
+  "protection_period_end_at": "2027-01-03T05:41:49.106716Z",
+  "withdrawn_at": null,
+  "reward_status": "none"
+}
+
+### ② 转介绍人 B 报同一企业（客户已被占用 ⇒ 归属判定不通过）
+HTTP 201
+{
+  "id": "25873ca2-ce8c-4cc2-98d9-057fd983cd8e",
+  "status": "rejected",
+  "reason_code": "CUSTOMER_ALREADY_OWNED",
+  "customer": {
+    "name": "杭州虚构科技有限公司",
+    "uscc": null,
+    "customer_key": "name:杭州虚构科技有限公司"
+  },
+  "contact": {
+    "name": "联系人（虚构）",
+    "mobile": "138****5678",
+    "mobile_masked": true
+  },
+  "intended_product": "会员年卡",
+  "submitted_at": "2026-12-04T05:41:49.123646Z",
+  "protection_period_end_at": null,
+  "withdrawn_at": null,
+  "reward_status": "none"
+}
+
+### ③ A 撤回报备（⇒ 释放客户标识）
+HTTP 200
+{
+  "id": "78693171-d030-49f0-8335-b677baa024b4",
+  "status": "withdrawn",
+  "reason_code": "ATTRIBUTED",
+  "customer": {
+    "name": "杭州虚构科技有限公司",
+    "uscc": null,
+    "customer_key": "name:杭州虚构科技有限公司"
+  },
+  "contact": {
+    "name": "联系人（虚构）",
+    "mobile": "138****5678",
+    "mobile_masked": true
+  },
+  "intended_product": "会员年卡",
+  "submitted_at": "2026-12-04T05:41:49.099070Z",
+  "protection_period_end_at": "2027-01-03T05:41:49.106716Z",
+  "withdrawn_at": "2026-12-04T05:41:49.138070Z",
+  "reward_status": "none"
+}
+
+### ④ B 再报同一企业（⇒ 可以被 accepted）
+HTTP 201
+{
+  "id": "9cd8a86f-b955-4eb4-a310-bb66179c43f0",
+  "status": "accepted",
+  "reason_code": "ATTRIBUTED",
+  "customer": {
+    "name": "杭州虚构科技有限公司",
+    "uscc": null,
+    "customer_key": "name:杭州虚构科技有限公司"
+  },
+  "contact": {
+    "name": "联系人（虚构）",
+    "mobile": "138****5678",
+    "mobile_masked": true
+  },
+  "intended_product": "会员年卡",
+  "submitted_at": "2026-12-04T05:41:49.148162Z",
+  "protection_period_end_at": "2027-01-03T05:41:49.150810Z",
+  "withdrawn_at": null,
+  "reward_status": "none"
+}
+
+### ⑤ A 的报备列表（联系人手机号脱敏）
+HTTP 200
+{
+  "items": [
+    {
+      "id": "78693171-d030-49f0-8335-b677baa024b4",
+      "status": "withdrawn",
+      "reason_code": "ATTRIBUTED",
+      "customer": {
+        "name": "杭州虚构科技有限公司",
+        "uscc": null,
+        "customer_key": "name:杭州虚构科技有限公司"
+      },
+      "contact": {
+        "name": "联系人（虚构）",
+        "mobile": "138****5678",
+        "mobile_masked": true
+      },
+      "intended_product": "会员年卡",
+      "remark": "备注（虚构）",
+      "rules_version": "2026-01",
+      "submitted_at": "2026-12-04T05:41:49.099070Z",
+      "protection_period_end_at": "2027-01-03T05:41:49.106716Z",
+      "converted_at": null,
+      "withdrawn_at": "2026-12-04T05:41:49.138070Z",
+      "reward_status": "none"
+    }
+  ],
+  "page": 1,
+  "page_size": 20,
+  "total": 1,
+  "total_pages": 1
+}
+
+### ⑥ B 看自己那条报备的详情（状态时间线）
+HTTP 200
+{
+  "id": "9cd8a86f-b955-4eb4-a310-bb66179c43f0",
+  "status": "accepted",
+  "reason_code": "ATTRIBUTED",
+  "customer": {
+    "name": "杭州虚构科技有限公司",
+    "uscc": null,
+    "customer_key": "name:杭州虚构科技有限公司"
+  },
+  "contact": {
+    "name": "联系人（虚构）",
+    "mobile": "13812345678",
+    "mobile_masked": false
+  },
+  "intended_product": "会员年卡",
+  "remark": "备注（虚构）",
+  "rules_version": "2026-01",
+  "submitted_at": "2026-12-04T05:41:49.148162Z",
+  "protection_period_end_at": "2027-01-03T05:41:49.150810Z",
+  "converted_at": null,
+  "withdrawn_at": null,
+  "reward_status": "none",
+  "timeline": [
+    {
+      "type": "submitted",
+      "label": "提交",
+      "occurred_at": "2026-12-04T05:41:49.148162Z",
+      "state": "actual",
+      "from_status": null,
+      "to_status": "submitted",
+      "detail": {
+        "customer_key": "name:杭州虚构科技有限公司"
+      }
+    },
+    {
+      "type": "accepted",
+      "label": "受理",
+      "occurred_at": "2026-12-04T05:41:49.148162Z",
+      "state": "actual",
+      "from_status": "submitted",
+      "to_status": "accepted",
+      "detail": {
+        "reason_code": "ATTRIBUTED",
+        "protection_period_end_at": "2027-01-03T05:41:49.150810Z"
+      }
+    },
+    {
+      "type": "protection_period_ended",
+      "label": "保护期截止",
+      "occurred_at": "2027-01-03T05:41:49.150810Z",
+      "state": "scheduled",
+      "from_status": null,
+      "to_status": null,
+      "detail": {}
+    },
+    {
+      "type": "reward_changed",
+      "label": "奖励状态变更",
+      "occurred_at": null,
+      "state": "actual",
+      "from_status": null,
+      "to_status": null,
+      "detail": {
+        "reward_status": "none"
+      }
+    }
+  ]
+}
+
+### ⑦ B 访问 A 的报备详情（⇒ 404）
+HTTP 404
+{
+  "code": "REPORT_NOT_FOUND",
+  "message": "报备不存在"
+}
+
+### ⑧ 超出当日额度（⇒ 429）
+HTTP 429
+{
+  "code": "DAILY_LIMIT_EXCEEDED",
+  "message": "每个报备方每天最多提交 4 单报备，今天已提交 4 单"
+}

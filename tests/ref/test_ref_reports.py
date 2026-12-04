@@ -445,3 +445,29 @@ def test_channel_and_introducer_share_the_same_account_type(client, settings):
     # 两个报备方的报备互相看不见
     assert client.get("/api/ref/reports", headers=channel).json()["total"] == 1
     assert client.get("/api/ref/reports", headers=introducer).json()["total"] == 1
+
+
+# ---------------------------------------------------------------------------
+# OpenAPI 文档（交付物：docs/api/openapi.json）
+# ---------------------------------------------------------------------------
+
+
+def test_openapi_documents_ref_endpoints_and_error_codes(client):
+    """OpenAPI 里能看到本单的四条路由与关键错误码（404 / 409 / 429）。"""
+    doc = client.get("/openapi.json").json()
+    paths = doc["paths"]
+
+    # 四条路由（+ 撤回报备、重新同意规则两个附加路由）
+    assert "post" in paths["/api/ref/reports"]
+    assert "get" in paths["/api/ref/reports"]
+    assert "get" in paths["/api/ref/reports/{report_id}"]
+    assert "post" in paths["/api/ref/reports/{report_id}/withdraw"]
+
+    # 关键错误码有文档
+    assert "429" in paths["/api/ref/reports"]["post"]["responses"]
+    assert "404" in paths["/api/ref/reports/{report_id}"]["get"]["responses"]
+    assert "409" in paths["/api/ref/reports/{report_id}/withdraw"]["post"]["responses"]
+    assert (
+        "409"
+        in paths["/api/ref/reports"]["post"]["responses"]  # RULE_REACCEPT_REQUIRED
+    )

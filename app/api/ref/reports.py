@@ -58,6 +58,41 @@ class ReportCreateRequest(BaseModel):
     )
 
 
+class RefErrorResponse(BaseModel):
+    """统一的机器可读错误体（`app/core/errors.py`）。"""
+
+    code: str = Field(..., description="机器可读错误码，如 REPORT_NOT_FOUND")
+    message: str = Field(..., description="给人看的说明")
+
+
+def _err(code: str, description: str) -> dict:
+    """OpenAPI 里的一条错误响应声明。"""
+    return {
+        "model": RefErrorResponse,
+        "description": description,
+        "content": {
+            "application/json": {
+                "example": {"code": code, "message": description}
+            }
+        },
+    }
+
+
+# 各路由的错误码（⇒ OpenAPI 里能直接看到 404/409/429 怎么返回）
+ERRORS_UNAUTH = {
+    "401": _err("unauthenticated", "缺少或无效的访问令牌"),
+    "403": _err("forbidden", "身份有效但没有该操作权限"),
+}
+ERRORS_REPORT_NOT_FOUND = {
+    **ERRORS_UNAUTH,
+    "404": _err("REPORT_NOT_FOUND", "报备不存在（不是本人的报备也返回这个，不泄露存在性）"),
+}
+ERRORS_RULES = {
+    **ERRORS_UNAUTH,
+    "409": _err("RULE_REACCEPT_REQUIRED", "报备规则版本已更新，需重新同意后再提交"),
+}
+
+
 class ReportUpdateRequest(BaseModel):
     """修改报备（**仅未受理时可用**）。"""
 
@@ -82,7 +117,15 @@ def _detail(report: RefReport, session: Session, *, mask: bool) -> dict:
     return serialize_report(report, timeline=timeline, mask=mask)
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, summary="提交报备")
+@router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+    summary="提交报备",
+    responses={
+        **ERRORS_RULES,
+        "429": _err("DAILY_LIMIT_EXCEEDED", "同一报备方当日提交数超过上限（默认 20 单）"),
+    },
+)
 def create_report(
     payload: ReportCreateRequest,
     reporter: RefReporter = Depends(get_current_reporter),
@@ -111,7 +154,14 @@ def create_report(
     return _detail(report, session, mask=True)
 
 
-@router.post("/rules/accept", summary="重新同意报备规则版本")
+@router.post(
+    "/rules/accept",
+    summary="重新同意报备规则版本",
+    responses={
+        **ERRORS_UNAUTH,
+        "400": _err("RULE_VERSION_UNKNOWN", "规则版本不存在"),
+    },
+)
 def accept_rules(
     payload: RulesAcceptRequest,
     reporter: RefReporter = Depends(get_current_reporter),
@@ -131,7 +181,14 @@ def accept_rules(
     return {"status": "accepted", "rules_version": version}
 
 
-@router.post("/{report_id}/withdraw", summary="撤回报备")
+@router.post(
+    "/{report_id}/withdraw",
+    summary="撤回报备",
+    responses={
+        **ERRORS_REPORT_NOT_FOUND,
+        "409": _err("REPORT_NOT_WITHDRAWABLE", "当前状态不能撤回（已转化/已撤回/未受理）"),
+    },
+)
 def withdraw(
     report_id: str,
     reporter: RefReporter = Depends(get_current_reporter),
@@ -145,7 +202,14 @@ def withdraw(
     return _detail(report, session, mask=True)
 
 
-@router.get("", summary="本人报备列表")
+@router.get(
+    "",
+    summary="本人报备列表",
+    responses={
+        **ERRORS_UNAUTH,
+        "400": _err("INVALID_STATUS", "status 取值非法"),
+    },
+)
 def list_my_reports(
     status_filter: str | None = Query(
         None, alias="status", description="按状态过滤（submitted/accepted/rejected/converted/withdrawn）"
@@ -180,7 +244,11 @@ def list_my_reports(
     }
 
 
-@router.get("/{report_id}", summary="报备详情")
+@router.get(
+    "/{report_id}",
+    summary="报备详情",
+    responses={**ERRORS_REPORT_NOT_FOUND},
+)
 def get_report(
     report_id: str,
     reporter: RefReporter = Depends(get_current_reporter),
@@ -194,7 +262,14 @@ def get_report(
     return _detail(report, session, mask=False)
 
 
-@router.put("/{report_id}", summary="修改报备客户信息")
+@router.put(
+    "/{report_id}",
+    summary="修改报备客户信息",
+    responses={
+        **ERRORS_REPORT_NOT_FOUND,
+        "409": _err("REPORT_IMMUTABLE_AFTER_ACCEPTED", "报备已受理，不能再改客户信息"),
+    },
+)
 def update(
     report_id: str,
     payload: ReportUpdateRequest,

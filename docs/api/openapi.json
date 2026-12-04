@@ -46,6 +46,27 @@
         "title": "LoginRequest",
         "type": "object"
       },
+      "RefErrorResponse": {
+        "description": "统一的机器可读错误体（`app/core/errors.py`）。",
+        "properties": {
+          "code": {
+            "description": "机器可读错误码，如 REPORT_NOT_FOUND",
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "description": "给人看的说明",
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "RefErrorResponse",
+        "type": "object"
+      },
       "ReportCreateRequest": {
         "description": "提交报备的请求体。",
         "properties": {
@@ -670,6 +691,48 @@
             },
             "description": "Successful Response"
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "INVALID_STATUS",
+                  "message": "status 取值非法"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "status 取值非法"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "unauthenticated",
+                  "message": "缺少或无效的访问令牌"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "缺少或无效的访问令牌"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "身份有效但没有该操作权限"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "身份有效但没有该操作权限"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -708,6 +771,48 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "unauthenticated",
+                  "message": "缺少或无效的访问令牌"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "缺少或无效的访问令牌"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "身份有效但没有该操作权限"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "身份有效但没有该操作权限"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "RULE_REACCEPT_REQUIRED",
+                  "message": "报备规则版本已更新，需重新同意后再提交"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "报备规则版本已更新，需重新同意后再提交"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -717,6 +822,20 @@
               }
             },
             "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "DAILY_LIMIT_EXCEEDED",
+                  "message": "同一报备方当日提交数超过上限（默认 20 单）"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "同一报备方当日提交数超过上限（默认 20 单）"
           }
         },
         "summary": "提交报备",
@@ -747,6 +866,48 @@
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "RULE_VERSION_UNKNOWN",
+                  "message": "规则版本不存在"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "规则版本不存在"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "unauthenticated",
+                  "message": "缺少或无效的访问令牌"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "缺少或无效的访问令牌"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "身份有效但没有该操作权限"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "身份有效但没有该操作权限"
           },
           "422": {
             "content": {
@@ -788,6 +949,48 @@
               }
             },
             "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "unauthenticated",
+                  "message": "缺少或无效的访问令牌"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "缺少或无效的访问令牌"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "身份有效但没有该操作权限"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "身份有效但没有该操作权限"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "REPORT_NOT_FOUND",
+                  "message": "报备不存在（不是本人的报备也返回这个，不泄露存在性）"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "报备不存在（不是本人的报备也返回这个，不泄露存在性）"
           },
           "422": {
             "content": {
@@ -838,6 +1041,62 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "unauthenticated",
+                  "message": "缺少或无效的访问令牌"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "缺少或无效的访问令牌"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "身份有效但没有该操作权限"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "身份有效但没有该操作权限"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "REPORT_NOT_FOUND",
+                  "message": "报备不存在（不是本人的报备也返回这个，不泄露存在性）"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "报备不存在（不是本人的报备也返回这个，不泄露存在性）"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "REPORT_IMMUTABLE_AFTER_ACCEPTED",
+                  "message": "报备已受理，不能再改客户信息"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "报备已受理，不能再改客户信息"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -878,6 +1137,62 @@
               }
             },
             "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "unauthenticated",
+                  "message": "缺少或无效的访问令牌"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "缺少或无效的访问令牌"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "forbidden",
+                  "message": "身份有效但没有该操作权限"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "身份有效但没有该操作权限"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "REPORT_NOT_FOUND",
+                  "message": "报备不存在（不是本人的报备也返回这个，不泄露存在性）"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "报备不存在（不是本人的报备也返回这个，不泄露存在性）"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": "REPORT_NOT_WITHDRAWABLE",
+                  "message": "当前状态不能撤回（已转化/已撤回/未受理）"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/RefErrorResponse"
+                }
+              }
+            },
+            "description": "当前状态不能撤回（已转化/已撤回/未受理）"
           },
           "422": {
             "content": {
