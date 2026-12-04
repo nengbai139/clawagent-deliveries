@@ -66,13 +66,18 @@ def mask_mobile(mobile: str | None) -> str | None:
     """手机号脱敏：138****5678（前 3 位 + 后 4 位，中间掩码）。
 
     ⚠️ **列表接口必须走这里**（验收标准第 4 条）：报备方列表里不能出现完整手机号。
+
+    ⚠️ **位数不对 ⇒ 整串打码**（订单 #2913 交付前安全复核）：
+        旧写法对 8~10 位的畸形号码会显示「前 3 + 后 4」⇒ ⇒ 7 位几乎等于
+        明文 ⇒ ⇒ 泄漏。⇒ 现在：**只有规范的 11 位**才做首尾保留，
+        其余一律整串打码（且不泄露长度以外的信息）。
     """
     if mobile is None:
         return None
     digits = re.sub(r"\D", "", mobile)
     if not digits:
         return "****"
-    if len(digits) <= 7:
+    if len(digits) != 11:
         return "*" * len(digits)
     return f"{digits[:3]}****{digits[-4:]}"
 

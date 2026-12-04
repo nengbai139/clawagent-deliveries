@@ -65,7 +65,7 @@ $ psql -c "\dt"
   (7 rows)
   
 
-=== ④ 全量测试（pytest -v；含 AC1–AC4 与新增跨日用例）===
+=== ④ 全量测试（pytest -v；含 AC1–AC4、跨日回归、脱敏加固）===
 $ pytest -v
   ============================= test session starts ==============================
   platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /private/tmp/deliv2913/.venv-local/bin/python
@@ -75,7 +75,7 @@ $ pytest -v
   configfile: pyproject.toml
   testpaths: tests
   plugins: anyio-4.16.0
-  collecting ... collected 69 items
+  collecting ... collected 70 items
   
   tests/iam/test_config_production_guard.py::test_prod_with_default_secret_is_rejected PASSED [  1%]
   tests/iam/test_config_production_guard.py::test_prod_with_real_secret_is_ok PASSED [  2%]
@@ -85,72 +85,73 @@ $ pytest -v
   tests/iam/test_config_production_guard.py::test_from_env_reads_the_guard PASSED [  8%]
   tests/iam/test_migrations_match_models.py::test_migration_chain_matches_models PASSED [ 10%]
   tests/iam/test_migrations_match_models.py::test_migration_chain_has_exactly_the_model_tables PASSED [ 11%]
-  tests/iam/test_migrations_match_models.py::test_downgrade_base_removes_everything PASSED [ 13%]
+  tests/iam/test_migrations_match_models.py::test_downgrade_base_removes_everything PASSED [ 12%]
   tests/iam/test_migrations_match_models.py::test_business_tables_have_the_standard_columns PASSED [ 14%]
   tests/iam/test_migrations_match_models.py::test_soft_delete_column_is_nullable PASSED [ 15%]
   tests/iam/test_production_requires_migrations.py::test_require_migrated_accepts_a_migrated_db PASSED [ 17%]
   tests/iam/test_production_requires_migrations.py::test_require_migrated_rejects_an_empty_db PASSED [ 18%]
   tests/iam/test_production_requires_migrations.py::test_require_migrated_rejects_a_partially_migrated_db PASSED [ 20%]
   tests/iam/test_production_requires_migrations.py::test_prod_app_refuses_to_start_without_migrations PASSED [ 21%]
-  tests/iam/test_production_requires_migrations.py::test_non_prod_refuses_to_start_without_migrations PASSED [ 23%]
+  tests/iam/test_production_requires_migrations.py::test_non_prod_refuses_to_start_without_migrations PASSED [ 22%]
   tests/iam/test_production_requires_migrations.py::test_explicit_opt_in_still_auto_creates PASSED [ 24%]
-  tests/iam/test_production_requires_migrations.py::test_importing_app_main_does_not_create_tables PASSED [ 26%]
+  tests/iam/test_production_requires_migrations.py::test_importing_app_main_does_not_create_tables PASSED [ 25%]
   tests/iam/test_qr_login.py::test_start_returns_authorize_url_and_sets_http_only_cookie PASSED [ 27%]
   tests/iam/test_qr_login.py::test_callback_with_tampered_state_returns_400 PASSED [ 28%]
   tests/iam/test_qr_login.py::test_callback_with_missing_cookie_returns_400 PASSED [ 30%]
   tests/iam/test_qr_login.py::test_callback_with_mismatched_cookie_returns_400 PASSED [ 31%]
-  tests/iam/test_qr_login.py::test_callback_with_expired_state_returns_400 PASSED [ 33%]
+  tests/iam/test_qr_login.py::test_callback_with_expired_state_returns_400 PASSED [ 32%]
   tests/iam/test_qr_login.py::test_callback_with_really_expired_state_returns_400 PASSED [ 34%]
-  tests/iam/test_qr_login.py::test_callback_with_reused_state_returns_400 PASSED [ 36%]
+  tests/iam/test_qr_login.py::test_callback_with_reused_state_returns_400 PASSED [ 35%]
   tests/iam/test_qr_login.py::test_callback_with_unknown_provider_returns_404 PASSED [ 37%]
-  tests/iam/test_qr_login.py::test_unbound_identity_returns_bind_required_then_bind_then_login PASSED [ 39%]
+  tests/iam/test_qr_login.py::test_unbound_identity_returns_bind_required_then_bind_then_login PASSED [ 38%]
   tests/iam/test_qr_login.py::test_bind_ticket_is_single_use PASSED        [ 40%]
-  tests/iam/test_qr_login.py::test_bind_requires_authentication PASSED     [ 42%]
-  tests/iam/test_qr_login.py::test_unbind_then_scan_returns_bind_required_again PASSED [ 43%]
+  tests/iam/test_qr_login.py::test_bind_requires_authentication PASSED     [ 41%]
+  tests/iam/test_qr_login.py::test_unbind_then_scan_returns_bind_required_again PASSED [ 42%]
   tests/iam/test_qr_login.py::test_start_with_redirect_uri_not_in_allowlist_returns_400 PASSED [ 44%]
-  tests/iam/test_qr_login.py::test_start_with_allowlist_empty_fails_closed PASSED [ 46%]
+  tests/iam/test_qr_login.py::test_start_with_allowlist_empty_fails_closed PASSED [ 45%]
   tests/iam/test_qr_login.py::test_start_rejects_redirect_uri_same_path_other_host PASSED [ 47%]
-  tests/iam/test_qr_login.py::test_start_rejects_redirect_uri_with_extra_query PASSED [ 49%]
+  tests/iam/test_qr_login.py::test_start_rejects_redirect_uri_with_extra_query PASSED [ 48%]
   tests/iam/test_qr_login.py::test_start_accepts_allowlist_entry_with_trailing_slash PASSED [ 50%]
-  tests/iam/test_qr_login.py::test_disabled_employee_qr_login_returns_403 PASSED [ 52%]
-  tests/iam/test_qr_login.py::test_cross_org_identity_returns_403 PASSED   [ 53%]
-  tests/iam/test_qr_login.py::test_qr_login_requires_totp_by_default PASSED [ 55%]
-  tests/iam/test_qr_login.py::test_qr_login_skips_totp_when_env_flag_true PASSED [ 56%]
+  tests/iam/test_qr_login.py::test_disabled_employee_qr_login_returns_403 PASSED [ 51%]
+  tests/iam/test_qr_login.py::test_cross_org_identity_returns_403 PASSED   [ 52%]
+  tests/iam/test_qr_login.py::test_qr_login_requires_totp_by_default PASSED [ 54%]
+  tests/iam/test_qr_login.py::test_qr_login_skips_totp_when_env_flag_true PASSED [ 55%]
   tests/iam/test_qr_login.py::test_provider_exchange_failure_returns_502 PASSED [ 57%]
-  tests/iam/test_qr_login.py::test_state_consumed_even_when_identity_unbound PASSED [ 59%]
+  tests/iam/test_qr_login.py::test_state_consumed_even_when_identity_unbound PASSED [ 58%]
   tests/iam/test_qr_login.py::test_callback_with_invalid_code_returns_502[unknown-code] PASSED [ 60%]
-  tests/iam/test_qr_login.py::test_fake_provider_satisfies_protocol PASSED [ 62%]
-  tests/iam/test_qr_login.py::test_provider_registry_is_case_insensitive PASSED [ 63%]
-  tests/iam/test_qr_login.py::test_state_store_uses_expected_keys PASSED   [ 65%]
-  tests/ref/test_ref_reports.py::test_submit_report_returns_status_and_reason_code PASSED [ 66%]
-  tests/ref/test_ref_reports.py::test_submit_report_requires_authentication PASSED [ 68%]
-  tests/ref/test_ref_reports.py::test_submit_report_with_invalid_token_returns_401 PASSED [ 69%]
-  tests/ref/test_ref_reports.py::test_daily_limit_21st_submission_returns_429 PASSED [ 71%]
-  tests/ref/test_ref_reports.py::test_daily_limit_counts_withdrawn_reports_too PASSED [ 72%]
-  tests/ref/test_ref_reports.py::test_get_other_reporters_report_returns_404 PASSED [ 73%]
-  tests/ref/test_ref_reports.py::test_withdraw_other_reporters_report_returns_404 PASSED [ 75%]
-  tests/ref/test_ref_reports.py::test_get_unknown_report_returns_404 PASSED [ 76%]
-  tests/ref/test_ref_reports.py::test_withdraw_accepted_report_frees_customer_for_other_reporter PASSED [ 78%]
-  tests/ref/test_ref_reports.py::test_accepted_report_cannot_be_modified_but_can_be_withdrawn_then_resubmitted PASSED [ 79%]
-  tests/ref/test_ref_reports.py::test_update_submitted_report_is_allowed PASSED [ 81%]
-  tests/ref/test_ref_reports.py::test_withdraw_converted_report_returns_409 PASSED [ 82%]
-  tests/ref/test_ref_reports.py::test_withdraw_submitted_report_is_allowed PASSED [ 84%]
-  tests/ref/test_ref_reports.py::test_list_masks_contact_mobile PASSED     [ 85%]
-  tests/ref/test_ref_reports.py::test_list_supports_status_filter_and_paging PASSED [ 86%]
-  tests/ref/test_ref_reports.py::test_list_rejects_unknown_status PASSED   [ 88%]
-  tests/ref/test_ref_reports.py::test_detail_contains_status_timeline PASSED [ 89%]
-  tests/ref/test_ref_reports.py::test_detail_timeline_marks_protection_period_as_scheduled PASSED [ 91%]
-  tests/ref/test_ref_reports.py::test_rules_version_mismatch_returns_409_and_accept_recovers PASSED [ 92%]
-  tests/ref/test_ref_reports.py::test_accept_unknown_rules_version_returns_400 PASSED [ 94%]
-  tests/ref/test_ref_reports.py::test_channel_and_introducer_share_the_same_account_type PASSED [ 95%]
-  tests/ref/test_ref_reports.py::test_openapi_documents_ref_endpoints_and_error_codes PASSED [ 97%]
-  tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight PASSED [ 98%]
-  tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight PASSED [100%]
+  tests/iam/test_qr_login.py::test_fake_provider_satisfies_protocol PASSED [ 61%]
+  tests/iam/test_qr_login.py::test_provider_registry_is_case_insensitive PASSED [ 62%]
+  tests/iam/test_qr_login.py::test_state_store_uses_expected_keys PASSED   [ 64%]
+  tests/ref/test_ref_reports.py::test_submit_report_returns_status_and_reason_code PASSED [ 65%]
+  tests/ref/test_ref_reports.py::test_submit_report_requires_authentication PASSED [ 67%]
+  tests/ref/test_ref_reports.py::test_submit_report_with_invalid_token_returns_401 PASSED [ 68%]
+  tests/ref/test_ref_reports.py::test_daily_limit_21st_submission_returns_429 PASSED [ 70%]
+  tests/ref/test_ref_reports.py::test_daily_limit_counts_withdrawn_reports_too PASSED [ 71%]
+  tests/ref/test_ref_reports.py::test_get_other_reporters_report_returns_404 PASSED [ 72%]
+  tests/ref/test_ref_reports.py::test_withdraw_other_reporters_report_returns_404 PASSED [ 74%]
+  tests/ref/test_ref_reports.py::test_get_unknown_report_returns_404 PASSED [ 75%]
+  tests/ref/test_ref_reports.py::test_withdraw_accepted_report_frees_customer_for_other_reporter PASSED [ 77%]
+  tests/ref/test_ref_reports.py::test_accepted_report_cannot_be_modified_but_can_be_withdrawn_then_resubmitted PASSED [ 78%]
+  tests/ref/test_ref_reports.py::test_update_submitted_report_is_allowed PASSED [ 80%]
+  tests/ref/test_ref_reports.py::test_withdraw_converted_report_returns_409 PASSED [ 81%]
+  tests/ref/test_ref_reports.py::test_withdraw_submitted_report_is_allowed PASSED [ 82%]
+  tests/ref/test_ref_reports.py::test_list_masks_contact_mobile PASSED     [ 84%]
+  tests/ref/test_ref_reports.py::test_list_supports_status_filter_and_paging PASSED [ 85%]
+  tests/ref/test_ref_reports.py::test_list_rejects_unknown_status PASSED   [ 87%]
+  tests/ref/test_ref_reports.py::test_detail_contains_status_timeline PASSED [ 88%]
+  tests/ref/test_ref_reports.py::test_detail_timeline_marks_protection_period_as_scheduled PASSED [ 90%]
+  tests/ref/test_ref_reports.py::test_rules_version_mismatch_returns_409_and_accept_recovers PASSED [ 91%]
+  tests/ref/test_ref_reports.py::test_accept_unknown_rules_version_returns_400 PASSED [ 92%]
+  tests/ref/test_ref_reports.py::test_channel_and_introducer_share_the_same_account_type PASSED [ 94%]
+  tests/ref/test_ref_reports.py::test_openapi_documents_ref_endpoints_and_error_codes PASSED [ 95%]
+  tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight PASSED [ 97%]
+  tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight PASSED [ 98%]
+  tests/ref/test_ref_reports.py::test_mask_mobile_hides_malformed_numbers PASSED [100%]
   
   =============================== warnings summary ===============================
   .venv-local/lib/python3.12/site-packages/fastapi/testclient.py:1
   
-  ======================== 69 passed, 1 warning in 12.19s ========================
+  ======================== 70 passed, 1 warning in 12.80s ========================
 
 === ⑤ 跨日回归用例单独输出（AC1 的返工点）===
 $ pytest -v tests/ref/test_ref_reports.py -k "day_start or beijing_midnight or daily_limit"
@@ -161,7 +162,7 @@ $ pytest -v tests/ref/test_ref_reports.py -k "day_start or beijing_midnight or d
   rootdir: /private/tmp/deliv2913
   configfile: pyproject.toml
   plugins: anyio-4.16.0
-  collecting ... collected 24 items / 20 deselected / 4 selected
+  collecting ... collected 25 items / 21 deselected / 4 selected
   
   tests/ref/test_ref_reports.py::test_daily_limit_21st_submission_returns_429 PASSED [ 25%]
   tests/ref/test_ref_reports.py::test_daily_limit_counts_withdrawn_reports_too PASSED [ 50%]
@@ -171,28 +172,24 @@ $ pytest -v tests/ref/test_ref_reports.py -k "day_start or beijing_midnight or d
   =============================== warnings summary ===============================
   .venv-local/lib/python3.12/site-packages/fastapi/testclient.py:1
   
-  ================= 4 passed, 20 deselected, 1 warning in 1.32s ==================
+  ================= 4 passed, 21 deselected, 1 warning in 1.44s ==================
 
 === ⑥ 变异检查：把 day_start 退回**旧实现** ⇒ 新增用例必须失败（证明用例真能抓住这个 bug）===
-$ # 旧实现：先取 UTC 零点，再减 offset_hours（= 评审说的「与说明不符」）
+$ # 旧实现：先取 UTC 零点，再减 offset_hours（= 复核说的「与说明不符」）
 $ pytest -v tests/ref/test_ref_reports.py -k "day_start or beijing_midnight"
   tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight FAILED [ 50%]
   tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight FAILED [100%]
-          assert start_0030 == start_0759
-  >       assert start_0030 == datetime(2026, 11, 30, 16, 0, tzinfo=timezone.utc)
   E       assert datetime.datetime(2026, 11, 29, 16, 0, tzinfo=datetime.timezone.utc) == datetime.datetime(2026, 11, 30, 16, 0, tzinfo=datetime.timezone.utc)
   E        +  where datetime.datetime(2026, 11, 30, 16, 0, tzinfo=datetime.timezone.utc) = datetime(2026, 11, 30, 16, 0, tzinfo=datetime.timezone.utc)
   E        +    where datetime.timezone.utc = timezone.utc
-              assert r.status_code == 201, r.text
-  >       assert r.status_code == 201, r.text
   E       AssertionError: {"code":"DAILY_LIMIT_EXCEEDED","message":"每个报备方每天最多提交 20 单报备，今天已提交 20 单"}
   E       assert 429 == 201
   E        +  where 429 = <Response [429 Too Many Requests]>.status_code
   FAILED tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight
   FAILED tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight
-  ================= 2 failed, 22 deselected, 1 warning in 0.80s ==================
+  ================= 2 failed, 23 deselected, 1 warning in 0.89s ==================
 $ # 恢复修复后的实现
 $ pytest -v tests/ref/test_ref_reports.py -k "day_start or beijing_midnight"
   tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight PASSED [ 50%]
   tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight PASSED [100%]
-  ================= 2 passed, 22 deselected, 1 warning in 0.87s ==================
+  ================= 2 passed, 23 deselected, 1 warning in 0.93s ==================
