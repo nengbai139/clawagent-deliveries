@@ -280,7 +280,7 @@ def test_withdraw_converted_report_returns_409(client, reporter_a, session_facto
 
 
 def test_withdraw_submitted_report_is_allowed(client, reporter_a):
-    """`submitted` 状态可撤回（这里用被归属判定拒绝的报备来覆盖 submitted→withdrawn）。"""
+    """新客户会被归属桩直接受理；已受理且未转化的报备可以撤回。"""
     created = client.post(
         "/api/ref/reports", json=_payload("杭州虚构科技有限公司"), headers=reporter_a
     )

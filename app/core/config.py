@@ -41,7 +41,7 @@ DEFAULT_REF_RULES_VERSION = "2026-01"
 DEFAULT_REF_DAILY_REPORT_LIMIT = 20
 # 受理成功后的保护期天数
 DEFAULT_REF_PROTECTION_PERIOD_DAYS = 30
-# 报备日按 UTC 往前推多少小时切分（8 ⇒ 北京时间 00:00 切日）
+# 报备日按本地墙上时间切日（8 ⇒ 北京时间 00:00）。不是「UTC 零点再减 offset」。
 DEFAULT_REF_DAY_START_OFFSET_HOURS = 8
 
 
@@ -133,7 +133,7 @@ class Settings:
     ref_daily_report_limit: int = DEFAULT_REF_DAILY_REPORT_LIMIT
     # 受理成功后的保护期天数
     ref_protection_period_days: int = DEFAULT_REF_PROTECTION_PERIOD_DAYS
-    # 报备日切分（UTC 往前推多少小时 ⇒ 8 = 北京时间 00:00 切日）
+    # 报备日切分用的时区偏移小时数（8 = 北京时间零点）。先换到本地零点再转回 UTC。
     ref_day_start_offset_hours: int = DEFAULT_REF_DAY_START_OFFSET_HOURS
 
     @property

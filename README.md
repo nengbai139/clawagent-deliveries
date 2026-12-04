@@ -15,7 +15,7 @@ PR 正文里写清：改了什么、怎么验、验收标准逐条对应、评�
 - `alembic`（有 `alembic.ini` / `migrations/` 就不能只写在文档里）
 - `psycopg[binary]`（生产 PostgreSQL 16 驱动；连接串形如 `postgresql+psycopg://...`）
 
-测试可以用 SQLite，但依赖清单不能缺这两项。
+验收必须在 PostgreSQL 16 上执行 `alembic upgrade head` 后再跑测试。SQLite 结果不能当交付证据。依赖清单仍不能缺上面两项。
 
 # 交付索引
 
