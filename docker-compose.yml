@@ -1,0 +1,58 @@
+# 压测环境的本地依赖（订单 2961 · S4-PERF-001）
+#
+# ⚠️ **这是「开发替身」**，用来让评审在自己机器上一条命令复核：
+#     docker compose up -d
+#     export PERF_DATABASE_URL='postgresql+psycopg://postgres:postgres@127.0.0.1:5432/perf'
+#     export PERF_ENVIRONMENT=perf
+#     python3 -m alembic -c alembic_perf.ini upgrade head
+#     python3 -m pytest -q test_perf_seed.py
+#
+# ⚠️ **生产环境的规格**：见 PERF_ENVIRONMENT.md（客户的**生产规格只读摘要**
+#    尚未提供 ⇒ 本文件不代表生产规格）。
+
+services:
+  postgres:
+    # PostgreSQL 16 + pgvector（与客户统一技术约定一致）
+    image: pgvector/pgvector:pg16
+    container_name: perf-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: perf
+      # 会话时区固定 UTC（日期口径与机器时区无关）
+      TZ: UTC
+      PGTZ: UTC
+    command:
+      - postgres
+      - -c
+      - timezone=UTC
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - max_connections=200
+      - -c
+      - max_wal_size=2GB
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d perf"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - perf-pgdata:/var/lib/postgresql/data
+
+  redis:
+    # 本单的**数据准备**不需要 Redis（Redis 是给被压应用用的）
+    image: redis:7-alpine
+    container_name: perf-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  perf-pgdata:

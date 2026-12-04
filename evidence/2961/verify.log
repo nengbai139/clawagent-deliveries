@@ -1,0 +1,2 @@
+$ python3 perf_seed.py verify --manifest perf_seed_manifest.json --compare evidence/2961/stats-1.json
+{"status": "ok", "command": "verify", "failed_checks": 0, "pii_hit_count": 0, "dataset_sha256": "3abeb357b8896b08cf16f472969f5c4c99896892002f44b8c4cc4848cca90f58", "expected_sha256": "3abeb357b8896b08cf16f472969f5c4c99896892002f44b8c4cc4848cca90f58", "canonical_equal": true, "compared_with": "evidence/2961/stats-1.json", "compared_sha256": "a94a860e252ea9d5fb269b76a6581ee768b083f980e3923e21a86ab9eddc70d5"}

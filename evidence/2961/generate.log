@@ -1,0 +1,2 @@
+$ python3 perf_seed.py generate --manifest perf_seed_manifest.json
+{"status": "ok", "command": "generate", "generated_tables": 8, "failed_checks": 0, "pii_hit_count": 0, "total_rows": 688000, "dataset_sha256": "3abeb357b8896b08cf16f472969f5c4c99896892002f44b8c4cc4848cca90f58", "elapsed_seconds": 43.065, "stats_file": "perf_stats.json"}

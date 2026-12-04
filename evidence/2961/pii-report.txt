@@ -1,0 +1,34 @@
+$ python3 scripts/perf_pii_report.py
+=== ① 正例（真实格式 ⇒ 必须命中）===
+[HIT ] contacts.email = 'zhangsan@163.com' ⇒ email_not_test_domain
+[HIT ] contacts.email = 'Real.Name+tag@Gmail.COM' ⇒ email_not_test_domain
+[HIT ] contacts.mobile = '13812345678' ⇒ phone_not_substitute,cn_mobile_number
+[HIT ] contacts.mobile = '138-1234-5678' ⇒ phone_not_substitute,cn_mobile_number
+[HIT ] contacts.mobile = '138 1234 5678' ⇒ phone_not_substitute,cn_mobile_number
+[HIT ] contacts.mobile = '＋86 138 1234 5678' ⇒ phone_not_substitute,cn_mobile_number,intl_phone_number,payment_card_number
+[HIT ] contacts.id_card = '110101199003072316' ⇒ id_card_not_substitute,cn_id_card,payment_card_number
+[HIT ] contacts.name = '张三' ⇒ person_name_not_fictional
+[HIT ] organizations.name = '某某科技有限公司' ⇒ organization_name_not_fictional
+[HIT ] interactions.note = '已联系张先生，手机 13812345678' ⇒ cn_mobile_number,free_text_without_fictional_marker
+[HIT ] interactions.note = '卡号 4111111111111111' ⇒ payment_card_number,free_text_without_fictional_marker
+正例未命中数：0（必须为 0）
+
+=== ② 反例（虚构替身 ⇒ 不得误报）===
+[CLEAN        ] contacts.email = 'contact00001@example.test' ⇒ -
+[CLEAN        ] contacts.email = 'primary.contact@example.test' ⇒ -
+[CLEAN        ] contacts.mobile = '+86-000-TEST-000001' ⇒ -
+[CLEAN        ] contacts.id_card = 'TESTID-0000000001' ⇒ -
+[CLEAN        ] contacts.name = '虚构人00001' ⇒ -
+[CLEAN        ] contacts.address = '测试市示例区虚构路 1 号' ⇒ -
+[CLEAN        ] organizations.name = '示例科技（虚构）00123' ⇒ -
+[CLEAN        ] interactions.note = '【虚构】到访沟通纪要' ⇒ -
+[CLEAN        ] demand_supply_items.title = '【虚构】供需条目：办公工位 100 个' ⇒ -
+[CLEAN        ] knowledge_documents.title = '【虚构】SOP：访客接待流程' ⇒ -
+[CLEAN        ] events.name = '【虚构】会员日：供需对接专场' ⇒ -
+反例误报数：0（必须为 0）
+
+=== ③ 扫描口径 ===
+· 全量扫描：八张表的「身份列 + 自由文本列」逐行扫，不抽样；
+· 其余列的取值来自画像里的**封闭词表**（测试 test_non_scanned_columns_come_from_closed_vocabularies 钉住）；
+· 只认约定的替身文法，其余一律算命中（不靠白名单放过）；
+· 归一化：NFKC（全角→半角）、去空白、去分隔符后再匹配。

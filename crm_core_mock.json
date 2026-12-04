@@ -1,0 +1,137 @@
+{
+  "mock_version": "1.0",
+  "source": "local-mock",
+  "note": "S2-CRM（CRM 核心对象）正式接口未合入前的本地替身：只定义字段映射与取值文法，取值全部为虚构值，不导入任何外部/生产数据。",
+  "objects": {
+    "enterprise": {
+      "table": "organizations",
+      "required_fields": [
+        "id",
+        "org_id",
+        "site_id",
+        "name",
+        "credit_code",
+        "industry",
+        "status"
+      ],
+      "optional_fields": ["level", "staff_size"],
+      "field_map": {
+        "id": "id",
+        "org_id": "org_id",
+        "site_id": "site_id",
+        "name": "name",
+        "credit_code": "unified_social_credit_code",
+        "industry": "industry",
+        "status": "status",
+        "level": "member_level",
+        "staff_size": "employee_scale"
+      },
+      "value_grammar": {
+        "name": "示例<行业>（虚构）<5 位序号>",
+        "credit_code": "TESTUSCC-<8 位数字>",
+        "id": "uuid5(命名空间, 'seed:enterprise:<序号>')"
+      }
+    },
+    "contact": {
+      "table": "contacts",
+      "required_fields": [
+        "id",
+        "org_id",
+        "site_id",
+        "enterprise_id",
+        "name",
+        "email",
+        "mobile",
+        "id_card",
+        "status"
+      ],
+      "optional_fields": ["title", "address", "is_primary"],
+      "field_map": {
+        "id": "id",
+        "org_id": "org_id",
+        "site_id": "site_id",
+        "enterprise_id": "enterprise_id",
+        "name": "name",
+        "email": "email",
+        "mobile": "mobile",
+        "id_card": "id_card",
+        "status": "status",
+        "title": "title",
+        "address": "address",
+        "is_primary": "is_primary"
+      },
+      "value_grammar": {
+        "name": "虚构人<5 位数字>",
+        "email": "<local>@example.test",
+        "mobile": "+86-000-TEST-<6 位数字>",
+        "id_card": "TESTID-<10 位数字>",
+        "address": "<虚构城市><虚构区><虚构路> <门牌号> 号"
+      }
+    },
+    "interaction": {
+      "table": "interactions",
+      "required_fields": [
+        "id",
+        "org_id",
+        "site_id",
+        "enterprise_id",
+        "channel",
+        "type",
+        "status",
+        "happened_at"
+      ],
+      "optional_fields": ["contact_id", "amount_cents", "note"],
+      "field_map": {
+        "id": "id",
+        "org_id": "org_id",
+        "site_id": "site_id",
+        "enterprise_id": "enterprise_id",
+        "contact_id": "contact_id",
+        "channel": "channel",
+        "type": "interaction_type",
+        "status": "status",
+        "happened_at": "happened_at",
+        "amount_cents": "amount_cents",
+        "note": "note"
+      },
+      "value_grammar": {
+        "note": "【虚构】<渠道>沟通纪要 #<序号>",
+        "amount_cents": "整数（分）"
+      }
+    }
+  },
+  "adapter": {
+    "protocol": "app.perf.crm_mock.CrmCoreProvider",
+    "implementation": "app.perf.crm_mock.CrmCoreMockProvider",
+    "env": "PERF_CRM_PROVIDER",
+    "switch_point": "正式 S2-CRM 接口合入后：实现同一个 Protocol（enterprise_payload / contact_payload / interaction_payload）并在 perf_seed.py 里换掉 provider 即可；规模、分布与基线哈希都不变（只有字段来源变了）。",
+    "fallback": "PERF_CRM_PROVIDER=mock（默认）或 =local-json（本文件）"
+  },
+  "sample_values": {
+    "enterprise": {
+      "id": "3f1c9a4e-6d2b-5a70-9c81-0f2e6b7d5a11",
+      "org_id": "8a1f0f66-0d3e-5a71-9a0e-5c2b7d4e6f01",
+      "site_id": "2d9e5b31-7c4a-5b8e-9f10-3a6c8d5e2b02",
+      "name": "示例智能制造（虚构）00001",
+      "credit_code": "TESTUSCC-00000001",
+      "industry": "智能制造",
+      "status": "active"
+    },
+    "contact": {
+      "id": "7c4b2e19-8d3a-5c6f-a1b2-c3d4e5f60718",
+      "enterprise_id": "3f1c9a4e-6d2b-5a70-9c81-0f2e6b7d5a11",
+      "name": "虚构人00001",
+      "email": "contact000001@example.test",
+      "mobile": "+86-000-TEST-000001",
+      "id_card": "TESTID-0000000001",
+      "title": "运营负责人"
+    },
+    "interaction": {
+      "id": "1a2b3c4d-5e6f-4071-8293-a4b5c6d7e8f9",
+      "channel": "visit",
+      "type": "supply_demand_match",
+      "status": "finished",
+      "note": "【虚构】到访沟通纪要 #000001"
+    }
+  }
+}
