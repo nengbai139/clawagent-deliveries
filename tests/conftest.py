@@ -1,37 +1,107 @@
 """pytest 公共夹具。
 
-- SQLite 内存库（SQLAlchemy 2.0，同步）
-- fakeredis（state / bind_ticket / TOTP challenge 的存储）
+⚠️ **默认跑在真 PostgreSQL 16 上**（订单 #2933 与统一技术约定对齐）：
+
+   统一技术约定写明 SQLAlchemy 2 / Alembic / PostgreSQL 16 / Redis。
+   本单监控章节的库侧指标（连接数、慢查询、复制延迟）以 PostgreSQL 16 为对象；
+   测试夹具若钉死 SQLite `create_all`，迁移链不会被执行。**验收路径**：
+
+     1. 从环境变量读连接串（优先 `DATABASE_URL` / `TEST_DATABASE_URL`）；
+     2. `alembic upgrade head`（执行仓库里已有的迁移链）；
+     3. 再跑全部用例。
+
+- fakeredis：IAM state / bind_ticket 的替身（扫码登录用例用）
 - FakeProvider（扫码登录适配器替身）
+
 """
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 import fakeredis
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.core.config import Settings  # noqa: E402
-from app.core.db import build_engine, create_all  # noqa: E402
+from app.core.db import Base, build_engine  # noqa: E402
 from app.iam.auth.passwords import hash_password  # noqa: E402
 from app.iam.models import Employee, STATUS_ACTIVE, STATUS_DISABLED  # noqa: E402
 from app.main import create_app  # noqa: E402
 from tests.fakes.fake_qr_provider import FakeProvider  # noqa: E402
 
+ROOT = Path(__file__).resolve().parents[1]
 ALLOWED_REDIRECT_URI = "https://portal.example.test/iam/qr/callback"
+def resolve_database_url() -> str:
+    """验收路径优先读测试库（会 TRUNCATE）：`DATABASE_URL` → `TEST_DATABASE_URL`。
+    不优先 `APP_DATABASE_URL`（常是开发/生产库）。
+    """
+    for key in ("DATABASE_URL", "TEST_DATABASE_URL"):
+        raw = (os.getenv(key) or "").strip()
+        if not raw:
+            continue
+        if raw.startswith("sqlite"):
+            pytest.skip(f"{key} 指向 SQLite；验收请用 PostgreSQL 16。")
+        return raw
+
+    app_url = (os.getenv("APP_DATABASE_URL") or "").strip()
+    if app_url and not app_url.startswith("sqlite"):
+        return app_url
+
+    pytest.skip("未设置 DATABASE_URL / TEST_DATABASE_URL（PostgreSQL 16）。")
+
+
+def _alembic_upgrade(url: str) -> None:
+    from alembic import command
+    from alembic.config import Config
+
+    os.environ["APP_DATABASE_URL"] = url
+    cfg = Config(str(ROOT / "alembic.ini"))
+    cfg.set_main_option("script_location", str(ROOT / "migrations"))
+    cfg.set_main_option("sqlalchemy.url", url)
+    command.upgrade(cfg, "head")
+
+
+def _truncate_all(engine) -> None:
+    """每个用例开始前清空业务表（PG 共享库 ⇒ 必须隔离）。"""
+    tables = list(reversed(Base.metadata.sorted_tables))
+    if not tables:
+        return
+    if engine.dialect.name == "postgresql":
+        names = ", ".join(f'"{t.name}"' for t in tables)
+        with engine.begin() as conn:
+            conn.execute(text(f"TRUNCATE {names} RESTART IDENTITY CASCADE"))
+        return
+    with engine.begin() as conn:
+        for table in tables:
+            conn.execute(table.delete())
+
+
+@pytest.fixture(scope="session")
+def database_url() -> str:
+    return resolve_database_url()
+
+
+@pytest.fixture(scope="session")
+def engine(database_url: str):
+    """会话级引擎：PostgreSQL + Alembic。"""
+    _alembic_upgrade(database_url)
+    eng = build_engine(database_url)
+    yield eng
+    eng.dispose()
 
 
 @pytest.fixture()
-def settings() -> Settings:
+def settings(database_url: str) -> Settings:
     return Settings(
         app_env="test",
-        database_url="sqlite+pysqlite:///:memory:",
+        database_url=database_url,
         redis_url="redis://unused",
         token_secret="test-secret",
         token_ttl_seconds=3600,
@@ -48,19 +118,13 @@ def redis_client():
 
 
 @pytest.fixture()
-def engine():
-    eng = build_engine("sqlite+pysqlite:///:memory:")
-    create_all(eng)
-    return eng
-
-
-@pytest.fixture()
 def provider() -> FakeProvider:
     return FakeProvider("fake")
 
 
 @pytest.fixture()
 def app(settings, engine, redis_client, provider):
+    _truncate_all(engine)
     return create_app(
         settings=settings,
         engine=engine,

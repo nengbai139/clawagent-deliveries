@@ -21,6 +21,8 @@ ENV_QR_TOTP_TTL = "APP_QR_TOTP_CHALLENGE_TTL_SECONDS"
 ENV_QR_SKIP_TOTP = "APP_QR_LOGIN_SKIP_TOTP"
 ENV_QR_FORCE_TOTP = "APP_QR_LOGIN_FORCE_TOTP"
 ENV_QR_ALLOWLIST = "APP_QR_REDIRECT_ALLOWLIST"
+# 服务名：作为指标标签 service 的取值（低基数 ⇒ 允许有几个固定的服务名）
+ENV_SERVICE_NAME = "APP_SERVICE_NAME"
 
 
 def _env_bool(name: str, default: bool) -> bool:
@@ -92,6 +94,8 @@ class Settings:
     qr_login_force_totp: bool = False
     # redirect_uri 白名单（逗号分隔），为空时 fail-closed
     qr_redirect_allowlist: tuple[str, ...] = ()
+    # 服务名（指标标签 service 的取值）：默认 iam
+    service_name: str = "iam"
 
     @property
     def is_production(self) -> bool:
@@ -118,6 +122,7 @@ class Settings:
             qr_login_skip_totp=_env_bool(ENV_QR_SKIP_TOTP, False),
             qr_login_force_totp=_env_bool(ENV_QR_FORCE_TOTP, False),
             qr_redirect_allowlist=allowlist,
+            service_name=os.getenv(ENV_SERVICE_NAME, "iam").strip() or "iam",
         )
 
     def with_overrides(self, **kwargs) -> "Settings":

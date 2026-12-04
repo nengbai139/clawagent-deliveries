@@ -18,7 +18,7 @@ from fastapi import APIRouter, Depends, Query, Request, Response, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_providers, get_redis, get_session, get_settings
+from app.api.deps import get_platform_metrics, get_providers, get_redis, get_session, get_settings
 from app.core.config import Settings
 from app.core.errors import error_body
 from app.iam.audit import ACTION_QR_LOGIN, record_audit
@@ -37,6 +37,7 @@ from app.iam.auth.qr.state import (
 from app.iam.auth.service import AMR_QR, complete_login
 from app.iam.identities import find_identity_by_triple
 from app.iam.models import Employee
+from app.ops.instrumentation import PlatformMetrics
 
 logger = logging.getLogger(__name__)
 
@@ -112,6 +113,7 @@ def qr_callback(
     settings: Settings = Depends(get_settings),
     providers=Depends(get_providers),
     redis_client=Depends(get_redis),
+    metrics: PlatformMetrics = Depends(get_platform_metrics),
 ):
     """扫码回调：校验 state → 换外部身份 → 查绑定 → 登录或要求绑定。"""
     provider_name = (provider or "").strip().lower()
@@ -185,6 +187,7 @@ def qr_callback(
         logger.warning(
             "qr 登录被拒 provider=%s employee_id=%s", provider_name, identity_row.employee_id
         )
+        metrics.record_login(method="qr", success=False)
         return JSONResponse(
             status_code=status.HTTP_403_FORBIDDEN, content=_FORBIDDEN_BODY
         )
@@ -192,6 +195,7 @@ def qr_callback(
     result = complete_login(
         employee=employee, amr=AMR_QR, settings=settings, redis_client=redis_client
     )
+    metrics.record_login(method="qr", success=True)
     record_audit(
         session,
         action=ACTION_QR_LOGIN,

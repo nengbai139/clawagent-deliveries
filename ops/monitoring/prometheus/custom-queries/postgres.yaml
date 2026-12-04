@@ -1,0 +1,34 @@
+# postgres_exporter 自定义查询。指标名 = 查询名_列名。
+# 只使用 PostgreSQL 16 自带视图，不依赖 pg_stat_statements / pgstattuple。
+
+pg_slow_queries:
+  query: |
+    SELECT count(*)::bigint AS total
+    FROM pg_stat_activity
+    WHERE state = 'active'
+      AND now() - query_start > interval '500 milliseconds'
+  master: true
+  metrics:
+    - total:
+        usage: COUNTER
+        description: "当前执行超过 500ms 的活动查询数"
+
+# pg_replication_lag_seconds 由 postgres_exporter 自带查询提供。
+# 再定义同名指标会让 /metrics 返回 500。
+
+pg_table_bloat:
+  query: |
+    SELECT schemaname || '.' || relname AS tablename,
+           CASE
+             WHEN n_live_tup + n_dead_tup = 0 THEN 0
+             ELSE n_dead_tup::float / (n_live_tup + n_dead_tup)
+           END AS ratio
+    FROM pg_stat_user_tables
+  master: true
+  metrics:
+    - tablename:
+        usage: LABEL
+        description: "schema.table"
+    - ratio:
+        usage: GAUGE
+        description: "死元组占活元组与死元组之和的比例"

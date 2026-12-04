@@ -1,0 +1,56 @@
+# 会员空间平台 · Prometheus 抓取配置
+#
+# ⚠️ **数据不出网**：本文件**没有** `remote_write`、**没有** `alerting`
+#    （没有 Alertmanager / 邮件 / webhook 等任何外发通道）
+#    ⇒ 所有指标只落在本机 / 客户自有云账号内的 Prometheus 里。
+#    （告警在 Grafana 内做，见 ops/monitoring/README.md §告警。）
+
+global:
+  # 抓取间隔 30s（客户环境为私有化部署，负载可控）
+  scrape_interval: 30s
+  scrape_timeout: 10s
+  evaluation_interval: 30s
+  external_labels:
+    monitor: msp-monitoring
+    platform: member-space-platform
+
+scrape_configs:
+  # ① 基础设施：主机 CPU / 内存 / 磁盘 / inode / 网络
+  - job_name: node
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels:
+          layer: infra
+
+  # ② 中间件：PostgreSQL 16（连接数 / 慢查询 / 复制延迟 / 表膨胀 / 库大小）
+  - job_name: postgres
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+        labels:
+          layer: middleware
+
+  # ② 中间件：Redis（内存 / 命中率 / 阻塞客户端）
+  - job_name: redis
+    static_configs:
+      - targets: ["redis-exporter:9121"]
+        labels:
+          layer: middleware
+
+  # ③ 应用 + ④ 业务：各 FastAPI 服务的 /metrics 端点
+  #    （同一个 FastAPI 服务可以有多副本，用 relabel 保留实例标签）
+  - job_name: msp-app
+    metrics_path: /metrics
+    scheme: http
+    static_configs:
+      - targets: ["msp-metrics:8000"]
+        labels:
+          layer: app
+          service: iam
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+
+  # Prometheus 自身（自监控：采集是否正常、抓取是否失败）
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
