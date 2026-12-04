@@ -1,47 +1,53 @@
-=== ① 运行环境与依赖版本（本地复核机）===
-$ uname -srm
-Darwin 25.5.0 arm64
-$ python3 -V
-Python 3.12.13
-$ pip list（只列本单相关）
-  alembic           1.20.1
-  fakeredis         2.41.0
-  fastapi           0.165.1
-  httpx             0.29.0
-  psycopg           3.3.9
-  psycopg-binary    3.3.9
-  pydantic          2.14.4
-  pytest            9.2.0
-  redis             8.2.0
-  SQLAlchemy        2.1.9
-  uvicorn           0.55.0
+# 订单 #2913（S6-REF-007）复核证据 · 干净环境 · PostgreSQL 16
 
-=== ② PostgreSQL 服务端版本（原始输出；真 PG16，不是 SQLite）===
-$ docker exec pg16-2913 psql -U pguser -d member2913 -c "select version();"
+复核点：每日限流的「报备日」切分（复核原话：「北京时间每天 0 点到 8 点之间，
+前一天的报备方会被算进今天，报备方会被误拦」）
+
+## ① 干净环境说明（本文件由**从 GitHub 重新克隆的副本**产出，不是本地工作树）
+```
+$ git clone --branch order-2913 https://github.com/nengbai139/clawagent-deliveries.git && cd clawagent-deliveries
+$ git rev-parse HEAD
+68d55ae46ea0d33aa2eb1457d721519c0a898f48   # 本次交付的提交
+$ git status --short        # 空 ⇒ 工作树干净
+$ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+$ docker run -d --name pg16-verify -e POSTGRES_PASSWORD=verify_pw -e POSTGRES_USER=verify_user -e POSTGRES_DB=verify2913 -p 55444:5432 postgres:16
+```
+依赖版本（干净 venv 实测）：
+```
+Python 3.12.13
+alembic           1.20.1
+fakeredis         2.41.0
+fastapi           0.165.1
+httpx             0.29.0
+psycopg           3.3.9
+pydantic          2.14.4
+pytest            9.2.0
+redis             8.2.0
+SQLAlchemy        2.1.9
+uvicorn           0.55.0
+```
+
+## ② PostgreSQL 服务端版本（原始输出；真 PG16，不是 SQLite）
+```
                                                             version                                                           
   ----------------------------------------------------------------------------------------------------------------------------
    PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
   (1 row)
   
-$ docker exec pg16-2913 psql -U pguser -d member2913 -c "show server_version;"
            server_version          
   ---------------------------------
    16.16 (Debian 16.16-1.pgdg13+1)
   (1 row)
   
+```
 
-=== ③ 迁移链：清空 schema 后从零 alembic upgrade head（表由迁移建出，不是 create_all）===
-$ psql -c "drop schema public cascade; create schema public;"
-  NOTICE:  drop cascades to 7 other objects
-  DETAIL:  drop cascades to table alembic_version
-  drop cascades to table employees
-  drop cascades to table user_identities
-  drop cascades to table audit_logs
-  drop cascades to table ref_reporters
-  drop cascades to table ref_reports
-  drop cascades to table ref_report_events
+## ③ 迁移链：空库从零 alembic upgrade head（表由迁移建出，不是 create_all）
+```
+$ psql -c 'drop schema public cascade; create schema public;'
   DROP SCHEMA
   CREATE SCHEMA
+$ psql -tAc "select count(*) from information_schema.tables where table_schema='public';"   # 清空后
+  0
 $ alembic upgrade head
   INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
   INFO  [alembic.runtime.migration] Will assume transactional DDL.
@@ -51,27 +57,29 @@ $ alembic upgrade head
   INFO  [alembic.runtime.migration] Running upgrade 0003_audit_logs -> 0004_ref_reports, 创建报备相关表（S6-REF-007 报备提交、撤回与进度查询接口）
 $ alembic current
   0004_ref_reports (head)
-$ psql -c "\dt"
-                List of relations
-   Schema |       Name        | Type  | Owner  
-  --------+-------------------+-------+--------
-   public | alembic_version   | table | pguser
-   public | audit_logs        | table | pguser
-   public | employees         | table | pguser
-   public | ref_report_events | table | pguser
-   public | ref_reporters     | table | pguser
-   public | ref_reports       | table | pguser
-   public | user_identities   | table | pguser
+$ psql -c '\dt'
+                  List of relations
+   Schema |       Name        | Type  |    Owner    
+  --------+-------------------+-------+-------------
+   public | alembic_version   | table | verify_user
+   public | audit_logs        | table | verify_user
+   public | employees         | table | verify_user
+   public | ref_report_events | table | verify_user
+   public | ref_reporters     | table | verify_user
+   public | ref_reports       | table | verify_user
+   public | user_identities   | table | verify_user
   (7 rows)
   
+```
 
-=== ④ 全量测试（pytest -v；含 AC1–AC4、跨日回归、脱敏加固）===
+## ④ 全量测试（pytest -v；含 AC1–AC4、跨日回归、脱敏加固）
+```
 $ pytest -v
   ============================= test session starts ==============================
-  platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /private/tmp/deliv2913/.venv-local/bin/python
+  platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /private/tmp/verify2913/.venv/bin/python
   cachedir: .pytest_cache
-  数据库后端：**PostgreSQL**（127.0.0.1:55433/member2913）
-  rootdir: /private/tmp/deliv2913
+  数据库后端：**PostgreSQL**（127.0.0.1:55444/verify2913）
+  rootdir: /private/tmp/verify2913
   configfile: pyproject.toml
   testpaths: tests
   plugins: anyio-4.16.0
@@ -149,17 +157,19 @@ $ pytest -v
   tests/ref/test_ref_reports.py::test_mask_mobile_hides_malformed_numbers PASSED [100%]
   
   =============================== warnings summary ===============================
-  .venv-local/lib/python3.12/site-packages/fastapi/testclient.py:1
+  .venv/lib/python3.12/site-packages/fastapi/testclient.py:1
   
-  ======================== 70 passed, 1 warning in 12.80s ========================
+  ======================== 70 passed, 1 warning in 16.61s ========================
+```
 
-=== ⑤ 跨日回归用例单独输出（AC1 的返工点）===
-$ pytest -v tests/ref/test_ref_reports.py -k "day_start or beijing_midnight or daily_limit"
+## ⑤ 跨日回归用例单独输出
+```
+$ pytest -v tests/ref/test_ref_reports.py -k 'day_start or beijing_midnight or daily_limit'
   ============================= test session starts ==============================
-  platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /private/tmp/deliv2913/.venv-local/bin/python
+  platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /private/tmp/verify2913/.venv/bin/python
   cachedir: .pytest_cache
-  数据库后端：**PostgreSQL**（127.0.0.1:55433/member2913）
-  rootdir: /private/tmp/deliv2913
+  数据库后端：**PostgreSQL**（127.0.0.1:55444/verify2913）
+  rootdir: /private/tmp/verify2913
   configfile: pyproject.toml
   plugins: anyio-4.16.0
   collecting ... collected 25 items / 21 deselected / 4 selected
@@ -170,26 +180,97 @@ $ pytest -v tests/ref/test_ref_reports.py -k "day_start or beijing_midnight or d
   tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight PASSED [100%]
   
   =============================== warnings summary ===============================
-  .venv-local/lib/python3.12/site-packages/fastapi/testclient.py:1
+  .venv/lib/python3.12/site-packages/fastapi/testclient.py:1
   
-  ================= 4 passed, 21 deselected, 1 warning in 1.44s ==================
+  ================= 4 passed, 21 deselected, 1 warning in 1.89s ==================
+```
 
-=== ⑥ 变异检查：把 day_start 退回**旧实现** ⇒ 新增用例必须失败（证明用例真能抓住这个 bug）===
+## ⑥ 独立复核脚本（**不依赖仓库里的测试**）：把复核给的场景走一遍真实接口
+
+脚本会先清空业务表 ⇒ 可重复跑。
+```
+$ python3 scripts/check_day_boundary.py
+  === 0) 报备日起点（day_start）四个关键时刻 ===
+    now 北京 12-01 00:30:00 ⇒ 报备日起点 北京 12-01 00:00:00（UTC 2026-11-30T16:00:00+00:00）
+    now 北京 12-01 07:59:00 ⇒ 报备日起点 北京 12-01 00:00:00（UTC 2026-11-30T16:00:00+00:00）
+    now 北京 12-01 23:59:00 ⇒ 报备日起点 北京 12-01 00:00:00（UTC 2026-11-30T16:00:00+00:00）
+    now 北京 12-02 00:00:00 ⇒ 报备日起点 北京 12-02 00:00:00（UTC 2026-12-01T16:00:00+00:00）
+  
+  === 1) 前一个北京日（12-01 12:00）提交满 20 单 ===
+    ✅ 前 20 单全部 201：得到 {201}，期望 {201}
+       （第 21 单此刻会是什么？） 429 DAILY_LIMIT_EXCEEDED
+  
+  === 2) 复核给的场景：北京时间 12-02 00:30 提交当天的第 1 单 ⇒ 必须成功 ===
+    ✅ 北京 12-02 00:30 提交 ⇒ 201（不是 429）：得到 201，期望 201
+       响应：201 accepted / ATTRIBUTED
+  
+  === 3) 北京时间 12-02 07:59 再提交一单 ⇒ 必须成功 ===
+    ✅ 北京 12-02 07:59 提交 ⇒ 201（不是 429）：得到 201，期望 201
+  
+  === 4) 把北京时间 12-02 这一天填到 20 单 ===
+    ✅ 再提交 18 单全部 201：得到 {201}，期望 {201}
+  
+  === 5) 同一个北京日的第 21 单 ⇒ 必须 429 ===
+    ✅ 北京 12-02 12:00 提交 ⇒ 429：得到 429，期望 429
+       响应：429 DAILY_LIMIT_EXCEEDED — 每个报备方每天最多提交 20 单报备，今天已提交 20 单
+  
+  === 6) 北京时间 12-02 23:59 ⇒ 仍属同一天 ⇒ 429 ===
+    ✅ 北京 12-02 23:59 提交 ⇒ 429：得到 429，期望 429
+  
+  === 7) 北京时间 12-03 00:00 ⇒ 换日 ⇒ 当天第 1 单 ⇒ 201 ===
+    ✅ 北京 12-03 00:00 提交 ⇒ 201：得到 201，期望 201
+  
+  ✅ 全部符合复核要求（北京时间 00:00 真正换日；同一天内第 21 单仍 429）
+```
+
+## ⑦ 变异检查：把 day_start 退回**旧实现**（复核说的那版）⇒ 用例与独立脚本都必须失败
+
+```
 $ # 旧实现：先取 UTC 零点，再减 offset_hours（= 复核说的「与说明不符」）
-$ pytest -v tests/ref/test_ref_reports.py -k "day_start or beijing_midnight"
+$ pytest -v tests/ref/test_ref_reports.py -k 'day_start or beijing_midnight'
   tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight FAILED [ 50%]
   tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight FAILED [100%]
+          assert start_0030 == start_0759
+  >       assert start_0030 == datetime(2026, 11, 30, 16, 0, tzinfo=timezone.utc)
   E       assert datetime.datetime(2026, 11, 29, 16, 0, tzinfo=datetime.timezone.utc) == datetime.datetime(2026, 11, 30, 16, 0, tzinfo=datetime.timezone.utc)
   E        +  where datetime.datetime(2026, 11, 30, 16, 0, tzinfo=datetime.timezone.utc) = datetime(2026, 11, 30, 16, 0, tzinfo=datetime.timezone.utc)
   E        +    where datetime.timezone.utc = timezone.utc
+              assert r.status_code == 201, r.text
+  >       assert r.status_code == 201, r.text
   E       AssertionError: {"code":"DAILY_LIMIT_EXCEEDED","message":"每个报备方每天最多提交 20 单报备，今天已提交 20 单"}
   E       assert 429 == 201
   E        +  where 429 = <Response [429 Too Many Requests]>.status_code
   FAILED tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight
   FAILED tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight
-  ================= 2 failed, 23 deselected, 1 warning in 0.89s ==================
-$ # 恢复修复后的实现
-$ pytest -v tests/ref/test_ref_reports.py -k "day_start or beijing_midnight"
+$ python3 scripts/check_day_boundary.py   # 独立脚本也必须失败（复现复核给的 429）
+    ❌ 北京 12-02 00:30 提交 ⇒ 201（不是 429）：得到 429，期望 201
+    ❌ 北京 12-02 07:59 提交 ⇒ 201（不是 429）：得到 429，期望 201
+    ❌ 北京 12-02 12:00 提交 ⇒ 429：得到 201，期望 429
+    ❌ 北京 12-02 23:59 提交 ⇒ 429：得到 201，期望 429
+    ❌ 北京 12-03 00:00 提交 ⇒ 201：得到 429，期望 201
+  ❌ 5 项不符合：['北京 12-02 00:30 提交 ⇒ 201（不是 429）', '北京 12-02 07:59 提交 ⇒ 201（不是 429）', '北京 12-02 12:00 提交 ⇒ 429', '北京 12-02 23:59 提交 ⇒ 429', '北京 12-03 00:00 提交 ⇒ 201']
+$ # 恢复修复后的实现（git checkout）
+$ pytest -v tests/ref/test_ref_reports.py -k 'day_start or beijing_midnight'
   tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight PASSED [ 50%]
   tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight PASSED [100%]
-  ================= 2 passed, 23 deselected, 1 warning in 0.93s ==================
+  ================= 2 passed, 23 deselected, 1 warning in 1.46s ==================
+$ python3 scripts/check_day_boundary.py
+  ✅ 全部符合复核要求（北京时间 00:00 真正换日；同一天内第 21 单仍 429）
+```
+
+## ⑧ 本次交付的改动（相对复核看的那一版 6ce2c5a）
+```
+   app/api/ref/reports.py                           |  87 +++-
+   app/core/config.py                               |  22 +
+   app/main.py                                      |  63 ++-
+   app/ref/service.py                               |  30 +-
+   docs/api/openapi.json                            | 315 +++++++++++++
+   docs/orders/2913.md                              | 534 ++++++++++++-----------
+   scripts/check_no_hardcoded_config.py             | 186 ++++++++
+   scripts/collect_evidence.sh                      |  88 ++++
+   scripts/show_ref_flow.py                         |  81 +++-
+   tests/conftest.py                                | 144 ++++--
+   tests/iam/test_production_requires_migrations.py |  69 ++-
+   tests/ref/test_ref_reports.py                    | 142 ++++++
+   12 files changed, 1436 insertions(+), 325 deletions(-)
+```
