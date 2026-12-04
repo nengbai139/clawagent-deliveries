@@ -1,0 +1,130 @@
+{
+  "run_id": "run-20261130T135401Z",
+  "mode": "test_env",
+  "target": "member list read API（http://<redacted-host>/api/crm/members）",
+  "base_url_redacted": "http://<redacted-host>",
+  "started_at_utc": "2026-11-30T13:54:01Z",
+  "finished_at_utc": "2026-11-30T14:04:07Z",
+  "duration_seconds": 605.01,
+  "k6_version": "k6 v0.54.0 (commit/baba871c8a, go1.23.1, linux/arm64)",
+  "code_version": "61dda98",
+  "seed_version": "members.seed.v1",
+  "stage_plan": "2m:50,2m:100,2m:150,4m:150",
+  "page_size": 20,
+  "max_page": 20,
+  "overall": {
+    "request_type": "overall",
+    "samples": 50498,
+    "p95_ms": 1.6639249999999994,
+    "avg_ms": 1.108873279278395,
+    "max_ms": 13.298466,
+    "error_rate": 0,
+    "error_count": 0,
+    "threshold_p95": "p(95)<1000",
+    "threshold_error_rate": "rate<0.005",
+    "note": "总体统计包含 setup 阶段的契约探测请求（request_type=setup_probe）"
+  },
+  "request_types": [
+    {
+      "request_type": "default_list",
+      "samples": 12623,
+      "p95_ms": 1.925,
+      "avg_ms": 1.313547396023131,
+      "max_ms": 13.298466,
+      "error_rate": 0,
+      "error_count": 0,
+      "threshold_p95": "p(95)<1000",
+      "threshold_error_rate": "rate<0.005"
+    },
+    {
+      "request_type": "filter_industry_lifecycle",
+      "samples": 12623,
+      "p95_ms": 1.646,
+      "avg_ms": 1.1305596675116911,
+      "max_ms": 5.367677,
+      "error_rate": 0,
+      "error_count": 0,
+      "threshold_p95": "p(95)<1000",
+      "threshold_error_rate": "rate<0.005"
+    },
+    {
+      "request_type": "search_enterprise_name",
+      "samples": 12623,
+      "p95_ms": 1.437,
+      "avg_ms": 0.9717363290026144,
+      "max_ms": 6.464048,
+      "error_rate": 0,
+      "error_count": 0,
+      "threshold_p95": "p(95)<1000",
+      "threshold_error_rate": "rate<0.005"
+    },
+    {
+      "request_type": "search_contact_name",
+      "samples": 12623,
+      "p95_ms": 1.478,
+      "avg_ms": 1.0196243774855485,
+      "max_ms": 5.874283,
+      "error_rate": 0,
+      "error_count": 0,
+      "threshold_p95": "p(95)<1000",
+      "threshold_error_rate": "rate<0.005"
+    }
+  ],
+  "thresholds": [
+    {
+      "metric": "http_req_duration",
+      "expression": "p(95)<1000",
+      "ok": true
+    },
+    {
+      "metric": "http_req_failed",
+      "expression": "rate<0.005",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{request_type:default_list}",
+      "expression": "p(95)<1000",
+      "ok": true
+    },
+    {
+      "metric": "http_req_failed{request_type:default_list}",
+      "expression": "rate<0.005",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{request_type:filter_industry_lifecycle}",
+      "expression": "p(95)<1000",
+      "ok": true
+    },
+    {
+      "metric": "http_req_failed{request_type:filter_industry_lifecycle}",
+      "expression": "rate<0.005",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{request_type:search_enterprise_name}",
+      "expression": "p(95)<1000",
+      "ok": true
+    },
+    {
+      "metric": "http_req_failed{request_type:search_enterprise_name}",
+      "expression": "rate<0.005",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{request_type:search_contact_name}",
+      "expression": "p(95)<1000",
+      "ok": true
+    },
+    {
+      "metric": "http_req_failed{request_type:search_contact_name}",
+      "expression": "rate<0.005",
+      "ok": true
+    }
+  ],
+  "missing_sample_types": [],
+  "pass": true,
+  "exit_code": 0,
+  "exit_code_source": "运行包装器记录的真实 shell 退出码",
+  "generated_by": "member-space-members.k6.js::handleSummary"
+}
