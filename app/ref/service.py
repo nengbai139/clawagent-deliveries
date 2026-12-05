@@ -117,6 +117,17 @@ def day_start(now: datetime, offset_hours: int) -> datetime:
     return local_start - timedelta(hours=offset_hours)
 
 
+def lock_reporter(session: Session, reporter_id: str) -> None:
+    """锁住这一行报备方，直到本次提交提交事务。
+
+    不锁的话，两个并发请求会同时数到 19，然后都插入，一天就会超过 20 单。
+    锁的是这一行，别的报备方不受影响。
+    """
+    session.execute(
+        select(RefReporter.id).where(RefReporter.id == reporter_id).with_for_update()
+    )
+
+
 def count_submitted_today(
     session: Session, *, reporter_id: str, now: datetime, settings: Settings
 ) -> int:
@@ -230,7 +241,8 @@ def submit_report(
         reporter, settings=settings, client_rules_version=client_rules_version
     )
 
-    # ② 每日限流（第 21 单 ⇒ 429）
+    # ② 每日限流（第 21 单 ⇒ 429）。先锁报备方这一行，再计数。
+    lock_reporter(session, reporter.id)
     used = count_submitted_today(
         session, reporter_id=reporter.id, now=now, settings=settings
     )

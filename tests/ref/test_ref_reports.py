@@ -587,3 +587,36 @@ def test_mask_mobile_hides_malformed_numbers(client, reporter_a, app, session_fa
     assert mask_mobile("138 0000 1234") == "138****1234"     # 带分隔符仍是 11 位
     assert mask_mobile("+8613800001234") == "*" * 13         # 带国际区号 13 位 ⇒ 整串打码
     assert mask_mobile(None) is None
+
+
+def test_lock_reporter_blocks_a_second_transaction(client, reporter_a, session_factory):
+    """同一报备方的第二笔事务必须等到第一笔放开行锁。"""
+    from sqlalchemy import select, text
+    from sqlalchemy.exc import OperationalError
+
+    from app.ref.models import RefReporter
+    from app.ref.service import lock_reporter
+
+    created = client.post(
+        "/api/ref/reports", json=_payload("杭州虚构科技有限公司"), headers=reporter_a
+    )
+    assert created.status_code == 201, created.text
+    with session_factory() as session:
+        reporter_id = session.execute(select(RefReporter.id)).scalar_one()
+        if session.get_bind().dialect.name != "postgresql":
+            pytest.skip("行锁只在 PostgreSQL 上验证")
+
+    held = session_factory()
+    other = session_factory()
+    try:
+        lock_reporter(held, reporter_id)
+        held.flush()
+        other.execute(text("SET lock_timeout = '300ms'"))
+        with pytest.raises(OperationalError):
+            lock_reporter(other, reporter_id)
+            other.flush()
+    finally:
+        held.rollback()
+        other.rollback()
+        held.close()
+        other.close()
