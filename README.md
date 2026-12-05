@@ -17,6 +17,14 @@ PR 正文里写清：改了什么、怎么验、验收标准逐条对应、评�
 
 验收必须在 PostgreSQL 16 上执行 `alembic upgrade head` 后再跑测试。SQLite 结果不能当交付证据。依赖清单仍不能缺上面两项。
 
+#2913 的复现：复制 `.env.example` 为 `.env`，把 `DATABASE_URL` 和 `APP_DATABASE_URL` 改成自己的 PostgreSQL 16。每日限额的变量名是 `APP_REF_DAILY_REPORT_LIMIT`（默认 20）。pytest 配置在 `pyproject.toml` 的 `[tool.pytest.ini_options]`，没有单独的 `pytest.ini`。然后：
+
+```bash
+set -a; . ./.env; set +a
+.venv/bin/alembic upgrade head
+.venv/bin/pytest -q
+```
+
 # 交付索引
 
 这个仓库是**多单累积**的：每张订单一个分支（`order-<订单号>`）、一个 PR，代码都在仓库根目录。
