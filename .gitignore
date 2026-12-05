@@ -3,7 +3,7 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
-# 本地虚拟环境（历史提交里已跟踪的那部分本单不删，只是不再新增）
+# 虚拟环境不入库。历史上跟踪过的 .v/ 已在 83998be 移出。
 .v/
 *.egg-info/
 .coverage

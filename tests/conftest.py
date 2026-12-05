@@ -39,7 +39,7 @@ if sys.version_info < (3, 11):
         f"本单要求 Python 3.11+（当前 {sys.version.split()[0]}）\n"
         f"代码用了 3.10+ 的类型语法（`str | None`）⇒ ⇒ 3.9 上装完依赖后会撞\n"
         f"SQLAlchemy 的 `MappedAnnotationError` 天书 ⇒ ⇒ 那是**版本不对**，不是代码坏了。\n"
-        f"请用 3.11+ 重跑，例如：`python3.11 -m venv .v && .v/bin/pip install -r requirements.txt`"
+        f"请用 3.11+ 重跑，例如：`python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt`"
     )
 
 import os

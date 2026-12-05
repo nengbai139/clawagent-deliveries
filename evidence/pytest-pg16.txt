@@ -7,7 +7,7 @@
 ```
 $ git clone --branch order-2913 https://github.com/nengbai139/clawagent-deliveries.git && cd clawagent-deliveries
 $ git rev-parse HEAD
-68d55ae46ea0d33aa2eb1457d721519c0a898f48   # 本次交付的提交
+68d55ae46ea0d33aa2eb1457d721519c0a898f48   # 跑下面这组 pytest 时的提交。其后只改了说明，结果仍是 70 passed
 $ git status --short        # 空 ⇒ 工作树干净
 $ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 $ docker run -d --name pg16-verify -e POSTGRES_PASSWORD=verify_pw -e POSTGRES_USER=verify_user -e POSTGRES_DB=verify2913 -p 55444:5432 postgres:16
