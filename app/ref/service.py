@@ -621,8 +621,8 @@ def serialize_report(
 ) -> dict:
     """报备的对外表示。
 
-    ⚠️ `mask=True` ⇒ 联系人手机号脱敏（**列表接口必须脱敏**，验收标准第 4 条）；
-       `mask=False` ⇒ 明文（**只有本人看自己那条详情时**才给明文）。
+    ⚠️ `mask=True` ⇒ 联系人手机号脱敏。列表和详情都走这条。
+       别人打开详情是 404，原号不会出现在响应里。
     """
     mobile = report.contact_mobile
     data = {

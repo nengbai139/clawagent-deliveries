@@ -361,9 +361,10 @@ def test_detail_contains_status_timeline(client, reporter_a):
     assert types.index("accepted") < types.index("protection_period_ended")
     assert types.index("protection_period_ended") < types.index("reward_changed")
     assert body["reward_status"] == "none"
-    # 本人看自己的详情 ⇒ 明文手机号
-    assert body["contact"]["mobile"] == "13800001234"
-    assert body["contact"]["mobile_masked"] is False
+    # 详情同样脱敏，响应里不出现原号
+    assert body["contact"]["mobile"] == "138****1234"
+    assert body["contact"]["mobile_masked"] is True
+    assert "13800001234" not in r.text
 
 
 def test_detail_timeline_marks_protection_period_as_scheduled(client, reporter_a):

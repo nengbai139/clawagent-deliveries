@@ -259,7 +259,7 @@ def get_report(
     ⚠️ **访问他人报备返回 404**（不泄露这条报备是否存在）。
     """
     report = get_report_detail(session, reporter=reporter, report_id=report_id)
-    return _detail(report, session, mask=False)
+    return _detail(report, session, mask=True)
 
 
 @router.put(
