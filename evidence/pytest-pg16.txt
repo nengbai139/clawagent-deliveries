@@ -1,0 +1,276 @@
+# 订单 #2913（S6-REF-007）复核证据 · 干净环境 · PostgreSQL 16
+
+复核点：每日限流的「报备日」切分（复核原话：「北京时间每天 0 点到 8 点之间，
+前一天的报备方会被算进今天，报备方会被误拦」）
+
+## ① 干净环境说明（本文件由**从 GitHub 重新克隆的副本**产出，不是本地工作树）
+```
+$ git clone --branch order-2913 https://github.com/nengbai139/clawagent-deliveries.git && cd clawagent-deliveries
+$ git rev-parse HEAD
+68d55ae46ea0d33aa2eb1457d721519c0a898f48   # 跑下面这组 pytest 时的提交。其后只改了说明，结果仍是 70 passed
+$ git status --short        # 空 ⇒ 工作树干净
+$ python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
+$ docker run -d --name pg16-verify -e POSTGRES_PASSWORD=verify_pw -e POSTGRES_USER=verify_user -e POSTGRES_DB=verify2913 -p 55444:5432 postgres:16
+```
+依赖版本（干净 venv 实测）：
+```
+Python 3.12.13
+alembic           1.20.1
+fakeredis         2.41.0
+fastapi           0.165.1
+httpx             0.29.0
+psycopg           3.3.9
+pydantic          2.14.4
+pytest            9.2.0
+redis             8.2.0
+SQLAlchemy        2.1.9
+uvicorn           0.55.0
+```
+
+## ② PostgreSQL 服务端版本（原始输出；真 PG16，不是 SQLite）
+```
+                                                            version                                                           
+  ----------------------------------------------------------------------------------------------------------------------------
+   PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+  (1 row)
+  
+           server_version          
+  ---------------------------------
+   16.16 (Debian 16.16-1.pgdg13+1)
+  (1 row)
+  
+```
+
+## ③ 迁移链：空库从零 alembic upgrade head（表由迁移建出，不是 create_all）
+```
+$ psql -c 'drop schema public cascade; create schema public;'
+  DROP SCHEMA
+  CREATE SCHEMA
+$ psql -tAc "select count(*) from information_schema.tables where table_schema='public';"   # 清空后
+  0
+$ alembic upgrade head
+  INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+  INFO  [alembic.runtime.migration] Will assume transactional DDL.
+  INFO  [alembic.runtime.migration] Running upgrade  -> 0001_employees, 创建 employees 表（S2-IAM-011 扫码登录适配器接口、state 校验与身份绑定流程）
+  INFO  [alembic.runtime.migration] Running upgrade 0001_employees -> 0002_user_identities, 创建 user_identities 表（S2-IAM-011 扫码登录适配器接口、state 校验与身份绑定流程）
+  INFO  [alembic.runtime.migration] Running upgrade 0002_user_identities -> 0003_audit_logs, 创建 audit_logs 表（S2-IAM-011 扫码登录适配器接口、state 校验与身份绑定流程）
+  INFO  [alembic.runtime.migration] Running upgrade 0003_audit_logs -> 0004_ref_reports, 创建报备相关表（S6-REF-007 报备提交、撤回与进度查询接口）
+$ alembic current
+  0004_ref_reports (head)
+$ psql -c '\dt'
+                  List of relations
+   Schema |       Name        | Type  |    Owner    
+  --------+-------------------+-------+-------------
+   public | alembic_version   | table | verify_user
+   public | audit_logs        | table | verify_user
+   public | employees         | table | verify_user
+   public | ref_report_events | table | verify_user
+   public | ref_reporters     | table | verify_user
+   public | ref_reports       | table | verify_user
+   public | user_identities   | table | verify_user
+  (7 rows)
+  
+```
+
+## ④ 全量测试（pytest -v；含 AC1–AC4、跨日回归、脱敏加固）
+```
+$ pytest -v
+  ============================= test session starts ==============================
+  platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /private/tmp/verify2913/.venv/bin/python
+  cachedir: .pytest_cache
+  数据库后端：**PostgreSQL**（127.0.0.1:55444/verify2913）
+  rootdir: /private/tmp/verify2913
+  configfile: pyproject.toml
+  testpaths: tests
+  plugins: anyio-4.16.0
+  collecting ... collected 70 items
+  
+  tests/iam/test_config_production_guard.py::test_prod_with_default_secret_is_rejected PASSED [  1%]
+  tests/iam/test_config_production_guard.py::test_prod_with_real_secret_is_ok PASSED [  2%]
+  tests/iam/test_config_production_guard.py::test_production_spelling_is_also_prod PASSED [  4%]
+  tests/iam/test_config_production_guard.py::test_non_prod_with_default_secret_is_ok PASSED [  5%]
+  tests/iam/test_config_production_guard.py::test_prod_with_empty_secret_is_rejected PASSED [  7%]
+  tests/iam/test_config_production_guard.py::test_from_env_reads_the_guard PASSED [  8%]
+  tests/iam/test_migrations_match_models.py::test_migration_chain_matches_models PASSED [ 10%]
+  tests/iam/test_migrations_match_models.py::test_migration_chain_has_exactly_the_model_tables PASSED [ 11%]
+  tests/iam/test_migrations_match_models.py::test_downgrade_base_removes_everything PASSED [ 12%]
+  tests/iam/test_migrations_match_models.py::test_business_tables_have_the_standard_columns PASSED [ 14%]
+  tests/iam/test_migrations_match_models.py::test_soft_delete_column_is_nullable PASSED [ 15%]
+  tests/iam/test_production_requires_migrations.py::test_require_migrated_accepts_a_migrated_db PASSED [ 17%]
+  tests/iam/test_production_requires_migrations.py::test_require_migrated_rejects_an_empty_db PASSED [ 18%]
+  tests/iam/test_production_requires_migrations.py::test_require_migrated_rejects_a_partially_migrated_db PASSED [ 20%]
+  tests/iam/test_production_requires_migrations.py::test_prod_app_refuses_to_start_without_migrations PASSED [ 21%]
+  tests/iam/test_production_requires_migrations.py::test_non_prod_refuses_to_start_without_migrations PASSED [ 22%]
+  tests/iam/test_production_requires_migrations.py::test_explicit_opt_in_still_auto_creates PASSED [ 24%]
+  tests/iam/test_production_requires_migrations.py::test_importing_app_main_does_not_create_tables PASSED [ 25%]
+  tests/iam/test_qr_login.py::test_start_returns_authorize_url_and_sets_http_only_cookie PASSED [ 27%]
+  tests/iam/test_qr_login.py::test_callback_with_tampered_state_returns_400 PASSED [ 28%]
+  tests/iam/test_qr_login.py::test_callback_with_missing_cookie_returns_400 PASSED [ 30%]
+  tests/iam/test_qr_login.py::test_callback_with_mismatched_cookie_returns_400 PASSED [ 31%]
+  tests/iam/test_qr_login.py::test_callback_with_expired_state_returns_400 PASSED [ 32%]
+  tests/iam/test_qr_login.py::test_callback_with_really_expired_state_returns_400 PASSED [ 34%]
+  tests/iam/test_qr_login.py::test_callback_with_reused_state_returns_400 PASSED [ 35%]
+  tests/iam/test_qr_login.py::test_callback_with_unknown_provider_returns_404 PASSED [ 37%]
+  tests/iam/test_qr_login.py::test_unbound_identity_returns_bind_required_then_bind_then_login PASSED [ 38%]
+  tests/iam/test_qr_login.py::test_bind_ticket_is_single_use PASSED        [ 40%]
+  tests/iam/test_qr_login.py::test_bind_requires_authentication PASSED     [ 41%]
+  tests/iam/test_qr_login.py::test_unbind_then_scan_returns_bind_required_again PASSED [ 42%]
+  tests/iam/test_qr_login.py::test_start_with_redirect_uri_not_in_allowlist_returns_400 PASSED [ 44%]
+  tests/iam/test_qr_login.py::test_start_with_allowlist_empty_fails_closed PASSED [ 45%]
+  tests/iam/test_qr_login.py::test_start_rejects_redirect_uri_same_path_other_host PASSED [ 47%]
+  tests/iam/test_qr_login.py::test_start_rejects_redirect_uri_with_extra_query PASSED [ 48%]
+  tests/iam/test_qr_login.py::test_start_accepts_allowlist_entry_with_trailing_slash PASSED [ 50%]
+  tests/iam/test_qr_login.py::test_disabled_employee_qr_login_returns_403 PASSED [ 51%]
+  tests/iam/test_qr_login.py::test_cross_org_identity_returns_403 PASSED   [ 52%]
+  tests/iam/test_qr_login.py::test_qr_login_requires_totp_by_default PASSED [ 54%]
+  tests/iam/test_qr_login.py::test_qr_login_skips_totp_when_env_flag_true PASSED [ 55%]
+  tests/iam/test_qr_login.py::test_provider_exchange_failure_returns_502 PASSED [ 57%]
+  tests/iam/test_qr_login.py::test_state_consumed_even_when_identity_unbound PASSED [ 58%]
+  tests/iam/test_qr_login.py::test_callback_with_invalid_code_returns_502[unknown-code] PASSED [ 60%]
+  tests/iam/test_qr_login.py::test_fake_provider_satisfies_protocol PASSED [ 61%]
+  tests/iam/test_qr_login.py::test_provider_registry_is_case_insensitive PASSED [ 62%]
+  tests/iam/test_qr_login.py::test_state_store_uses_expected_keys PASSED   [ 64%]
+  tests/ref/test_ref_reports.py::test_submit_report_returns_status_and_reason_code PASSED [ 65%]
+  tests/ref/test_ref_reports.py::test_submit_report_requires_authentication PASSED [ 67%]
+  tests/ref/test_ref_reports.py::test_submit_report_with_invalid_token_returns_401 PASSED [ 68%]
+  tests/ref/test_ref_reports.py::test_daily_limit_21st_submission_returns_429 PASSED [ 70%]
+  tests/ref/test_ref_reports.py::test_daily_limit_counts_withdrawn_reports_too PASSED [ 71%]
+  tests/ref/test_ref_reports.py::test_get_other_reporters_report_returns_404 PASSED [ 72%]
+  tests/ref/test_ref_reports.py::test_withdraw_other_reporters_report_returns_404 PASSED [ 74%]
+  tests/ref/test_ref_reports.py::test_get_unknown_report_returns_404 PASSED [ 75%]
+  tests/ref/test_ref_reports.py::test_withdraw_accepted_report_frees_customer_for_other_reporter PASSED [ 77%]
+  tests/ref/test_ref_reports.py::test_accepted_report_cannot_be_modified_but_can_be_withdrawn_then_resubmitted PASSED [ 78%]
+  tests/ref/test_ref_reports.py::test_update_submitted_report_is_allowed PASSED [ 80%]
+  tests/ref/test_ref_reports.py::test_withdraw_converted_report_returns_409 PASSED [ 81%]
+  tests/ref/test_ref_reports.py::test_withdraw_submitted_report_is_allowed PASSED [ 82%]
+  tests/ref/test_ref_reports.py::test_list_masks_contact_mobile PASSED     [ 84%]
+  tests/ref/test_ref_reports.py::test_list_supports_status_filter_and_paging PASSED [ 85%]
+  tests/ref/test_ref_reports.py::test_list_rejects_unknown_status PASSED   [ 87%]
+  tests/ref/test_ref_reports.py::test_detail_contains_status_timeline PASSED [ 88%]
+  tests/ref/test_ref_reports.py::test_detail_timeline_marks_protection_period_as_scheduled PASSED [ 90%]
+  tests/ref/test_ref_reports.py::test_rules_version_mismatch_returns_409_and_accept_recovers PASSED [ 91%]
+  tests/ref/test_ref_reports.py::test_accept_unknown_rules_version_returns_400 PASSED [ 92%]
+  tests/ref/test_ref_reports.py::test_channel_and_introducer_share_the_same_account_type PASSED [ 94%]
+  tests/ref/test_ref_reports.py::test_openapi_documents_ref_endpoints_and_error_codes PASSED [ 95%]
+  tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight PASSED [ 97%]
+  tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight PASSED [ 98%]
+  tests/ref/test_ref_reports.py::test_mask_mobile_hides_malformed_numbers PASSED [100%]
+  
+  =============================== warnings summary ===============================
+  .venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  
+  ======================== 70 passed, 1 warning in 16.61s ========================
+```
+
+## ⑤ 跨日回归用例单独输出
+```
+$ pytest -v tests/ref/test_ref_reports.py -k 'day_start or beijing_midnight or daily_limit'
+  ============================= test session starts ==============================
+  platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /private/tmp/verify2913/.venv/bin/python
+  cachedir: .pytest_cache
+  数据库后端：**PostgreSQL**（127.0.0.1:55444/verify2913）
+  rootdir: /private/tmp/verify2913
+  configfile: pyproject.toml
+  plugins: anyio-4.16.0
+  collecting ... collected 25 items / 21 deselected / 4 selected
+  
+  tests/ref/test_ref_reports.py::test_daily_limit_21st_submission_returns_429 PASSED [ 25%]
+  tests/ref/test_ref_reports.py::test_daily_limit_counts_withdrawn_reports_too PASSED [ 50%]
+  tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight PASSED [ 75%]
+  tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight PASSED [100%]
+  
+  =============================== warnings summary ===============================
+  .venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  
+  ================= 4 passed, 21 deselected, 1 warning in 1.89s ==================
+```
+
+## ⑥ 独立复核脚本（**不依赖仓库里的测试**）：把复核给的场景走一遍真实接口
+
+脚本会先清空业务表 ⇒ 可重复跑。
+```
+$ python3 scripts/check_day_boundary.py
+  === 0) 报备日起点（day_start）四个关键时刻 ===
+    now 北京 12-01 00:30:00 ⇒ 报备日起点 北京 12-01 00:00:00（UTC 2026-11-30T16:00:00+00:00）
+    now 北京 12-01 07:59:00 ⇒ 报备日起点 北京 12-01 00:00:00（UTC 2026-11-30T16:00:00+00:00）
+    now 北京 12-01 23:59:00 ⇒ 报备日起点 北京 12-01 00:00:00（UTC 2026-11-30T16:00:00+00:00）
+    now 北京 12-02 00:00:00 ⇒ 报备日起点 北京 12-02 00:00:00（UTC 2026-12-01T16:00:00+00:00）
+  
+  === 1) 前一个北京日（12-01 12:00）提交满 20 单 ===
+    ✅ 前 20 单全部 201：得到 {201}，期望 {201}
+       （第 21 单此刻会是什么？） 429 DAILY_LIMIT_EXCEEDED
+  
+  === 2) 复核给的场景：北京时间 12-02 00:30 提交当天的第 1 单 ⇒ 必须成功 ===
+    ✅ 北京 12-02 00:30 提交 ⇒ 201（不是 429）：得到 201，期望 201
+       响应：201 accepted / ATTRIBUTED
+  
+  === 3) 北京时间 12-02 07:59 再提交一单 ⇒ 必须成功 ===
+    ✅ 北京 12-02 07:59 提交 ⇒ 201（不是 429）：得到 201，期望 201
+  
+  === 4) 把北京时间 12-02 这一天填到 20 单 ===
+    ✅ 再提交 18 单全部 201：得到 {201}，期望 {201}
+  
+  === 5) 同一个北京日的第 21 单 ⇒ 必须 429 ===
+    ✅ 北京 12-02 12:00 提交 ⇒ 429：得到 429，期望 429
+       响应：429 DAILY_LIMIT_EXCEEDED — 每个报备方每天最多提交 20 单报备，今天已提交 20 单
+  
+  === 6) 北京时间 12-02 23:59 ⇒ 仍属同一天 ⇒ 429 ===
+    ✅ 北京 12-02 23:59 提交 ⇒ 429：得到 429，期望 429
+  
+  === 7) 北京时间 12-03 00:00 ⇒ 换日 ⇒ 当天第 1 单 ⇒ 201 ===
+    ✅ 北京 12-03 00:00 提交 ⇒ 201：得到 201，期望 201
+  
+  ✅ 全部符合复核要求（北京时间 00:00 真正换日；同一天内第 21 单仍 429）
+```
+
+## ⑦ 变异检查：把 day_start 退回**旧实现**（复核说的那版）⇒ 用例与独立脚本都必须失败
+
+```
+$ # 旧实现：先取 UTC 零点，再减 offset_hours（= 复核说的「与说明不符」）
+$ pytest -v tests/ref/test_ref_reports.py -k 'day_start or beijing_midnight'
+  tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight FAILED [ 50%]
+  tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight FAILED [100%]
+          assert start_0030 == start_0759
+  >       assert start_0030 == datetime(2026, 11, 30, 16, 0, tzinfo=timezone.utc)
+  E       assert datetime.datetime(2026, 11, 29, 16, 0, tzinfo=datetime.timezone.utc) == datetime.datetime(2026, 11, 30, 16, 0, tzinfo=datetime.timezone.utc)
+  E        +  where datetime.datetime(2026, 11, 30, 16, 0, tzinfo=datetime.timezone.utc) = datetime(2026, 11, 30, 16, 0, tzinfo=datetime.timezone.utc)
+  E        +    where datetime.timezone.utc = timezone.utc
+              assert r.status_code == 201, r.text
+  >       assert r.status_code == 201, r.text
+  E       AssertionError: {"code":"DAILY_LIMIT_EXCEEDED","message":"每个报备方每天最多提交 20 单报备，今天已提交 20 单"}
+  E       assert 429 == 201
+  E        +  where 429 = <Response [429 Too Many Requests]>.status_code
+  FAILED tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight
+  FAILED tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight
+$ python3 scripts/check_day_boundary.py   # 独立脚本也必须失败（复现复核给的 429）
+    ❌ 北京 12-02 00:30 提交 ⇒ 201（不是 429）：得到 429，期望 201
+    ❌ 北京 12-02 07:59 提交 ⇒ 201（不是 429）：得到 429，期望 201
+    ❌ 北京 12-02 12:00 提交 ⇒ 429：得到 201，期望 429
+    ❌ 北京 12-02 23:59 提交 ⇒ 429：得到 201，期望 429
+    ❌ 北京 12-03 00:00 提交 ⇒ 201：得到 429，期望 201
+  ❌ 5 项不符合：['北京 12-02 00:30 提交 ⇒ 201（不是 429）', '北京 12-02 07:59 提交 ⇒ 201（不是 429）', '北京 12-02 12:00 提交 ⇒ 429', '北京 12-02 23:59 提交 ⇒ 429', '北京 12-03 00:00 提交 ⇒ 201']
+$ # 恢复修复后的实现（git checkout）
+$ pytest -v tests/ref/test_ref_reports.py -k 'day_start or beijing_midnight'
+  tests/ref/test_ref_reports.py::test_day_start_cuts_by_local_midnight_not_utc_midnight PASSED [ 50%]
+  tests/ref/test_ref_reports.py::test_daily_limit_resets_at_beijing_midnight PASSED [100%]
+  ================= 2 passed, 23 deselected, 1 warning in 1.46s ==================
+$ python3 scripts/check_day_boundary.py
+  ✅ 全部符合复核要求（北京时间 00:00 真正换日；同一天内第 21 单仍 429）
+```
+
+## ⑧ 本次交付的改动（相对复核看的那一版 6ce2c5a）
+```
+   app/api/ref/reports.py                           |  87 +++-
+   app/core/config.py                               |  22 +
+   app/main.py                                      |  63 ++-
+   app/ref/service.py                               |  30 +-
+   docs/api/openapi.json                            | 315 +++++++++++++
+   docs/orders/2913.md                              | 534 ++++++++++++-----------
+   scripts/check_no_hardcoded_config.py             | 186 ++++++++
+   scripts/collect_evidence.sh                      |  88 ++++
+   scripts/show_ref_flow.py                         |  81 +++-
+   tests/conftest.py                                | 144 ++++--
+   tests/iam/test_production_requires_migrations.py |  69 ++-
+   tests/ref/test_ref_reports.py                    | 142 ++++++
+   12 files changed, 1436 insertions(+), 325 deletions(-)
+```

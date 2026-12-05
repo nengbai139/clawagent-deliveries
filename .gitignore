@@ -5,6 +5,8 @@ __pycache__/
 .venv*/
 v/
 venv/
+# 虚拟环境不入库。历史上跟踪过的 .v/ 已在 83998be 移出。
+.v/
 *.egg-info/
 .coverage
 htmlcov/
@@ -18,3 +20,6 @@ htmlcov/
 # 本地 SQLite 数据库（本地复核用，不入库）
 local_roles.db
 *.db
+
+# 本地跑的证据文件（交付用的那一份在 evidence/ 里，入库）
+evidence/*.local.txt

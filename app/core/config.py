@@ -12,6 +12,13 @@ from dataclasses import dataclass, replace
 # 扫码登录相关环境变量名（README 对接说明里用同一套名字）
 ENV_APP_ENV = "APP_ENV"
 ENV_DATABASE_URL = "APP_DATABASE_URL"
+# 是否允许「应用启动时按模型建表」（create_all）。
+#
+# ⚠️ **默认 False**（实测 2026-12-01，订单 #2913/#2961/#2963/#2974/#2889）：
+# 模块级 `app = create_app()` 会在 import 时建表 ⇒ ⇒ 表由模型建出、
+# `alembic_version` 不存在 ⇒ ⇒ 迁移链从没被执行过 ⇒ ⇒ 评审退回的根因。
+# ⇒ ⇒ 只给本地开发开（`APP_ALLOW_AUTO_CREATE_TABLES=1`），生产永远不许开。
+ENV_ALLOW_AUTO_CREATE_TABLES = "APP_ALLOW_AUTO_CREATE_TABLES"
 ENV_REDIS_URL = "REDIS_URL"
 ENV_TOKEN_SECRET = "APP_TOKEN_SECRET"
 ENV_TOKEN_TTL = "APP_TOKEN_TTL_SECONDS"
@@ -21,6 +28,21 @@ ENV_QR_TOTP_TTL = "APP_QR_TOTP_CHALLENGE_TTL_SECONDS"
 ENV_QR_SKIP_TOTP = "APP_QR_LOGIN_SKIP_TOTP"
 ENV_QR_FORCE_TOTP = "APP_QR_LOGIN_FORCE_TOTP"
 ENV_QR_ALLOWLIST = "APP_QR_REDIRECT_ALLOWLIST"
+
+# 报备域（S6-REF-007）相关配置：规则版本、每日限流、保护期、报备日切分
+ENV_REF_RULES_VERSION = "APP_REF_RULES_VERSION"
+ENV_REF_DAILY_REPORT_LIMIT = "APP_REF_DAILY_REPORT_LIMIT"
+ENV_REF_PROTECTION_PERIOD_DAYS = "APP_REF_PROTECTION_PERIOD_DAYS"
+ENV_REF_DAY_START_OFFSET_HOURS = "APP_REF_DAY_START_OFFSET_HOURS"
+
+# 报备规则的当前版本（报备方已同意的版本与之不一致 ⇒ 409 RULE_REACCEPT_REQUIRED）
+DEFAULT_REF_RULES_VERSION = "2026-01"
+# 每个报备方每天最多提交多少单报备
+DEFAULT_REF_DAILY_REPORT_LIMIT = 20
+# 受理成功后的保护期天数
+DEFAULT_REF_PROTECTION_PERIOD_DAYS = 30
+# 报备日按本地墙上时间切日（8 ⇒ 北京时间 00:00）。不是「UTC 零点再减 offset」。
+DEFAULT_REF_DAY_START_OFFSET_HOURS = 8
 
 
 def _env_bool(name: str, default: bool) -> bool:
@@ -92,6 +114,27 @@ class Settings:
     qr_login_force_totp: bool = False
     # redirect_uri 白名单（逗号分隔），为空时 fail-closed
     qr_redirect_allowlist: tuple[str, ...] = ()
+    # 是否允许「应用启动时按模型建表」（create_all）。
+    #
+    # ⚠️ **默认 False**（实测 2026-12-01，订单 #2913/#2961/#2963/#2974/
+    #    #2889 五单同款）：`app/main.py` 末尾有**模块级 `app = create_app()`**
+    # ⇒ ⇒ 任何 `import app.main` 都会立刻建表 ⇒ ⇒ **表由模型建出、
+    # `alembic_version` 不存在** ⇒ ⇒ 迁移链其实从没被执行过 ⇒ ⇒
+    # 而评审退回 #2889 的理由正是这个。
+    #
+    # ⚠️ **生产永远不许开**（`is_production` 时一律 `require_migrated`）。
+    # ⚠️ 本地开发确实要「一条命令就能跑」⇒ ⇒ 显式设
+    #    `APP_ALLOW_AUTO_CREATE_TABLES=1` 恢复旧行为（**不作交付证据**）。
+    allow_auto_create_tables: bool = False
+    # ---- 报备域（S6-REF-007）----
+    # 平台当前的报备规则版本
+    ref_rules_version: str = DEFAULT_REF_RULES_VERSION
+    # 每个报备方每天最多提交多少单（超出 ⇒ 429）
+    ref_daily_report_limit: int = DEFAULT_REF_DAILY_REPORT_LIMIT
+    # 受理成功后的保护期天数
+    ref_protection_period_days: int = DEFAULT_REF_PROTECTION_PERIOD_DAYS
+    # 报备日切分用的时区偏移小时数（8 = 北京时间零点）。先换到本地零点再转回 UTC。
+    ref_day_start_offset_hours: int = DEFAULT_REF_DAY_START_OFFSET_HOURS
 
     @property
     def is_production(self) -> bool:
@@ -118,6 +161,21 @@ class Settings:
             qr_login_skip_totp=_env_bool(ENV_QR_SKIP_TOTP, False),
             qr_login_force_totp=_env_bool(ENV_QR_FORCE_TOTP, False),
             qr_redirect_allowlist=allowlist,
+            allow_auto_create_tables=_env_bool(
+                ENV_ALLOW_AUTO_CREATE_TABLES, False
+            ),
+            ref_rules_version=os.getenv(
+                ENV_REF_RULES_VERSION, DEFAULT_REF_RULES_VERSION
+            ),
+            ref_daily_report_limit=_env_int(
+                ENV_REF_DAILY_REPORT_LIMIT, DEFAULT_REF_DAILY_REPORT_LIMIT
+            ),
+            ref_protection_period_days=_env_int(
+                ENV_REF_PROTECTION_PERIOD_DAYS, DEFAULT_REF_PROTECTION_PERIOD_DAYS
+            ),
+            ref_day_start_offset_hours=_env_int(
+                ENV_REF_DAY_START_OFFSET_HOURS, DEFAULT_REF_DAY_START_OFFSET_HOURS
+            ),
         )
 
     def with_overrides(self, **kwargs) -> "Settings":
