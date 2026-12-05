@@ -579,14 +579,14 @@ def test_daily_limit_resets_at_beijing_midnight(client, reporter_a, monkeypatch)
 
 
 def test_mask_mobile_hides_malformed_numbers(client, reporter_a, app, session_factory):
-    """畸形号码（非 11 位）⇒ **整串打码**（旧写法会显示「前 3 + 后 4」⇒ 几乎等于明文）。"""
+    """不是 11 位一律返回固定 ****，不按位数暴露长度。"""
     from app.ref.service import mask_mobile
 
-    assert mask_mobile("13800001234") == "138****1234"     # 规范 11 位：首尾保留
-    assert mask_mobile("1380000") == "*******"            # 7 位：整串打码
-    assert mask_mobile("138000012") == "*********"        # 9 位：整串打码（不泄漏）
-    assert mask_mobile("138 0000 1234") == "138****1234"     # 带分隔符仍是 11 位
-    assert mask_mobile("+8613800001234") == "*" * 13         # 带国际区号 13 位 ⇒ 整串打码
+    assert mask_mobile("13800001234") == "138****1234"
+    assert mask_mobile("1380000") == "****"
+    assert mask_mobile("138000012") == "****"
+    assert mask_mobile("138 0000 1234") == "138****1234"
+    assert mask_mobile("+8613800001234") == "****"
     assert mask_mobile(None) is None
 
 
