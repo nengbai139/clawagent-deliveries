@@ -71,7 +71,13 @@ def collect_sections(
     session_factory: Callable[[], Session] | None = None,
     parallel: bool = False,
 ) -> dict[str, dict]:
-    """跑「可读」的块，返回 {块名: 数据}（不可读的块不在这里）。"""
+    """跑「可读」的块，返回 {块名: 数据}（不可读的块不在这里）。
+
+    ⚠️ **每块一个独立 Session**（任务书：同一个 Session 不可并发使用 ⇒ 每个块
+       各自一个会话/连接）：**不管顺序还是并发**，每个块都从 `session_factory`
+       开自己的 Session ⇒ 一次请求 = 1（IAM 身份）+ 1（企业）+ 7（其余块）
+       = 9 条 SQL，每块一条聚合查询。
+    """
     names = [
         name
         for name in SECTION_ORDER
@@ -80,22 +86,31 @@ def collect_sections(
     if not names:
         return {}
 
-    if not parallel or session_factory is None:
-        # 顺序执行：一条会话 ⇒ 一次连接 ⇒ 8 条语句
-        return {name: _run_one(name, scope, company_id, settings, session) for name in names}
+    if not parallel:
+        # 顺序执行：每块各开一个独立 Session（各自的连接），一块一条 SQL。
+        factory = session_factory or (lambda: session)
+        results: dict[str, dict] = {}
+        for name in names:
+            with factory() as own_session:
+                results[name] = _run_one(name, scope, company_id, settings, own_session)
+        return results
 
     # ⚠️ **并发**：每块**必须用独立的会话**（同一个 Session 不可并发使用）⇒ ⇒
-    #    这里给每块各开一个 Session（各自的连接）；再用 copy_context() 把
-    #    **同一个查询计数器**带进子线程（否则子线程的 SQL 统计不到）。
-    #
-    #    ⚠️ **每个线程要 copy 一次 context**：同一个 Context 对象**不能**被
-    #    多个线程同时 enter（会报 "cannot enter context"）⇒ ⇒ 逐线程复制。
+    #    这里给每块各开一个 Session（各自的连接）。查询计数器（ContextVar）只在
+    #    请求线程里 set 过 ⇒ 必须在**主线程**先 copy_context() 把「带计数器的
+    #    上下文」逐任务复制好，再交给 worker 执行（`ctx.run(_run)`）⇒ 子线程的
+    #    SQL 仍然记在同一个请求头上。若在 worker 线程里 copy，复制的是 worker
+    #    的空上下文 ⇒ 会**漏计**。
+    if session_factory is None:
+        raise RuntimeError("并发模式必须提供 session_factory（每块独立 Session）")
+    contexts = {name: contextvars.copy_context() for name in names}
+
     def _task(name: str) -> tuple[str, dict]:
         def _run() -> tuple[str, dict]:
             with session_factory() as own_session:
                 return name, _run_one(name, scope, company_id, settings, own_session)
 
-        return contextvars.copy_context().run(_run)
+        return contexts[name].run(_run)
 
     results: dict[str, dict] = {}
     with ThreadPoolExecutor(max_workers=len(names)) as pool:

@@ -521,11 +521,28 @@ def test_no_hardcoded_thresholds_in_crm_code():
     assert not offenders, "CRM 代码里出现了写死的数字：\n" + "\n".join(offenders)
 
 
-# ── 并发模式：每块独立会话 ───────────────────────────────────────────
+# ── 每块独立会话（顺序 + 并发两种模式都是）────────────────────────────
+class _CollectSettings:
+    """给 collect_sections 的最小 settings（口径与真实默认值一致）。"""
+
+    crm_overview_recent_interactions = 5
+    crm_overview_interaction_window_days = 90
+    crm_overview_summary_preview_len = 50
+    crm_overview_business_tz = "Asia/Shanghai"
+    crm_overview_lead_open_statuses = ("open",)
+    crm_overview_opportunity_open_stages = ("open", "negotiating")
+    crm_overview_opportunity_won_stage = "won"
+    crm_overview_contract_active_statuses = ("active",)
+    crm_overview_membership_active_status = "active"
+    crm_overview_payment_unpaid_statuses = ("unpaid",)
+    crm_overview_mobile_mask_prefix_len = 3
+    crm_overview_mobile_mask_suffix_len = 4
+
+
 def test_parallel_mode_returns_same_payload_and_uses_independent_sessions(
     crm_client, seeded, monkeypatch, engine, redis_client, provider
 ):
-    """并发跑块时**每块一个独立会话**（同一个 Session 不可并发），结果不变。"""
+    """并发跑块与顺序跑块**结果完全一致**（每块各用独立会话）。"""
     from app.core.config import Settings
     from app.main import create_app
 
@@ -549,17 +566,18 @@ def test_parallel_mode_returns_same_payload_and_uses_independent_sessions(
     assert parallel_body == sequential_body
 
 
-def test_parallel_mode_opens_one_session_per_section(monkeypatch, session_factory, seeded):
-    """并发模式下每个块都拿到**自己的** Session（不是共用一个）。"""
+@pytest.mark.parametrize("parallel", [False, True], ids=["sequential", "parallel"])
+def test_each_section_opens_its_own_session(session_factory, seeded, parallel):
+    """每个块都拿到**自己的** Session（顺序与并发两种模式都一样，不是共用一个）。"""
     from app.crm import service
     from app.crm.scopes import Principal, resolve_scope
 
-    created: list[int] = []
+    created: list = []
     real_factory = session_factory
 
     def _tracking_factory():
         session = real_factory()
-        created.append(id(session))
+        created.append(session)  # 持有强引用 ⇒ id 不会因释放而被复用
         return session
 
     with session_factory() as session:
@@ -568,28 +586,53 @@ def test_parallel_mode_opens_one_session_per_section(monkeypatch, session_factor
         )
         scope = resolve_scope(session, principal)
 
-    class _Settings:
-        crm_overview_recent_interactions = 5
-        crm_overview_interaction_window_days = 90
-        crm_overview_summary_preview_len = 50
-        crm_overview_business_tz = "Asia/Shanghai"
-        crm_overview_lead_open_statuses = ("open",)
-        crm_overview_opportunity_open_stages = ("open", "negotiating")
-        crm_overview_opportunity_won_stage = "won"
-        crm_overview_contract_active_statuses = ("active",)
-        crm_overview_membership_active_status = "active"
-        crm_overview_payment_unpaid_statuses = ("unpaid",)
-        crm_overview_mobile_mask_prefix_len = 3
-        crm_overview_mobile_mask_suffix_len = 4
-
     with real_factory() as session:
         sections = service.collect_sections(
             session=session,
             scope=scope,
             company_id=COMPANY_ID,
-            settings=_Settings(),
+            settings=_CollectSettings(),
             session_factory=_tracking_factory,
-            parallel=True,
+            parallel=parallel,
         )
     assert len(sections) == 7
-    assert len(set(created)) == 7, "并发模式下每个块必须用独立的 Session"
+    assert len(created) == 7, "每个块都必须开一个 Session"
+    assert len({id(s) for s in created}) == 7, "每个块的 Session 必须各不相同"
+
+
+def test_parallel_mode_counts_all_queries(
+    crm_client, seeded, monkeypatch, engine, redis_client, provider
+):
+    """并发模式下跨线程的 SQL 也全部计入（漏计 ⇒ X-DB-Queries < 实际条数）。"""
+    from app.core.config import Settings
+    from app.main import create_app
+
+    monkeypatch.setenv("APP_CRM_OVERVIEW_PARALLEL", "true")
+    settings = Settings.from_env()
+    app = create_app(
+        settings=settings,
+        engine=engine,
+        redis_client=redis_client,
+        providers=[provider],
+    )
+
+    with TestClient(app) as client:
+        headers = auth_header(client, "admin")  # 登录 SQL 在装监听器之前 ⇒ 不计数
+        statements: list[str] = []
+
+        def _count(conn, cursor, statement, parameters, context, executemany):
+            statements.append(statement)
+
+        event.listen(engine, "before_cursor_execute", _count)
+        try:
+            response = client.get(OVERVIEW_URL, headers=headers)
+        finally:
+            event.remove(engine, "before_cursor_execute", _count)
+
+    assert response.status_code == 200, response.text
+    header = int(response.headers["X-DB-Queries"])
+    assert header == len(statements), (
+        f"并发模式漏计：X-DB-Queries={header} 实际={len(statements)}"
+    )
+    assert header <= 10
+    assert len(statements) == 9, f"应为 1(IAM)+1(企业)+7(块)=9 条，实际 {len(statements)}"
