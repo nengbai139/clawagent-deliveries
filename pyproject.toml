@@ -11,6 +11,8 @@ dependencies = [
     "fastapi>=0.110",
     "uvicorn[standard]>=0.27",
     "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.1",
     "redis>=5.0",
     "pydantic>=2.5",
 ]
@@ -30,3 +32,6 @@ testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra"
 filterwarnings = ["ignore::DeprecationWarning"]
+markers = [
+    "performance: 压测用例（需要 20 万条造数与真实 PostgreSQL 16）",
+]

@@ -15,4 +15,26 @@ PR 正文里写清：改了什么、怎么验、验收标准逐条对应、评�
 
 | 订单 | 标题 | 分支 | 交付说明 |
 |---|---|---|---|
+| **#2844** | 【S2-CRM-028】会员空间平台 · 互动时间线列表：游标分页、纪要关键字检索与待办筛选 | `order-2844` | [docs/orders/2844.md](docs/orders/2844.md) |
 | **#2968** | 【S2-IAM-011】扫码登录适配器接口、state 校验与身份绑定流程 | `order-2968` | [docs/orders/2968.md](docs/orders/2968.md) |
+
+## 订单 #2844 性能结果（20 万条互动 · 游标分页 p95）
+
+验收标准 4 要求：灌入 20 万条虚构互动后按 `company_id` 翻页 **p95 < 100 ms**，脚本与结果贴在本 README。
+
+- 造数：`python scripts/seed_interactions_200k.py --count 200000 --seed 42`
+  → `{"inserted": 200000, "company_count": 100, "benchmark_company_rows": 30495, "same_time_groups": 5844}`
+- 压测：`python -m pytest tests/crm/test_performance.py -q`（3 轮 × 200 次）
+
+| 轮次 | 成功 | 错误 | P50 (ms) | **P95 (ms)** |
+|---|---|---|---|---|
+| 1 | 200 | 0 | 47.221 | **66.130** |
+| 2 | 200 | 0 | 48.029 | **67.443** |
+| 3 | 200 | 0 | 49.206 | **72.015** |
+
+```
+final_p95_ms = 67.443    overall_p95_ms = 68.705    error_rate = 0.0
+```
+
+**结论：最终 P95 = 67.443 ms < 100 ms ⇒ 通过**（余量约 32 ms，错误率 0）。
+详细说明见 [docs/orders/2844.md](docs/orders/2844.md)。
