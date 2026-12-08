@@ -18,3 +18,6 @@ htmlcov/
 # 本地 SQLite 数据库（本地复核用，不入库）
 local_roles.db
 *.db
+
+# 压测脚本自己起的 uvicorn 运行日志（原始结果在 benchmark_raw.json）
+benchmark_server.log

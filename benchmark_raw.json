@@ -1,0 +1,103 @@
+{
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-6.8.0-124-generic-aarch64-with-glibc2.39",
+    "processor": "aarch64",
+    "cpu_count": 4,
+    "postgres": "PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+    "postgres_settings": {
+      "max_connections": "100",
+      "shared_buffers": "128MB",
+      "work_mem": "4MB",
+      "server_version": "PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit"
+    }
+  },
+  "config": {
+    "warmup": 20,
+    "rounds": 5,
+    "requests_per_round": 100,
+    "concurrency": 10,
+    "seed_scale": 100,
+    "port": 8000
+  },
+  "data_scale": {
+    "companies": 101,
+    "rows": {
+      "companies": 1,
+      "contacts": 3,
+      "memberships": 2,
+      "interactions": 8,
+      "leads": 4,
+      "opportunities": 3,
+      "contracts": 3,
+      "payments": 4,
+      "employees": 3
+    },
+    "extra_companies": 100
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "requests": 100,
+      "ok": 100,
+      "errors": 0,
+      "p50_ms": 93.278,
+      "p95_ms": 111.396,
+      "max_ms": 118.787,
+      "min_ms": 69.811,
+      "max_db_queries": 9
+    },
+    {
+      "round": 2,
+      "requests": 100,
+      "ok": 100,
+      "errors": 0,
+      "p50_ms": 93.114,
+      "p95_ms": 117.446,
+      "max_ms": 140.749,
+      "min_ms": 45.455,
+      "max_db_queries": 9
+    },
+    {
+      "round": 3,
+      "requests": 100,
+      "ok": 100,
+      "errors": 0,
+      "p50_ms": 91.562,
+      "p95_ms": 111.323,
+      "max_ms": 131.053,
+      "min_ms": 53.025,
+      "max_db_queries": 9
+    },
+    {
+      "round": 4,
+      "requests": 100,
+      "ok": 100,
+      "errors": 0,
+      "p50_ms": 90.711,
+      "p95_ms": 116.175,
+      "max_ms": 132.149,
+      "min_ms": 51.573,
+      "max_db_queries": 9
+    },
+    {
+      "round": 5,
+      "requests": 100,
+      "ok": 100,
+      "errors": 0,
+      "p50_ms": 90.932,
+      "p95_ms": 106.61,
+      "max_ms": 118.989,
+      "min_ms": 54.038,
+      "max_db_queries": 9
+    }
+  ],
+  "final_p95_ms": 111.396,
+  "p95_threshold_ms": 150.0,
+  "error_rate": 0.0,
+  "total_requests": 500,
+  "total_errors": 0,
+  "max_db_queries": 9,
+  "max_db_queries_limit": 10,
+  "pass": true
+}

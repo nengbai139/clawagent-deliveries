@@ -2,16 +2,36 @@
 
 生产：PostgreSQL 16（URL 从环境变量 APP_DATABASE_URL 读取）。
 测试：SQLite 内存库 + StaticPool。
+
+⚠️ **连接池参数也是环境变量**（订单 2935）：压测时并发 10 ⇒ 默认的
+   `pool_size=5` 会让请求排队等连接 ⇒ ⇒ 允许用环境变量调大
+   （`APP_DB_POOL_SIZE` / `APP_DB_MAX_OVERFLOW` / `APP_DB_POOL_TIMEOUT`）⇒ ⇒
+   **回滚 = 不设这三个变量**（回到 SQLAlchemy 默认值）。
 """
 
 from __future__ import annotations
 
 import importlib
+import os
 
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import StaticPool
+
+ENV_DB_POOL_SIZE = "APP_DB_POOL_SIZE"
+ENV_DB_MAX_OVERFLOW = "APP_DB_MAX_OVERFLOW"
+ENV_DB_POOL_TIMEOUT = "APP_DB_POOL_TIMEOUT"
+
+
+def _env_int(name: str) -> int | None:
+    raw = os.getenv(name)
+    if raw is None or raw.strip() == "":
+        return None
+    try:
+        return int(raw.strip())
+    except ValueError:
+        return None
 
 
 class Base(DeclarativeBase):
@@ -24,6 +44,17 @@ def build_engine(database_url: str) -> Engine:
         kwargs["connect_args"] = {"check_same_thread": False}
         if ":memory:" in database_url:
             kwargs["poolclass"] = StaticPool
+    else:
+        # PostgreSQL：连接池大小可由环境变量调（不设 = SQLAlchemy 默认）
+        pool_size = _env_int(ENV_DB_POOL_SIZE)
+        if pool_size is not None:
+            kwargs["pool_size"] = pool_size
+        max_overflow = _env_int(ENV_DB_MAX_OVERFLOW)
+        if max_overflow is not None:
+            kwargs["max_overflow"] = max_overflow
+        pool_timeout = _env_int(ENV_DB_POOL_TIMEOUT)
+        if pool_timeout is not None:
+            kwargs["pool_timeout"] = pool_timeout
     return create_engine(database_url, **kwargs)
 
 
