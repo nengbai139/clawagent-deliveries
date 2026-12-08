@@ -381,3 +381,36 @@ def test_cursor_rejects_non_uuid_id():
     token = encode_cursor(datetime(2026, 1, 1, tzinfo=UTC), "not-a-uuid")
     with pytest.raises(CursorError):
         decode_cursor(token)
+
+
+
+# ---------------------------------------------------------------------------
+# 响应契约：只有 {items, next_cursor}，不返回 total（任务书明确要求）
+# ---------------------------------------------------------------------------
+def test_response_has_no_total(client, session_factory):
+    seed_interactions(session_factory, [make_interaction()])
+    body = _get(client, company_id=DEFAULT_COMPANY).json()
+    assert set(body.keys()) == {"items", "next_cursor"}, f"响应多了字段：{set(body.keys())}"
+    assert "total" not in body, "任务书明确要求「不返回 total」"
+
+
+# ---------------------------------------------------------------------------
+# limit：默认 20、最大 50（51 ⇒ 422）
+# ---------------------------------------------------------------------------
+def test_limit_default_20_and_cap_50(client, session_factory):
+    seed_interactions(
+        session_factory,
+        [
+            make_interaction(
+                occurred_at=BASE + timedelta(minutes=i),
+                summary=f"第 {i} 条",
+            )
+            for i in range(25)
+        ],
+    )
+    # 不传 limit ⇒ 默认 20 条，且有下一页游标（说明还有数据）
+    body = _get(client, company_id=DEFAULT_COMPANY).json()
+    assert len(body["items"]) == 20, f"默认 limit 应为 20，实际 {len(body['items'])}"
+    assert body["next_cursor"] is not None
+    # limit=51 ⇒ 超出上限 ⇒ 422
+    assert _get(client, company_id=DEFAULT_COMPANY, limit=51).status_code == 422
