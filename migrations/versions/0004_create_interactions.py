@@ -96,15 +96,49 @@ def upgrade() -> None:
 
     # 三元组 GIN 索引：只建在 PostgreSQL 上（SQLite 不支持，跳过以保持
     # tests/iam/test_migrations_match_models.py 在 SQLite 上的指纹一致）。
+    #
+    # ⚠️ **无权限时优雅降级，绝不阻断部署**（2026-12-09 改进）：
+    #   `CREATE EXTENSION` 需要数据库 owner（pg_trgm 自 PG13 起是 trusted
+    #   extension，**不需要 superuser**，但要求当前用户是该库 owner 且有
+    #   CREATE 权限）。若部署用的账号不是 owner / 扩展未安装 ⇒ 不能直接
+    #   让整个迁移失败（那会把库停在半建状态）。⇒ 用 **SAVEPOINT** 包住：
+    #   失败只回滚这一段，**表结构与普通索引照常建出**，仅少了 GIN 索引
+    #   （`q` 的 ILIKE 仍正确工作，只是走顺序扫描、慢一些）⇒ 由 DBA 事后
+    #   `CREATE EXTENSION pg_trgm` + 重建索引即可恢复性能。
     if op.get_bind().dialect.name == "postgresql":
+        _try_create_trgm_index(op)
+
+
+def _try_create_trgm_index(op) -> None:
+    """尽力建 pg_trgm 扩展与 GIN 索引；无权限则降级并留日志。"""
+    import logging
+
+    from sqlalchemy.exc import DBAPIError, OperationalError, ProgrammingError
+
+    log = logging.getLogger("alembic.runtime.migration")
+    conn = op.get_bind()
+    savepoint = conn.begin_nested()
+    try:
         op.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm")
         op.execute(
             "CREATE INDEX ix_interactions_summary_trgm "
             "ON interactions USING GIN (summary gin_trgm_ops)"
         )
+        savepoint.commit()
+    except (ProgrammingError, OperationalError, DBAPIError) as exc:
+        savepoint.rollback()
+        log.warning(
+            "[0004] 跳过 pg_trgm GIN 索引（当前账号无 CREATE EXTENSION 权限"
+            "或扩展未安装）：%s\n"
+            "   ⇒ 表与普通索引已正常建出，`q` 的 ILIKE 仍可用（走顺序扫描）。\n"
+            "   ⇒ 恢复性能：DBA 执行 `CREATE EXTENSION pg_trgm` 后，"
+            "再手工建 `ix_interactions_summary_trgm`。",
+            exc,
+        )
 
 
 def downgrade() -> None:
+    # ⚠️ **索引可能本就没建**（upgrade 时降级过）⇒ `IF EXISTS` 已覆盖。
     if op.get_bind().dialect.name == "postgresql":
         op.execute("DROP INDEX IF EXISTS ix_interactions_summary_trgm")
 
