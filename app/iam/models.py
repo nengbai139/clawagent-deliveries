@@ -50,6 +50,15 @@ class Employee(Base):
     status: Mapped[str] = mapped_column(String(16), default=STATUS_ACTIVE, index=True)
     totp_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
     totp_secret: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # 角色（admin / sales / viewer）。
+    #
+    # ⚠️ **这是 IAM 替身占位列**（订单 2935）：S2-IAM（身份、角色与数据范围）
+    #    工单还没合入 ⇒ ⇒ 概览接口的「谁能看哪些对象 / 看不看得到金额」先由
+    #    这一列驱动（app/crm/scopes.py 的角色→可见性映射）⇒ ⇒ S2-IAM 合入后
+    #    由它接管角色与数据范围，这一列即可废弃（迁移里已写好回滚说明）。
+    role: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="viewer", server_default="viewer"
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     created_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(

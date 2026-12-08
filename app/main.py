@@ -16,9 +16,11 @@ from app.api.iam.auth import login as login_routes
 from app.api.iam.auth import totp as totp_routes
 from app.api.iam.auth import qr as qr_routes
 from app.api.iam.me import identities as identity_routes
+from app.api.crm import companies as crm_company_routes
 from app.core.config import Settings
 from app.core.config import validate_settings
 from app.core.db import build_engine, build_session_factory, create_all, require_migrated
+from app.crm.query_budget import install_query_counter
 from app.core.redis_client import build_redis_client
 from app.iam.auth.qr.registry import ProviderRegistry
 from app.iam.auth.totp import NotImplementedTotpVerifier
@@ -64,6 +66,10 @@ def create_app(
     else:
         create_all(engine)
 
+    # ⚠️ **查询计数器**（订单 2935）：统计「一次请求里跑了多少条 SQL」
+    #    ⇒ ⇒ 企业 360 概览接口用它自报 X-DB-Queries（验收标准 ≤10）。
+    install_query_counter(engine)
+
     app.state.settings = settings
     app.state.engine = engine
     app.state.session_factory = build_session_factory(engine)
@@ -75,6 +81,7 @@ def create_app(
     app.include_router(totp_routes.router)
     app.include_router(qr_routes.router)
     app.include_router(identity_routes.router)
+    app.include_router(crm_company_routes.router)
 
     @app.get("/healthz", tags=["ops"])
     def healthz():
