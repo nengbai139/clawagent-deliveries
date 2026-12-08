@@ -24,6 +24,12 @@ def build_engine(database_url: str) -> Engine:
         kwargs["connect_args"] = {"check_same_thread": False}
         if ":memory:" in database_url:
             kwargs["poolclass"] = StaticPool
+    else:
+        # PostgreSQL：默认 QueuePool 的 pool_size=5 撑不住并发 10 的翻页压测
+        # ⇒ 请求数超过池内空闲连接时，每次都要新建连接再销毁，p95 会被拖到
+        # 100ms 以上（实测）。这里把常驻连接提到 10，峰值再多借 10 条。
+        kwargs["pool_size"] = 10
+        kwargs["max_overflow"] = 10
     return create_engine(database_url, **kwargs)
 
 

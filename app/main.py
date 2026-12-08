@@ -16,10 +16,12 @@ from app.api.iam.auth import login as login_routes
 from app.api.iam.auth import totp as totp_routes
 from app.api.iam.auth import qr as qr_routes
 from app.api.iam.me import identities as identity_routes
+from app.api.crm import interactions as interaction_routes
 from app.core.config import Settings
 from app.core.config import validate_settings
 from app.core.db import build_engine, build_session_factory, create_all, require_migrated
 from app.core.redis_client import build_redis_client
+from app.crm.iam import MockIam
 from app.iam.auth.qr.registry import ProviderRegistry
 from app.iam.auth.totp import NotImplementedTotpVerifier
 
@@ -34,6 +36,7 @@ def create_app(
     redis_client=None,
     providers: list | None = None,
     totp_verifier=None,
+    crm_iam=None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
 
@@ -70,11 +73,13 @@ def create_app(
     app.state.redis = redis_client if redis_client is not None else build_redis_client(settings.redis_url)
     app.state.qr_providers = ProviderRegistry(providers or [])
     app.state.totp_verifier = totp_verifier or NotImplementedTotpVerifier()
+    app.state.iam = crm_iam if crm_iam is not None else MockIam()
 
     app.include_router(login_routes.router)
     app.include_router(totp_routes.router)
     app.include_router(qr_routes.router)
     app.include_router(identity_routes.router)
+    app.include_router(interaction_routes.router)
 
     @app.get("/healthz", tags=["ops"])
     def healthz():
