@@ -33,6 +33,7 @@ def utcnow() -> datetime:
 # 员工状态取值
 STATUS_ACTIVE = "active"
 STATUS_DISABLED = "disabled"
+STATUS_LOCKED = "locked"
 
 
 class Employee(Base):
@@ -50,6 +51,8 @@ class Employee(Base):
     status: Mapped[str] = mapped_column(String(16), default=STATUS_ACTIVE, index=True)
     totp_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
     totp_secret: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # 口令登录成功后被要求先改密（订单 #2949 的 password_change_required 分支）
+    must_change_password: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     created_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
     updated_at: Mapped[datetime] = mapped_column(
@@ -131,3 +134,25 @@ class AuditLog(Base):
     deleted_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True, default=None
     )
+
+
+class AuthEvent(Base):
+    """认证事件（订单 #2949）：每次登录尝试都记一条，不存任何密码。
+
+    这是**追加式安全事件日志**，不是可软删除的业务实体，因此不套用
+    「site_id / created_by / updated_at / deleted_at」那套业务表统一字段，
+    只存任务约定的九个白名单字段（id、org_id、user_id、event_type、result、
+    reason_code、ip、user_agent、created_at）。
+    """
+
+    __tablename__ = "auth_events"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    org_id: Mapped[str] = mapped_column(String(36), index=True)
+    user_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
+    event_type: Mapped[str] = mapped_column(String(32), index=True)
+    result: Mapped[str] = mapped_column(String(16), index=True)
+    reason_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    ip: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    user_agent: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

@@ -37,9 +37,10 @@ def callback_qr(client: TestClient, code: str = CODE, state: str = "x"):
     )
 
 
-def login_with_password(client: TestClient, username: str, password: str):
+def login_with_password(client: TestClient, username: str, password: str, org_code: str = "org-001"):
     return client.post(
-        "/api/iam/auth/login", json={"username": username, "password": password}
+        "/api/iam/auth/login",
+        json={"org_code": org_code, "login_name": username, "password": password},
     )
 
 
