@@ -11,17 +11,22 @@ from __future__ import annotations
 import logging
 
 from fastapi import FastAPI
+from fastapi.exceptions import HTTPException as _HTTPException
+from fastapi.responses import JSONResponse
 
+from app.api.compliance import router as compliance_routes
 from app.api.iam.auth import login as login_routes
 from app.api.iam.auth import totp as totp_routes
 from app.api.iam.auth import qr as qr_routes
 from app.api.iam.me import identities as identity_routes
+from app.api.vault import router as vault_routes
 from app.core.config import Settings
 from app.core.config import validate_settings
 from app.core.db import build_engine, build_session_factory, create_all, require_migrated
 from app.core.redis_client import build_redis_client
 from app.iam.auth.qr.registry import ProviderRegistry
 from app.iam.auth.totp import NotImplementedTotpVerifier
+from app.security.vault import VaultService, build_kms
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -34,6 +39,7 @@ def create_app(
     redis_client=None,
     providers: list | None = None,
     totp_verifier=None,
+    kms=None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
 
@@ -43,10 +49,25 @@ def create_app(
     validate_settings(settings)
 
     app = FastAPI(
-        title="会员空间平台 · IAM",
+        title="会员空间平台 · IAM + 数据安全与合规",
         version="0.1.0",
-        description="扫码登录适配器接口、state 校验与身份绑定流程",
+        description="扫码登录适配器接口、state 校验与身份绑定流程；数据安全与合规模块（任务 5/5）",
     )
+
+    @app.exception_handler(_HTTPException)
+    async def _http_exc_handler(request, exc: _HTTPException):
+        """统一错误体 {code, message}（契约 v1）；非字典 detail 走默认行为。"""
+        if isinstance(exc.detail, dict) and "code" in exc.detail and "message" in exc.detail:
+            return JSONResponse(
+                status_code=exc.status_code,
+                content={"code": exc.detail["code"], "message": exc.detail["message"]},
+                headers=getattr(exc, "headers", None),
+            )
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"detail": exc.detail},
+            headers=getattr(exc, "headers", None),
+        )
 
     if engine is None:
         engine = build_engine(settings.database_url)
@@ -64,17 +85,23 @@ def create_app(
     else:
         create_all(engine)
 
+    session_factory = build_session_factory(engine)
     app.state.settings = settings
     app.state.engine = engine
-    app.state.session_factory = build_session_factory(engine)
+    app.state.session_factory = session_factory
     app.state.redis = redis_client if redis_client is not None else build_redis_client(settings.redis_url)
     app.state.qr_providers = ProviderRegistry(providers or [])
     app.state.totp_verifier = totp_verifier or NotImplementedTotpVerifier()
+    # 数据安全与合规模块
+    app.state.vault = VaultService(kms if kms is not None else build_kms(), session_factory)
+    app.state.current_actor = None  # 测试 / 演示可注入 Actor；默认 get_actor 视为 admin
 
     app.include_router(login_routes.router)
     app.include_router(totp_routes.router)
     app.include_router(qr_routes.router)
     app.include_router(identity_routes.router)
+    app.include_router(vault_routes)
+    app.include_router(compliance_routes)
 
     @app.get("/healthz", tags=["ops"])
     def healthz():
