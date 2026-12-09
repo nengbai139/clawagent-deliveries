@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -27,11 +28,24 @@ from tests.fakes.fake_qr_provider import FakeProvider  # noqa: E402
 ALLOWED_REDIRECT_URI = "https://portal.example.test/iam/qr/callback"
 
 
+def _test_database_url() -> str:
+    """测试连接串：从环境变量读取（TEST_DATABASE_URL 或 DATABASE_URL）。
+
+    未设置时回退到 SQLite 内存库（仅本地冒烟用）；验收/交付复跑时设置
+    TEST_DATABASE_URL=postgresql+psycopg://... 即让同一批用例跑到 PostgreSQL 16 上。
+    """
+    return (
+        os.getenv("TEST_DATABASE_URL")
+        or os.getenv("DATABASE_URL")
+        or "sqlite+pysqlite:///:memory:"
+    )
+
+
 @pytest.fixture()
 def settings() -> Settings:
     return Settings(
         app_env="test",
-        database_url="sqlite+pysqlite:///:memory:",
+        database_url=_test_database_url(),
         redis_url="redis://unused",
         token_secret="test-secret",
         token_ttl_seconds=3600,
@@ -49,7 +63,7 @@ def redis_client():
 
 @pytest.fixture()
 def engine():
-    eng = build_engine("sqlite+pysqlite:///:memory:")
+    eng = build_engine(_test_database_url())
     create_all(eng)
     return eng
 

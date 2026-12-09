@@ -1,0 +1,75 @@
+# 会员空间平台 · 小程序订阅消息与站内通知模板定义
+#
+# feature_code = ops.copy.notice
+# 提示词：prompts/ops/copy_notice/v1.md
+#
+# 说明：
+#   - 订阅消息模板定义（template_key、字段 key、类型 thing/time/phrase/character_string、
+#     label、max_len、source）统一放这里，不在业务代码里写死。
+#   - source=fact 的字段（活动名称、时间、地点等）由系统直接填入，不交给模型；
+#     source=model 的字段（如 thing 类型「温馨提示」）才由模型撰写。
+#   - subscription_template_id 为**虚构模板编号**（仅用于本单示例）。
+version: 1
+feature_code: ops.copy.notice
+prompt_template: prompts/ops/copy_notice/v1.md
+
+# 站内通知字段级字数约束（统一配置，不在代码里写死）
+in_site:
+  title: 30
+  body: 200
+  action_text: 6
+  action_text_default: 查看详情
+
+notice_types:
+  - template_key: ops_notice_register_success
+    label: 报名成功
+    notification_type: register_success
+    channels: [wechat_subscribe, in_site]
+    subscription_template_id: TPL-REG-0001
+    subscription_fields:
+      - {key: warm_tip, type: thing, label: 温馨提示, max_len: 20, source: model}
+      - {key: activity_name, type: thing, label: 活动名称, max_len: 20, source: fact}
+      - {key: activity_time, type: time, label: 活动时间, max_len: 24, source: fact}
+      - {key: activity_place, type: thing, label: 活动地点, max_len: 20, source: fact}
+
+  - template_key: ops_notice_waitlist_promotion
+    label: 候补转正
+    notification_type: waitlist_promotion
+    channels: [wechat_subscribe, in_site]
+    subscription_template_id: TPL-WAIT-0002
+    subscription_fields:
+      - {key: warm_tip, type: thing, label: 温馨提示, max_len: 20, source: model}
+      - {key: activity_name, type: thing, label: 活动名称, max_len: 20, source: fact}
+      - {key: activity_time, type: time, label: 活动时间, max_len: 24, source: fact}
+      - {key: activity_place, type: thing, label: 活动地点, max_len: 20, source: fact}
+
+  - template_key: ops_notice_event_change
+    label: 活动变更
+    notification_type: event_change
+    channels: [wechat_subscribe, in_site]
+    subscription_template_id: TPL-CHG-0003
+    subscription_fields:
+      - {key: warm_tip, type: thing, label: 温馨提示, max_len: 20, source: model}
+      - {key: activity_name, type: thing, label: 活动名称, max_len: 20, source: fact}
+      - {key: change_content, type: character_string, label: 变更内容, max_len: 32, source: fact}
+
+  - template_key: ops_notice_start_reminder
+    label: 开始提醒
+    notification_type: start_reminder
+    channels: [wechat_subscribe, in_site]
+    subscription_template_id: TPL-START-0004
+    subscription_fields:
+      - {key: warm_tip, type: thing, label: 温馨提示, max_len: 20, source: model}
+      - {key: activity_name, type: thing, label: 活动名称, max_len: 20, source: fact}
+      - {key: activity_time, type: time, label: 活动时间, max_len: 24, source: fact}
+      - {key: activity_place, type: thing, label: 活动地点, max_len: 20, source: fact}
+
+  - template_key: ops_notice_post_survey
+    label: 会后问卷
+    notification_type: post_survey
+    channels: [wechat_subscribe, in_site]
+    subscription_template_id: TPL-SURVEY-0005
+    subscription_fields:
+      - {key: warm_tip, type: thing, label: 温馨提示, max_len: 20, source: model}
+      - {key: activity_name, type: thing, label: 活动名称, max_len: 20, source: fact}
+      - {key: survey_status, type: phrase, label: 问卷状态, max_len: 5, source: fact}
