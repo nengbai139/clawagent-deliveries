@@ -31,6 +31,10 @@ from sqlalchemy import create_engine, inspect
 
 ROOT = Path(__file__).resolve().parents[2]
 
+# 不是「可软删除业务实体」的表：追加式安全事件日志，不套用 7 字段统一约定
+# （订单 #2949 的 auth_events 只存任务约定的九个白名单字段，不建密码列）。
+NON_BUSINESS_TABLES = {"auth_events"}
+
 
 def _schema_fingerprint(engine) -> dict:
     """把一个库的 schema 压成一个可比对的字典。"""
@@ -157,6 +161,8 @@ def test_business_tables_have_the_standard_columns(tmp_path):
     _import_all_models()
 
     for table in sorted(Base.metadata.tables):
+        if table in NON_BUSINESS_TABLES:
+            continue
         cols = {c["name"] for c in insp.get_columns(table)}
         missing = required - cols
         assert not missing, f"{table} 缺统一约定的字段：{sorted(missing)}"
@@ -173,5 +179,7 @@ def test_soft_delete_column_is_nullable(tmp_path):
     engine = create_engine(f"sqlite+pysqlite:///{db}")
     insp = inspect(engine)
     for table in sorted(Base.metadata.tables):
+        if table in NON_BUSINESS_TABLES:
+            continue
         col = next(c for c in insp.get_columns(table) if c["name"] == "deleted_at")
         assert col["nullable"] is True, f"{table}.deleted_at 必须可空（NULL = 未删除）"

@@ -22,6 +22,17 @@ ENV_QR_SKIP_TOTP = "APP_QR_LOGIN_SKIP_TOTP"
 ENV_QR_FORCE_TOTP = "APP_QR_LOGIN_FORCE_TOTP"
 ENV_QR_ALLOWLIST = "APP_QR_REDIRECT_ALLOWLIST"
 
+# 口令登录（订单 #2949）的环境变量名
+ENV_LOGIN_ACCOUNT_FAIL_THRESHOLD = "APP_LOGIN_ACCOUNT_FAIL_THRESHOLD"
+ENV_LOGIN_ACCOUNT_FAIL_WINDOW = "APP_LOGIN_ACCOUNT_FAIL_WINDOW_SECONDS"
+ENV_LOGIN_ACCOUNT_LOCK = "APP_LOGIN_ACCOUNT_LOCK_SECONDS"
+ENV_LOGIN_IP_FAIL_THRESHOLD = "APP_LOGIN_IP_FAIL_THRESHOLD"
+ENV_LOGIN_IP_FAIL_WINDOW = "APP_LOGIN_IP_FAIL_WINDOW_SECONDS"
+ENV_LOGIN_IP_LOCK = "APP_LOGIN_IP_LOCK_SECONDS"
+ENV_LOGIN_CHALLENGE_TTL = "APP_LOGIN_CHALLENGE_TTL_SECONDS"
+ENV_LOGIN_ALLOW_DIRECT_TOKEN = "APP_LOGIN_ALLOW_DIRECT_TOKEN"
+ENV_LOGIN_TRUST_XFF = "APP_LOGIN_TRUST_XFF"
+
 
 def _env_bool(name: str, default: bool) -> bool:
     raw = os.getenv(name)
@@ -38,6 +49,14 @@ def _env_int(name: str, default: int) -> int:
         return int(raw.strip())
     except ValueError:
         return default
+
+
+def _env_optional_bool(name: str) -> bool | None:
+    """读一个「三态」布尔：未设置返回 None（由调用方按 app_env 推导默认）。"""
+    raw = os.getenv(name)
+    if raw is None or raw.strip() == "":
+        return None
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
 
 
 # DEFAULT_TOKEN_SECRET 是**兜底默认值**（本地开发/单测用）。
@@ -93,9 +112,32 @@ class Settings:
     # redirect_uri 白名单（逗号分隔），为空时 fail-closed
     qr_redirect_allowlist: tuple[str, ...] = ()
 
+    # ---- 口令登录（订单 #2949）的参数，默认值即需求口径（可经环境变量覆盖）----
+    # 账号：15 分钟滚动窗内失败 5 次 ⇒ 锁 15 分钟
+    login_account_fail_threshold: int = 5
+    login_account_fail_window_seconds: int = 900
+    login_account_lock_seconds: int = 900
+    # 来源 IP：10 分钟滚动窗内失败 20 次 ⇒ 限流 10 分钟
+    login_ip_fail_threshold: int = 20
+    login_ip_fail_window_seconds: int = 600
+    login_ip_lock_seconds: int = 600
+    # 登录 challenge（TOTP / 改密分支共用）5 分钟过期
+    login_challenge_ttl_seconds: int = 300
+    # 免二次验证直接发令牌：None 表示「仅非生产环境允许」
+    login_allow_direct_token: bool | None = None
+    # 是否信任 X-Forwarded-For 取客户端 IP（默认不信任，由可信代理显式开启）
+    login_trust_x_forwarded_for: bool = False
+
     @property
     def is_production(self) -> bool:
         return self.app_env.strip().lower() in {"prod", "production"}
+
+    @property
+    def direct_token_allowed(self) -> bool:
+        """免二次验证直接发令牌是否允许；未显式配置时仅非生产环境允许。"""
+        if self.login_allow_direct_token is not None:
+            return self.login_allow_direct_token
+        return not self.is_production
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -118,6 +160,19 @@ class Settings:
             qr_login_skip_totp=_env_bool(ENV_QR_SKIP_TOTP, False),
             qr_login_force_totp=_env_bool(ENV_QR_FORCE_TOTP, False),
             qr_redirect_allowlist=allowlist,
+            login_account_fail_threshold=_env_int(
+                ENV_LOGIN_ACCOUNT_FAIL_THRESHOLD, 5
+            ),
+            login_account_fail_window_seconds=_env_int(
+                ENV_LOGIN_ACCOUNT_FAIL_WINDOW, 900
+            ),
+            login_account_lock_seconds=_env_int(ENV_LOGIN_ACCOUNT_LOCK, 900),
+            login_ip_fail_threshold=_env_int(ENV_LOGIN_IP_FAIL_THRESHOLD, 20),
+            login_ip_fail_window_seconds=_env_int(ENV_LOGIN_IP_FAIL_WINDOW, 600),
+            login_ip_lock_seconds=_env_int(ENV_LOGIN_IP_LOCK, 600),
+            login_challenge_ttl_seconds=_env_int(ENV_LOGIN_CHALLENGE_TTL, 300),
+            login_allow_direct_token=_env_optional_bool(ENV_LOGIN_ALLOW_DIRECT_TOKEN),
+            login_trust_x_forwarded_for=_env_bool(ENV_LOGIN_TRUST_XFF, False),
         )
 
     def with_overrides(self, **kwargs) -> "Settings":
