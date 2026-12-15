@@ -1,0 +1,49 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://recruit:recruit@db:5432/recruit
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: recruit
+      POSTGRES_PASSWORD: recruit
+      POSTGRES_DB: recruit
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U recruit"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+
+  seed:
+    build: .
+    command: python -c "
+import json, urllib.request
+leads = [{'phone': f'138{i:08d}', 'name': f'lead-{i}'} for i in range(100)]
+# 每 3 条里后 2 条是重复（带空格/横线变体）
+import random; random.seed(42)
+out = []
+for i in range(100):
+    base = 10000000000 + i
+    v = i % 3
+    phone = f'1{base}' if v == 0 else (f'1 {base}' if v == 1 else f'1-{base}')
+    out.append({'phone': phone, 'name': f'lead-{i}'})
+req = urllib.request.Request('http://api:8000/api/v1/leads/import',
+    data=json.dumps(out).encode(), headers={'Content-Type': 'application/json'})
+print(urllib.request.urlopen(req).read().decode())
+"
+    depends_on:
+      - api
+    restart: "no"

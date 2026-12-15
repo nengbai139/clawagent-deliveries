@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>招聘工作台 · 候选人列表</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, "PingFang SC", sans-serif; }
+  body { padding: 24px; background: #f5f6f8; }
+  h1 { font-size: 18px; margin-bottom: 16px; color: #1f2329; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  th, td { padding: 12px 16px; text-align: left; font-size: 13px; border-bottom: 1px solid #eef0f3; }
+  th { background: #fafbfc; color: #646a73; font-weight: 500; }
+  tr:last-child td { border-bottom: none; }
+  .phone-masked { font-family: monospace; color: #1f2329; }
+  .reveal-btn { background: none; border: 1px solid #3370ff; color: #3370ff; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  .reveal-btn:hover { background: #eef3ff; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+  .badge-new { background: #e8f3ff; color: #3370ff; }
+  .badge-contacted { background: #fff3e0; color: #ff8800; }
+  .badge-screening { background: #f0e8ff; color: #7a3cff; }
+  .badge-rejected { background: #ffece8; color: #f54a45; }
+
+  /* 水印层（验收 6：页面带个人水印） */
+  .watermark {
+    position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .watermark span {
+    font-size: 28px; color: rgba(0,0,0,.06); transform: rotate(-25deg);
+    white-space: nowrap; user-select: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- 水印：姓名 · 工号 · 日期（验收 6） -->
+<div class="watermark"><span>张三 · EMP-1024 · 2026-12-15</span></div>
+
+<h1>招聘工作台 · 候选人列表</h1>
+<table>
+  <thead>
+    <tr>
+      <th>姓名</th><th>手机号（默认掩码）</th><th>意向站点</th><th>状态</th><th>操作</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>王小明</td>
+      <td><span class="phone-masked">138****5678</span></td>
+      <td>望京站</td>
+      <td><span class="badge badge-new">new</span></td>
+      <td><button class="reveal-btn">查看完整号码</button></td>
+    </tr>
+    <tr>
+      <td>李小红</td>
+      <td><span class="phone-masked">139****1234</span></td>
+      <td>西二旗站</td>
+      <td><span class="badge badge-contacted">contacted</span></td>
+      <td><button class="reveal-btn">查看完整号码</button></td>
+    </tr>
+    <tr>
+      <td>张小强</td>
+      <td><span class="phone-masked">137****9012</span></td>
+      <td>望京站</td>
+      <td><span class="badge badge-screening">screening</span></td>
+      <td><button class="reveal-btn">查看完整号码</button></td>
+    </tr>
+    <tr>
+      <td>赵小刚</td>
+      <td><span class="phone-masked">136****3456</span></td>
+      <td>回龙观站</td>
+      <td><span class="badge badge-rejected">rejected</span></td>
+      <td><button class="reveal-btn">查看完整号码</button></td>
+    </tr>
+  </tbody>
+</table>
+
+</body>
+</html>
