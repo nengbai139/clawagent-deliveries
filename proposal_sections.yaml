@@ -1,0 +1,123 @@
+# 招商方案书九章结构配置（订单 2630 / S5-SAI-038）
+#
+# 用途：供 AI 分章起草与程序填充使用；validate_proposal_sections.py 负责校验。
+# 约定：
+#   - 固定 9 章，顺序即章节号 1..9，不得增删或改序；
+#   - filler 只允许 ai / program / fixed / human 四值；
+#   - 第 7 章「商务报价」的 filler 必须为 program（AI 不参与），且只能引用
+#     已审批报价单的计算结果表 approved_quote_calculation；
+#   - allowed_sources 只能引用 data_sources 里登记过的数据源 code。
+
+version: 1
+order: "2630"
+template: templates/sai/proposal_v1.docx
+
+# 数据源登记表：章节的 allowed_sources 必须取自这里（校验脚本会核对）。
+data_sources:
+  proposal_meta: "方案编号、编制日期等程序元数据"
+  lead_profile: "线索需求（线索登记表中的客户需求与规模）"
+  confirmed_minutes: "已确认的沟通纪要（只取确认稿）"
+  quote_items: "已审批报价单的报价项（房型、工位数）"
+  approved_quote_calculation: "已审批报价单的计算结果表（唯一允许第 7 章引用的数据源）"
+  published_benefit_library: "已发布的会员权益库"
+  resource_categories: "产业资源类别（只到类别层级，不含具体企业）"
+  fixed_copy: "固定文案（流程与时间表说明）"
+  lease_start_date: "起租日期（程序据此生成里程碑）"
+  knowledge_faq: "知识库 FAQ 条目（已发布）"
+  sales_contact: "业务员填写的我方联系人"
+
+# 品牌样式占位（S2-BRAND 未合入前的替身；合入后替换为品牌令牌）。
+brand_style_stub:
+  source: "S2-BRAND (mock until merged)"
+  primary_color: "#1F4E79"
+  accent_color: "#2E75B6"
+  body_font_east_asia: "微软雅黑"
+  body_font_latin: "Arial"
+  heading_font_east_asia: "微软雅黑"
+  heading_font_latin: "Arial"
+
+sections:
+  - chapter: 1
+    section_key: cover
+    title: "封面"
+    filler: program
+    word_limit: 120
+    required: true
+    allowed_sources:
+      - proposal_meta
+      - lead_profile
+
+  - chapter: 2
+    section_key: needs_understanding
+    title: "我们理解的需求"
+    filler: ai
+    word_limit: 1500
+    required: true
+    allowed_sources:
+      - confirmed_minutes
+      - lead_profile
+
+  - chapter: 3
+    section_key: space_plan
+    title: "推荐空间方案"
+    filler: ai
+    word_limit: 1500
+    required: true
+    allowed_sources:
+      - lead_profile
+      - quote_items
+
+  - chapter: 4
+    section_key: member_benefits
+    title: "会员权益与服务"
+    filler: ai
+    word_limit: 1200
+    required: true
+    allowed_sources:
+      - published_benefit_library
+
+  - chapter: 5
+    section_key: industry_resource_plan
+    title: "产业资源对接计划"
+    filler: ai
+    word_limit: 1500
+    required: true
+    allowed_sources:
+      - resource_categories
+
+  - chapter: 6
+    section_key: onboarding_timeline
+    title: "入驻流程与时间表"
+    filler: fixed
+    word_limit: 800
+    required: true
+    allowed_sources:
+      - fixed_copy
+      - lease_start_date
+
+  - chapter: 7
+    section_key: commercial_quote
+    title: "商务报价"
+    filler: program
+    word_limit: 400
+    required: true
+    allowed_sources:
+      - approved_quote_calculation
+
+  - chapter: 8
+    section_key: faq
+    title: "常见问题"
+    filler: program
+    word_limit: 1500
+    required: true
+    allowed_sources:
+      - knowledge_faq
+
+  - chapter: 9
+    section_key: next_steps_contact
+    title: "下一步与联系方式"
+    filler: human
+    word_limit: 400
+    required: true
+    allowed_sources:
+      - sales_contact
