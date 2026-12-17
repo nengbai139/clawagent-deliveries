@@ -1,12 +1,14 @@
 """pytest 公共夹具。
 
-- SQLite 内存库（SQLAlchemy 2.0，同步）
-- fakeredis（state / bind_ticket / TOTP challenge 的存储）
+- 数据库连接串从环境变量 DATABASE_URL / TEST_DATABASE_URL 读取
+  （未配置时回落到 Settings 的本地默认内存库；配置 PostgreSQL 16 时直连真后端）
+- fakeredis（state / bind_ticket / TOTP challenge 的存储，本地/测试替身）
 - FakeProvider（扫码登录适配器替身）
 """
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -18,7 +20,7 @@ from sqlalchemy.orm import Session
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.core.config import Settings  # noqa: E402
-from app.core.db import build_engine, create_all  # noqa: E402
+from app.core.db import Base, _import_all_models, build_engine, create_all  # noqa: E402
 from app.iam.auth.passwords import hash_password  # noqa: E402
 from app.iam.models import Employee, STATUS_ACTIVE, STATUS_DISABLED  # noqa: E402
 from app.main import create_app  # noqa: E402
@@ -27,12 +29,21 @@ from tests.fakes.fake_qr_provider import FakeProvider  # noqa: E402
 ALLOWED_REDIRECT_URI = "https://portal.example.test/iam/qr/callback"
 
 
+def _configured_database_url() -> str | None:
+    """测试夹具连接串从环境变量读（DATABASE_URL / TEST_DATABASE_URL）。
+
+    未配置时回落到 ``Settings`` 的本地默认值（进程内内存库，供不依赖数据库的
+    单元测试使用）；配置了 PostgreSQL 16 时测试夹具直接连真后端，不写死 SQLite。
+    """
+    return os.getenv("TEST_DATABASE_URL") or os.getenv("DATABASE_URL")
+
+
 @pytest.fixture()
 def settings() -> Settings:
     return Settings(
         app_env="test",
-        database_url="sqlite+pysqlite:///:memory:",
-        redis_url="redis://unused",
+        database_url=_configured_database_url() or Settings().database_url,
+        redis_url=os.getenv("REDIS_URL") or Settings().redis_url,
         token_secret="test-secret",
         token_ttl_seconds=3600,
         qr_state_ttl_seconds=300,
@@ -48,10 +59,25 @@ def redis_client():
 
 
 @pytest.fixture()
-def engine():
-    eng = build_engine("sqlite+pysqlite:///:memory:")
+def engine(settings):
+    url = settings.database_url
+    eng = build_engine(url)
+    is_sqlite = url.startswith("sqlite")
+    if is_sqlite:
+        create_all(eng)
+        yield eng
+        eng.dispose()
+        return
+    # 真 PostgreSQL：每条用例前重建表，保证与原先内存库同等的用例隔离
+    _import_all_models()
+    Base.metadata.drop_all(eng)
     create_all(eng)
-    return eng
+    try:
+        yield eng
+    finally:
+        _import_all_models()
+        Base.metadata.drop_all(eng)
+        eng.dispose()
 
 
 @pytest.fixture()
