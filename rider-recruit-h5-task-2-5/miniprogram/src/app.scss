@@ -1,0 +1,180 @@
+page {
+  background: #f5f6f8;
+  font-size: 32rpx;
+  color: #1f2329;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+}
+
+.ai-banner {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 16rpx 24rpx;
+  background: #eef4ff;
+  color: #1e3a8a;
+  font-size: 26rpx;
+
+  .ai-badge {
+    padding: 2rpx 12rpx;
+    border-radius: 8rpx;
+    background: #1f6feb;
+    color: #fff;
+    font-weight: 700;
+    font-size: 22rpx;
+  }
+
+  .handoff {
+    margin-left: auto;
+    color: #1f6feb;
+  }
+}
+
+.page {
+  padding: 24rpx;
+}
+
+.card {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 26rpx;
+}
+
+.primary,
+.secondary,
+.danger {
+  display: block;
+  width: 100%;
+  text-align: center;
+  margin-top: 24rpx;
+  padding: 24rpx 0;
+  border-radius: 16rpx;
+  font-size: 32rpx;
+}
+
+.primary {
+  background: #1f6feb;
+  color: #fff;
+}
+
+.secondary {
+  background: #fff;
+  color: #1f2329;
+  border: 2rpx solid #e5e7eb;
+}
+
+.danger {
+  background: #fff;
+  color: #d93025;
+  border: 2rpx solid #f3c4c0;
+}
+
+.error {
+  color: #d93025;
+  font-size: 26rpx;
+}
+
+.ok {
+  color: #15803d;
+  font-size: 26rpx;
+}
+
+.progress-bar {
+  height: 12rpx;
+  background: #e5e7eb;
+  border-radius: 999rpx;
+  overflow: hidden;
+  margin: 12rpx 0;
+
+  .fill {
+    height: 100%;
+    background: #1f6feb;
+  }
+}
+
+.messages {
+  margin: 24rpx 0;
+}
+
+.bubble {
+  padding: 20rpx 24rpx;
+  border-radius: 24rpx;
+  margin-bottom: 16rpx;
+  word-break: break-all;
+
+  &.assistant {
+    background: #f1f5f9;
+  }
+
+  &.user {
+    background: #1f6feb;
+    color: #fff;
+  }
+}
+
+.quick-replies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-top: 16rpx;
+
+  .quick {
+    padding: 12rpx 28rpx;
+    border-radius: 999rpx;
+    background: #eef4ff;
+    color: #1e3a8a;
+    font-size: 26rpx;
+  }
+}
+
+.slot-btn {
+  display: inline-block;
+  margin: 12rpx 12rpx 0 0;
+  padding: 14rpx 24rpx;
+  border: 2rpx solid #1f6feb;
+  color: #1f6feb;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+}
+
+.card-inline {
+  margin-top: 16rpx;
+  padding: 20rpx;
+  border: 2rpx solid #e5e7eb;
+  border-radius: 16rpx;
+  font-size: 26rpx;
+}
+
+.citation {
+  color: #1d4ed8;
+  margin-top: 12rpx;
+  font-size: 24rpx;
+}
+
+.disclaimer {
+  color: #6b7280;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+}
+
+.me-row {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 2rpx solid #e5e7eb;
+
+  .label {
+    flex: 0 0 180rpx;
+    color: #6b7280;
+  }
+
+  .value {
+    flex: 1;
+    word-break: break-all;
+  }
+}
