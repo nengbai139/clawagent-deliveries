@@ -1,0 +1,453 @@
+openapi: 3.0.3
+info:
+  title: 骑手招聘 Agent 化信息收集平台 · 任务 2/5 本地 mock
+  version: "1.0.0"
+  description: |
+    任务 2/5（求职者端 H5 / 小程序）的本地联调 mock，按「共用接口契约 v1」实现：
+    任务 1 会话接口、任务 3 预约接口、任务 5 同意与权利接口、保险箱。
+    真实接入时只改前端 baseURL，本文件描述的路径与字段保持不变。
+    全部为合成数据。
+servers:
+  - url: http://127.0.0.1:8000
+    description: 本地 mock
+
+tags:
+  - name: session
+    description: 任务 1 Agent 会话接口
+  - name: booking
+    description: 任务 3 预约接口
+  - name: consent
+    description: 任务 5 同意与权利接口
+  - name: vault
+    description: 任务 5 保险箱
+
+paths:
+  /api/v1/health:
+    get:
+      tags: [session]
+      summary: 健康检查
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+
+  /api/v1/agent/sessions:
+    post:
+      tags: [session]
+      summary: 创建 Agent 会话
+      description: 渠道入口进入时调用；返回 session_id 与首条问候。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                source_channel: { type: string, example: poster_001 }
+                consent_id: { type: string, nullable: true }
+      responses:
+        "200":
+          description: 已创建
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  session_id: { type: string, example: sess-1a2b3c4d5e6f }
+                  reply: { type: string }
+                  quick_replies: { type: array, items: { type: string } }
+                  progress: { $ref: "#/components/schemas/Progress" }
+                  actions: { type: array, items: { type: string } }
+                  state: { type: string, example: collecting }
+
+  /api/v1/agent/sessions/{session_id}:
+    get:
+      tags: [session]
+      summary: 读会话（刷新后恢复消息与进度）
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: 会话详情
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  session_id: { type: string }
+                  source_channel: { type: string }
+                  state: { type: string }
+                  messages:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        role: { type: string, enum: [assistant, user] }
+                        text: { type: string }
+                  progress: { $ref: "#/components/schemas/Progress" }
+                  candidate_id: { type: string, nullable: true }
+                  consent_id: { type: string, nullable: true }
+        "404": { description: 会话不存在 }
+
+  /api/v1/agent/sessions/{session_id}/messages:
+    post:
+      tags: [session]
+      summary: 发消息（报名信息收集 / 政策问答 / 转人工）
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text: { type: string, example: 张三 }
+                client_msg_id: { type: string, nullable: true }
+      responses:
+        "200":
+          description: AI 回复
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reply: { type: string }
+                  quick_replies: { type: array, items: { type: string } }
+                  progress: { $ref: "#/components/schemas/Progress" }
+                  actions:
+                    type: array
+                    description: "show_stations | booking_confirmed | handoff | end_minor"
+                    items: { type: string }
+                  card:
+                    oneOf:
+                      - $ref: "#/components/schemas/PolicyAnswerCard"
+                      - $ref: "#/components/schemas/StationListCard"
+
+  /api/v1/consents:
+    post:
+      tags: [consent]
+      summary: 记录告知同意（版本 / 时间 / 渠道）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version: { type: string, example: v1.0 }
+                at: { type: string, format: date-time }
+                source_channel: { type: string, example: poster_001 }
+                session_id: { type: string, nullable: true }
+      responses:
+        "200":
+          description: 已记录
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  consent_id: { type: string }
+                  version: { type: string }
+                  at: { type: string }
+                  source_channel: { type: string }
+                  revoked: { type: boolean }
+    get:
+      tags: [consent]
+      summary: 列出全部同意记录（调试）
+      responses:
+        "200": { description: OK }
+
+  /api/v1/consents/{consent_id}:
+    get:
+      tags: [consent]
+      summary: 读同意记录
+      parameters:
+        - name: consent_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: OK }
+        "404": { description: 记录不存在 }
+
+  /api/v1/me:
+    get:
+      tags: [consent]
+      summary: 查看我的信息
+      parameters:
+        - name: session_id
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: 候选人档案
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  candidate: { $ref: "#/components/schemas/Candidate" }
+                  progress: { $ref: "#/components/schemas/Progress" }
+                  session_id: { type: string }
+    patch:
+      tags: [consent]
+      summary: 更正我的信息
+      parameters:
+        - name: session_id
+          in: query
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                field: { type: string, example: birth_ym }
+                value: { type: string, example: 1997-06 }
+      responses:
+        "200": { description: 已更正 }
+        "400": { description: 字段校验失败 }
+
+  /api/v1/me/export:
+    get:
+      tags: [consent]
+      summary: 下载我的信息副本
+      parameters:
+        - name: session_id
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: 副本内容 }
+
+  /api/v1/me/revoke:
+    post:
+      tags: [consent]
+      summary: 撤回授权并删除
+      parameters:
+        - name: session_id
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: 已撤回 }
+
+  /api/v1/vault/tokenize:
+    post:
+      tags: [vault]
+      summary: 字段级 tokenize（姓名 / 手机号等）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type: { type: string, example: name }
+                value: { type: string }
+      responses:
+        "200":
+          description: 已 tokenize
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string, example: tok_name_1a2b3c4d5e6f }
+
+  /api/v1/vault/detokenize:
+    post:
+      tags: [vault]
+      summary: detokenize（需权限，写审计）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token: { type: string }
+                reason: { type: string }
+      responses:
+        "200": { description: 掩码后的值 }
+
+  /api/v1/stations:
+    get:
+      tags: [booking]
+      summary: 站点列表（距离、在招人数、可约时段）
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  stations:
+                    type: array
+                    items: { $ref: "#/components/schemas/Station" }
+
+  /api/v1/bookings:
+    post:
+      tags: [booking]
+      summary: 预约到站面试
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                candidate_id: { type: string }
+                station_id: { type: string }
+                slot_start: { type: string, format: date-time }
+      responses:
+        "200":
+          description: 已预约
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        "404": { description: 站点不存在 }
+
+  /api/v1/bookings/{booking_id}:
+    get:
+      tags: [booking]
+      summary: 读预约
+      parameters:
+        - name: booking_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: OK }
+        "404": { description: 预约不存在 }
+
+  /api/v1/bookings/{booking_id}/reschedule:
+    post:
+      tags: [booking]
+      summary: 改约
+      parameters:
+        - name: booking_id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                slot_start: { type: string, format: date-time }
+      responses:
+        "200": { description: 已改约 }
+
+  /api/v1/bookings/{booking_id}/cancel:
+    post:
+      tags: [booking]
+      summary: 取消预约
+      parameters:
+        - name: booking_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: 已取消 }
+
+  /api/v1/events:
+    get:
+      tags: [booking]
+      summary: 事件 outbox（调试用；生产由 outbox + HMAC Webhook 投递）
+      responses:
+        "200": { description: OK }
+
+components:
+  schemas:
+    Progress:
+      type: object
+      properties:
+        done: { type: integer, example: 3 }
+        total: { type: integer, example: 7 }
+        fields:
+          type: array
+          items: { type: string }
+    Candidate:
+      type: object
+      description: 候选人档案（契约 v1 字段）。真实值只存在任务 5 的保险箱。
+      properties:
+        id: { type: string }
+        name_token: { type: string, nullable: true }
+        phone_token: { type: string, nullable: true }
+        birth_ym: { type: string, nullable: true, example: "1998-05" }
+        area_text: { type: string, nullable: true }
+        job_type: { type: string, nullable: true, enum: [fulltime, parttime, undecided] }
+        has_ebike: { type: boolean, nullable: true }
+        start_text: { type: string, nullable: true }
+        experience_text: { type: string, nullable: true }
+        health_cert: { type: string, enum: [none, holding, processing, unknown] }
+        source_channel: { type: string }
+        station_id: { type: string, nullable: true }
+        status: { type: string }
+        consent_version: { type: string, nullable: true }
+        consent_at: { type: string, nullable: true }
+        retention_until: { type: string, nullable: true }
+        created_at: { type: string }
+        updated_at: { type: string }
+    Station:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        lat: { type: number }
+        lng: { type: number }
+        open_quota: { type: integer }
+        distance_m: { type: integer }
+        slots:
+          type: array
+          items:
+            type: object
+            properties:
+              slot_start: { type: string, format: date-time }
+              remaining: { type: integer }
+    Booking:
+      type: object
+      properties:
+        id: { type: string }
+        candidate_id: { type: string }
+        station_id: { type: string }
+        slot_start: { type: string, format: date-time }
+        status: { type: string, enum: [booked, cancelled, done, no_show] }
+    PolicyAnswerCard:
+      type: object
+      properties:
+        type: { type: string, enum: [policy_answer] }
+        title: { type: string }
+        text: { type: string }
+        citation:
+          type: object
+          properties:
+            title: { type: string }
+            source: { type: string }
+        disclaimer: { type: string }
+    StationListCard:
+      type: object
+      properties:
+        type: { type: string, enum: [station_list] }
+        stations:
+          type: array
+          items: { $ref: "#/components/schemas/Station" }
