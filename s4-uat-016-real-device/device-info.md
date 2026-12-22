@@ -6,7 +6,7 @@
 |---|---|
 | 机型 | iPhone 17 Pro Max |
 | 系统版本 | iOS 27.2.1 |
-| 微信版本 | 8.0.5（开发者工具同源预览，真机微信版本待从采集记录补） |
+| 微信版本 | 8.0.81（真机 `com.tencent.xin` 实测，`pymobiledevice3 apps list` 读 CFBundleShortVersionString=8.0.81 / CFBundleVersion=8.0.81.35） |
 | 文字大小档位 | 微信「我 → 设置 → 通用 → 字体大小」最大档 |
 | fontSizeSetting 实测 | 25.5px（倍率 1.5 = 25.5 ÷ 17） |
 | 截图分辨率 | 1320×2868（3×） |

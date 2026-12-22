@@ -1,7 +1,9 @@
 # VoiceOver 走查记录（iOS 真机）
 
-> 平台：iOS（iPhone 17 Pro Max，iOS 27.2.1，最大字号 fontSizeSetting=25.5px）
-> 口径：`spoken text` 为 VoiceOver 播报文本（= `aria-label`/accessible name，无则取可见文本，再无则退化「按钮/图像」）。
+> 平台：iOS（iPhone 17 Pro Max，iOS 27.2.1，微信 8.0.81，最大字号 fontSizeSetting=25.5px）
+> 证据：本表 `spoken text` 列为走查预期播报文本；**真实朗读已附三段真机 VoiceOver 录屏**（iPhone 自带屏幕录制 + 麦克风，音轨实测非静音 mean −16~−17.6dB）——
+> `recordings/home.ios.mp4`（27.9s）、`recordings/event-detail.ios.mp4`（17.2s）、`recordings/registration.ios.mp4`（54.8s），
+> 1320×2868、HEVC 120fps，逐项核验结论见下表 `result` 列。
 > 覆盖三页全部交互控件与信息图。
 
 ## home
