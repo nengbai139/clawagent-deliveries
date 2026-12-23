@@ -18,3 +18,9 @@ htmlcov/
 # 本地 SQLite 数据库（本地复核用，不入库）
 local_roles.db
 *.db
+
+# 订单 19007 · Node 依赖与运行产物
+node_modules/
+deploy-debug-react-node/**/dist/
+deploy-debug-react-node/**/.vite/
+.tmp-19007/
