@@ -1,0 +1,8 @@
+# 订单 18947 verifier 运行时依赖：无第三方包。
+# verifier/、scripts/verify.py、scripts/verify_negative.py、scripts/scan_hardcode.py、
+# scripts/check_licenses.py 与 tests/order_18947 只使用 Python 3.11+ 标准库
+# （urllib / sqlite3 / subprocess / unittest）。
+#
+# 若要用 pytest 而不是 unittest 跑单元测试，请安装仓库级测试依赖（含 pytest>=8.0）：
+#   python3 -m pip install -r requirements.txt
+#   python3 -m pytest tests/order_18947 -v

@@ -67,6 +67,26 @@ npm run dev -- --port 4173
   `CACHE_TTL_MS`（参考解默认 5000，设 0 关闭缓存即回滚值）、`CACHE_MAX_ENTRIES`（默认 500）。
 - 端口冲突会打印明确错误并以非 0 退出，不会静默失败。
 
+## 自行验收（verifier 与测试）
+
+verifier 仅使用 Python 3.11+ 标准库（见 `verifier/requirements.txt`，无第三方依赖）；
+在仓库根目录执行：
+
+```bash
+python3 scripts/verify.py --workspace ./workspace --reference ./reference --rounds 3 --iterations 50
+python3 scripts/verify_negative.py
+python3 -m unittest tests.order_18947.test_verifier_units -v
+```
+
+如需用 pytest 跑单元测试，先在全新虚拟环境安装仓库级测试依赖（`pytest>=8.0` 已声明在
+根 `requirements.txt`），再运行 `python3 -m pytest tests/order_18947 -v`：
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 -m pytest tests/order_18947 -v
+```
+
 ## 验收标准（题目侧）
 
 1. 功能正确且边界行为一致（分页、过滤、错误码、详情一致性、PATCH 后列表可见）。
