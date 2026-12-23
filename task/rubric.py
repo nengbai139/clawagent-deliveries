@@ -490,22 +490,110 @@ def score_candidate(
     }
 
 
+def _strip_diff_path(raw: str) -> str:
+    """Normalise a ``---``/``+++`` header path (drop timestamps and a/ b/ prefixes)."""
+    path = raw.split("\t", 1)[0].strip()
+    if path in ("", "/dev/null"):
+        return path
+    if path.startswith(("a/", "b/")):
+        return path[2:]
+    return path
+
+
+def apply_unified_diff(patch_text: str, root: Path) -> None:
+    """Apply a unified diff under ``root`` using only the Python standard library.
+
+    The task must be reproducible in the declared ``python:3.11-slim`` image,
+    which does not ship the ``patch(1)`` binary, so rubric scoring cannot rely
+    on an external patch tool. Supports multi-file diffs, new files
+    (``--- /dev/null``), file deletion and standard ``\\ No newline`` markers.
+    """
+    lines = patch_text.splitlines(keepends=True)
+    index = 0
+    while index < len(lines):
+        if not lines[index].startswith("--- "):
+            index += 1
+            continue
+        old_path = _strip_diff_path(lines[index][4:])
+        index += 1
+        if index >= len(lines) or not lines[index].startswith("+++ "):
+            raise ValueError("malformed unified diff: missing +++ header")
+        new_path = _strip_diff_path(lines[index][4:])
+        index += 1
+        target_path = root / (new_path if new_path not in ("", "/dev/null") else old_path)
+        if old_path == "/dev/null":
+            original: list[str] = []
+        else:
+            original = target_path.read_text(encoding="utf-8").splitlines(keepends=True)
+
+        result: list[str] = []
+        cursor = 0
+        while index < len(lines) and lines[index].startswith("@@"):
+            match = re.match(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", lines[index])
+            if not match:
+                raise ValueError(f"malformed hunk header: {lines[index]!r}")
+            old_start = int(match.group(1))
+            old_count = int(match.group(2)) if match.group(2) is not None else 1
+            new_count = int(match.group(4)) if match.group(4) is not None else 1
+            start = old_start - 1 if old_count else old_start
+            if start < cursor or start > len(original):
+                raise ValueError(f"hunk out of range at old line {old_start}")
+            result.extend(original[cursor:start])
+            cursor = start
+            index += 1
+            old_seen = 0
+            new_seen = 0
+            while index < len(lines) and not lines[index].startswith(("@@", "--- ")):
+                body = lines[index]
+                if body.startswith("\\"):
+                    if result and result[-1].endswith("\n"):
+                        result[-1] = result[-1][:-1]
+                    index += 1
+                    continue
+                if body in ("\n", "\r\n", ""):
+                    tag, content = " ", body
+                else:
+                    tag, content = body[0], body[1:]
+                if tag == " ":
+                    if cursor >= len(original) or original[cursor] != content:
+                        raise ValueError(f"context mismatch at old line {cursor + 1}: {content!r}")
+                    result.append(content)
+                    cursor += 1
+                    old_seen += 1
+                    new_seen += 1
+                elif tag == "-":
+                    if cursor >= len(original) or original[cursor] != content:
+                        raise ValueError(f"deletion mismatch at old line {cursor + 1}: {content!r}")
+                    cursor += 1
+                    old_seen += 1
+                elif tag == "+":
+                    result.append(content)
+                    new_seen += 1
+                else:
+                    break
+                index += 1
+            if old_seen != old_count or new_seen != new_count:
+                raise ValueError(
+                    "hunk line count mismatch "
+                    f"(old {old_seen}/{old_count}, new {new_seen}/{new_count})"
+                )
+        result.extend(original[cursor:])
+        if new_path == "/dev/null":
+            target_path.unlink(missing_ok=True)
+        else:
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            target_path.write_text("".join(result), encoding="utf-8")
+
+
 def materialize_patch(patch_path: Path, task_root: Path = TASK_ROOT) -> Path:
     """Copy the starter code and apply a unified diff into a new temp candidate dir."""
     tmp = Path(tempfile.mkdtemp(prefix="jit_candidate_"))
-    (tmp / "code").mkdir()
-    shutil.copy2(task_root / "code" / "__init__.py", tmp / "code" / "__init__.py")
-    shutil.copy2(task_root / "code" / "jit_cacheir.py", tmp / "code" / "jit_cacheir.py")
-    proc = subprocess.run(
-        ["patch", "-p1", "--silent"],
-        cwd=str(tmp),
-        input=patch_path.read_text(encoding="utf-8"),
-        text=True,
-        capture_output=True,
-        check=False,
+    shutil.copytree(
+        task_root / "code",
+        tmp / "code",
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
     )
-    if proc.returncode != 0:
-        raise RuntimeError(f"patch failed: {proc.stdout}{proc.stderr}")
+    apply_unified_diff(patch_path.read_text(encoding="utf-8"), tmp)
     return tmp
 
 

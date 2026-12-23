@@ -67,8 +67,10 @@ reference_solution:
   base_files: [code/jit_cacheir.py]
   added_files: [tests_candidate/test_bounds_regression.py]
   expected_grader_tests: 7
-  apply_command: "patch -p1 < solution/patch.diff"
-  verify_command: "cd task && pytest tests/ -v --tb=short"
+  apply_command: >-
+    python -c "from pathlib import Path; import rubric;
+    print(rubric.materialize_patch(Path('solution/patch.diff')))"
+  verify_command: "PYTHON=python ./verify_reference.sh"
 
 rubric:
   file: rubric.md
@@ -92,7 +94,8 @@ blocking_criteria:
 tests:
   grader: tests/test_jit_cacheir.py
   count: 7
-  command: "cd task && pytest tests/ -v --tb=short"
+  command: "PYTHON=python ./verify_reference.sh"
+  baseline_command: "python -m pytest tests/ -v --tb=short"
 
 eval:
   file: eval/deepseek_trial.md
