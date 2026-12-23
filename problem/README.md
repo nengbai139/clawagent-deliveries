@@ -78,13 +78,15 @@ python3 scripts/verify_negative.py
 python3 -m unittest tests.order_18947.test_verifier_units -v
 ```
 
-如需用 pytest 跑单元测试，先在全新虚拟环境安装仓库级测试依赖（`pytest>=8.0` 已声明在
-根 `requirements.txt`），再运行 `python3 -m pytest tests/order_18947 -v`：
+如需用 pytest 跑单元测试，先在全新虚拟环境安装仓库级测试依赖（`pytest>=8.0` 与
+`alembic>=1.13` 已声明在根 `requirements.txt`），再运行 `python3 -m pytest tests/order_18947 -v`
+（全仓 `python3 -m pytest -q` 还会跑继承自 main 的 `tests/iam`，共 54 条）：
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
 python3 -m pip install -r requirements.txt
 python3 -m pytest tests/order_18947 -v
+python3 -m pytest -q
 ```
 
 ## 验收标准（题目侧）
