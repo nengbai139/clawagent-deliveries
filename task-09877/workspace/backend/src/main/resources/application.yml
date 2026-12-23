@@ -1,0 +1,22 @@
+server:
+  port: ${APP_PORT:8080}
+
+spring:
+  application:
+    name: shop-backend
+  datasource:
+    url: ${APP_DB_URL:jdbc:h2:file:./data/shopdb;MODE=MySQL;DATABASE_TO_LOWER=TRUE;AUTO_SERVER=TRUE}
+    username: ${APP_DB_USER:sa}
+    password: ${APP_DB_PASSWORD:}
+    driver-class-name: ${APP_DB_DRIVER:org.h2.Driver}
+  flyway:
+    enabled: true
+    locations: ${APP_MIGRATIONS_DIR:filesystem:../migrations}
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: false
