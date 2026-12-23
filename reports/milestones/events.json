@@ -1,0 +1,78 @@
+{
+  "generated_at_utc": "2026-12-23T01:50:01Z",
+  "token_source": "Claude Code session transcript assistant message usage fields, deduped by message.id",
+  "milestones": [
+    {
+      "milestone": "M1",
+      "prerequisites": [],
+      "start_ts": "2026-12-23T01:33:49.058Z",
+      "end_ts": "2026-12-23T01:40:19.085Z",
+      "duration_seconds": 390.027,
+      "wait_seconds": 0.0,
+      "tokens": {
+        "input_tokens": 35587,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 1384832,
+        "output_tokens": 56127,
+        "total_tokens": 1476546
+      },
+      "checkpoint": "数据模型与迁移链：001_init.sql 7 条语句、002_seed.sql 67 条语句；空库 verify PASS（initial_tables=[]、versions 0001+0002、rows 30/60/3000、fk=0、drift=0、down 后 tables=[]、reup versions 0001）"
+    },
+    {
+      "milestone": "M2",
+      "prerequisites": [
+        "M1"
+      ],
+      "start_ts": "2026-12-23T01:40:21.561Z",
+      "end_ts": "2026-12-23T01:43:41.572Z",
+      "duration_seconds": 200.011,
+      "wait_seconds": 2.476,
+      "tokens": {
+        "input_tokens": 4980,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 1601920,
+        "output_tokens": 35395,
+        "total_tokens": 1642295
+      },
+      "checkpoint": "任务环境与判分测试：参考解 44 passed / exit 0（核心判分首次通过 38，补充交付物门禁后 44）；空提交 27 failed + 16 passed + 1 skipped / exit 1；测试覆盖迁移、oracle、批量分块、TTL/LRU、P95/错误率、查询上界"
+    },
+    {
+      "milestone": "M3",
+      "prerequisites": [
+        "M2"
+      ],
+      "start_ts": "2026-12-23T01:43:46.429Z",
+      "end_ts": "2026-12-23T01:45:05.701Z",
+      "duration_seconds": 79.272,
+      "wait_seconds": 4.857,
+      "tokens": {
+        "input_tokens": 2269,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 518912,
+        "output_tokens": 3550,
+        "total_tokens": 524731
+      },
+      "checkpoint": "变异测试：22 个变异体全部检出（22/22 = 100.0%，阈值 70%）"
+    },
+    {
+      "milestone": "M4",
+      "prerequisites": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "start_ts": "2026-12-23T01:45:08.964Z",
+      "end_ts": "2026-12-23T01:50:01.030Z",
+      "duration_seconds": 292.066,
+      "wait_seconds": 3.263,
+      "tokens": {
+        "input_tokens": 15073,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 3680256,
+        "output_tokens": 26288,
+        "total_tokens": 3721617
+      },
+      "checkpoint": "模型试做与反作弊审计：基线试做 11 failed / 32 passed / exit 1；反作弊 9 项检查全 PASS（assert 总数 201）；来源授权 8 requirements / 0 problems；配置 AST 扫描 0 findings；性能基线 3 端点 error_rate=0；docs/orders/17042.md 完成"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "timestamp_utc": "2026-12-23T01:43:49Z",
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-124-generic-aarch64-with-glibc2.39",
+  "dataset": {
+    "patients": 150,
+    "encounters": 450,
+    "observations": 31500
+  },
+  "settings": {
+    "EMR_CACHE_TTL_SECONDS": 30.0,
+    "EMR_CACHE_MAX_ENTRIES": 1024,
+    "EMR_BATCH_CHUNK_SIZE": 500,
+    "EMR_PERF_ROUNDS": 11,
+    "EMR_PERF_WARMUP_ROUNDS": 2,
+    "EMR_PERF_P95_BUDGET_MS": 250.0
+  },
+  "summary": {
+    "rounds": 11,
+    "warmup_rounds": 2,
+    "kept_rounds": 9,
+    "median_p95_ms": 2.1764,
+    "min_kept_round_p95_ms": 1.8523,
+    "max_kept_round_p95_ms": 2.3015,
+    "error_rate": 0.0,
+    "total_requests": 220,
+    "endpoint": "GET /api/v1/patients/{id}/summary",
+    "p50_ms": 2.0104,
+    "p99_ms": 2.4461,
+    "max_db_queries_per_request": 1
+  },
+  "batch": {
+    "rounds": 11,
+    "warmup_rounds": 2,
+    "kept_rounds": 9,
+    "median_p95_ms": 3.7859,
+    "min_kept_round_p95_ms": 3.6406,
+    "max_kept_round_p95_ms": 4.2527,
+    "error_rate": 0.0,
+    "total_requests": 220,
+    "endpoint": "POST /api/v1/patients/summaries",
+    "batch_size": 120,
+    "chunk_size": 500,
+    "expected_chunks": 1,
+    "max_db_queries_per_request": 1
+  },
+  "detail": {
+    "rounds": 11,
+    "warmup_rounds": 2,
+    "kept_rounds": 9,
+    "median_p95_ms": 2.7851,
+    "min_kept_round_p95_ms": 2.1871,
+    "max_kept_round_p95_ms": 3.0079,
+    "error_rate": 0.0,
+    "total_requests": 220,
+    "endpoint": "GET /api/v1/patients/{id}/detail",
+    "max_db_queries_per_request": 2
+  }
+}
