@@ -1,0 +1,26 @@
+{
+  "name": "member-profile-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "会员档案编辑 workspace：会籍字段从单值改为多值且保留历史（React + Node）",
+  "scripts": {
+    "build": "node scripts/build-client.mjs",
+    "start": "node scripts/build-client.mjs && node server/index.js",
+    "seed": "node server/seed.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "13.2.0",
+    "express": "4.22.3",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "jsdom": "31.3.0",
+    "playwright": "1.44.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

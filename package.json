@@ -1,0 +1,14 @@
+{
+  "name": "clawhunt-delivery-repo-order-18827",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "workspace"
+  ],
+  "scripts": {
+    "start": "npm --prefix workspace start",
+    "build": "npm --prefix workspace run build",
+    "verify": "node verifier/check.mjs",
+    "verify:solution": "node verifier/check.mjs --solution --json"
+  }
+}
