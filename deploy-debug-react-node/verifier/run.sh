@@ -38,7 +38,19 @@ TMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/verifier-19007-XXXXXX")"
 export VERIFIER_TMP_ROOT="$TMP_ROOT"
 trap 'rm -rf "$TMP_ROOT"' EXIT
 
-echo "verifier 19007: mode=$MODE workspace=$VERIFIER_WORKSPACE node=$(node --version)"
+# 输出用仓库相对路径（评审照着复核时可读），不在 git 仓库内时退回原始路径
+DISPLAY_WORKSPACE="$VERIFIER_WORKSPACE"
+if command -v git >/dev/null 2>&1; then
+  REPO_ROOT="$(git -C "$DIR" rev-parse --show-toplevel 2>/dev/null || true)"
+  if [ -n "$REPO_ROOT" ]; then
+    REL_WORKSPACE="$(realpath --relative-to="$REPO_ROOT" "$VERIFIER_WORKSPACE" 2>/dev/null || true)"
+    case "$REL_WORKSPACE" in
+      ""|/*|..*) ;;
+      *) DISPLAY_WORKSPACE="$REL_WORKSPACE" ;;
+    esac
+  fi
+fi
+echo "verifier 19007: mode=$MODE workspace=$DISPLAY_WORKSPACE node=$(node --version)"
 RAW="$TMP_ROOT/results.txt"
 : > "$RAW"
 
