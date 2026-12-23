@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-reduced-motion="false">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Prism Orbit 三段圆弧加载动画 · Visual Coding 参考成品（订单 11620 / #02609）">
+  <title>Prism Orbit 加载动画 · 订单 11620</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-reduced-motion="false" data-scene="prism-orbit-3seg">
+  <main id="app" class="app">
+    <header class="masthead">
+      <p class="eyebrow">Visual Coding · SVG 与动画 · 加载动画</p>
+      <h1 id="page-title">Prism Orbit 加载动画</h1>
+      <p class="lede">三段圆弧环绕轨道旋转，中央实时显示进度、状态文案与帧性能指标。</p>
+    </header>
+
+    <section id="loading-overlay" class="loading-overlay" role="status" aria-live="polite"
+             aria-atomic="true" data-state="loading" data-order="11620">
+      <div class="spinner-stage">
+        <svg id="spinner" class="spinner" viewBox="0 0 200 200" width="240" height="240"
+             role="img" aria-labelledby="spinner-title spinner-desc">
+          <title id="spinner-title">Prism Orbit 三段圆弧加载指示器</title>
+          <desc id="spinner-desc">青色、琥珀色与紫罗兰色三段圆弧沿圆形轨道旋转，中央显示加载百分比。</desc>
+          <defs>
+            <linearGradient id="progress-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="55%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#a78bfa"/>
+            </linearGradient>
+          </defs>
+          <g id="rotor" class="rotor">
+            <circle class="track" cx="100" cy="100" r="78" fill="none"
+                    stroke-width="18"/>
+            <g id="segments" class="segments"></g>
+          </g>
+        </svg>
+        <div class="center-readout" aria-hidden="true">
+          <span id="progress-percent" class="progress-percent">0%</span>
+          <span id="progress-caption" class="progress-caption">加载中</span>
+        </div>
+      </div>
+
+      <p id="status-text" class="status-text">正在准备资源…</p>
+      <div class="progress-bar" aria-hidden="true">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <dl id="metrics-panel" class="metrics-panel" aria-label="动画性能指标">
+        <div class="metric">
+          <dt>循环周期中位数</dt>
+          <dd id="metric-loop">—</dd>
+        </div>
+        <div class="metric">
+          <dt>帧间隔 P95</dt>
+          <dd id="metric-p95">—</dd>
+        </div>
+        <div class="metric">
+          <dt>异常帧率</dt>
+          <dd id="metric-error">—</dd>
+        </div>
+      </dl>
+    </section>
+
+    <div class="controls" role="group" aria-label="加载动画控制">
+      <button id="replay-btn" class="btn btn-primary" type="button">重播加载</button>
+      <button id="toggle-motion-btn" class="btn" type="button" aria-pressed="false">减弱动态：关</button>
+    </div>
+
+    <noscript>
+      <p class="noscript">本参考成品需要启用 JavaScript 以创建 SVG 分段节点并驱动加载状态。</p>
+    </noscript>
+  </main>
+
+  <script src="animation.js" defer></script>
+</body>
+</html>
