@@ -1,0 +1,3 @@
+-- TODO: 在此编写回滚迁移。
+-- 要求：把 membership 当前值按 legacy_id 回写到 legacy_membership，
+-- 然后清空/移除新表，保留旧表 12 条数据。
