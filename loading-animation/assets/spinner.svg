@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Prism Orbit Spinner
+  订单 11620 / 题号 #02609 · 本单独立手绘 SVG 素材（无第三方路径）
+  来源：原创；许可证：CC0-1.0；允许 AI 模型训练与改写
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200"
+     role="img" aria-labelledby="spinner-asset-title spinner-asset-desc"
+     data-asset="spinner.svg" data-order="11620" data-scene="prism-orbit-3seg">
+  <title id="spinner-asset-title">Prism Orbit 三段圆弧加载指示器</title>
+  <desc id="spinner-asset-desc">深色圆形轨道上分布三段不同颜色的圆弧：青蓝、琥珀、紫罗兰。</desc>
+  <circle cx="100" cy="100" r="78" fill="none" stroke="#1e293b" stroke-width="18"/>
+  <path class="segment segment-1" d="M 100 22 A 78 78 0 0 1 167.55 139"
+        fill="none" stroke="#38bdf8" stroke-width="14" stroke-linecap="round"/>
+  <path class="segment segment-2" d="M 139 167.55 A 78 78 0 0 1 32.45 139"
+        fill="none" stroke="#f59e0b" stroke-width="14" stroke-linecap="round"/>
+  <path class="segment segment-3" d="M 23.17 86.46 A 78 78 0 0 1 113.54 23.17"
+        fill="none" stroke="#a78bfa" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="100" cy="100" r="46" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="4 8"/>
+</svg>

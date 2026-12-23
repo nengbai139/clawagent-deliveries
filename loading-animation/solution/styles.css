@@ -1,0 +1,397 @@
+/* Prism Orbit 加载动画 · 订单 11620 / #02609
+ * 主题与动画参数集中在 :root 中，修改后刷新页面即可生效（无需构建/重启）。
+ * 回滚值见 README.build.md 与 docs/orders/11620.md。
+ */
+:root {
+  color-scheme: dark;
+  --bg-top: #0b1020;
+  --bg-bottom: #111a35;
+  --surface: #131c33;
+  --surface-border: #24304d;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --teal: #38bdf8;
+  --amber: #f59e0b;
+  --violet: #a78bfa;
+  --track: #1e293b;
+  --spin-duration: 900ms;
+  --segment-duration: 1500ms;
+  --fade-duration: 320ms;
+  --spinner-size: 240px;
+  --bar-width: 280px;
+  --radius: 18px;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--text);
+  font-family: var(--font-sans);
+  background: radial-gradient(circle at 50% 32%, rgba(56, 189, 248, 0.16), transparent 42%),
+    linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  overflow-x: hidden;
+}
+
+.app {
+  width: min(720px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.masthead {
+  text-align: center;
+  max-width: 560px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--teal);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: clamp(24px, 4vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.lede {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.loading-overlay {
+  width: min(560px, 100%);
+  padding: 28px 20px 22px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(19, 28, 51, 0.94), rgba(15, 22, 42, 0.94));
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  transition: border-color var(--fade-duration) ease, opacity var(--fade-duration) ease;
+}
+
+.loading-overlay[data-state="complete"] {
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.spinner-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+}
+
+.spinner {
+  display: block;
+  width: var(--spinner-size);
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.spinner .track {
+  stroke: var(--track);
+}
+
+.rotor {
+  transform-origin: 100px 100px;
+  animation: spin var(--spin-duration) linear infinite;
+}
+
+.segment {
+  fill: none;
+  stroke-width: 14;
+  stroke-linecap: round;
+  stroke-dashoffset: var(--dash-start, 0px);
+  animation: segment var(--segment-duration) ease-in-out infinite;
+}
+
+.segment-1 {
+  stroke: var(--teal);
+  animation-duration: calc(var(--segment-duration) * 0.8);
+}
+
+.segment-2 {
+  stroke: var(--amber);
+  animation-duration: var(--segment-duration);
+  animation-delay: -300ms;
+}
+
+.segment-3 {
+  stroke: var(--violet);
+  animation-duration: calc(var(--segment-duration) * 1.2);
+  animation-delay: -600ms;
+}
+
+#progress-ring {
+  fill: none;
+  stroke: url(#progress-gradient);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.9;
+  transform: rotate(-90deg);
+  transform-origin: 100px 100px;
+  transition: stroke-dashoffset 120ms linear;
+}
+
+.center-readout {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  gap: 2px;
+}
+
+.progress-percent {
+  font-family: var(--font-mono);
+  font-size: clamp(22px, 5vw, 30px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.progress-caption {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.status-text {
+  margin: 0;
+  min-height: 24px;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.loading-overlay[data-state="complete"] .status-text {
+  color: var(--teal);
+}
+
+.progress-bar {
+  width: min(var(--bar-width), 100%);
+  height: 8px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--teal), var(--amber), var(--violet));
+  transition: width 120ms linear;
+}
+
+.metrics-panel {
+  margin: 4px 0 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.metric {
+  padding: 8px 6px;
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+  background: rgba(11, 16, 32, 0.45);
+  text-align: center;
+}
+
+.metric dt {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.metric dd {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--surface-border);
+  border-radius: 999px;
+  padding: 10px 20px;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+
+.btn:hover {
+  border-color: var(--teal);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  color: #04121f;
+  border-color: transparent;
+  background: linear-gradient(100deg, var(--teal), var(--violet));
+}
+
+.btn[aria-pressed="true"] {
+  border-color: var(--amber);
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.noscript {
+  color: var(--amber);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* 动画关键帧 */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes segment {
+  0%,
+  100% {
+    stroke-dashoffset: var(--dash-start, 0px);
+    opacity: 0.55;
+  }
+  50% {
+    stroke-dashoffset: calc(var(--dash-start, 0px) - var(--circumference, 0px));
+    opacity: 1;
+  }
+}
+
+/* 用户/脚本切换的减弱动态：动画时长置 0 并维持静态可见 */
+html[data-reduced-motion="true"] .rotor,
+html[data-reduced-motion="true"] .segment {
+  animation: none !important;
+  animation-duration: 0s !important;
+  opacity: 1;
+}
+
+html[data-reduced-motion="true"] #progress-ring,
+html[data-reduced-motion="true"] .progress-fill,
+html[data-reduced-motion="true"] .loading-overlay {
+  transition: none !important;
+  transition-duration: 0s !important;
+}
+
+/* 系统偏好：命中 prefers-reduced-motion: reduce 时动画时长置 0，静态保持可见 */
+@media (prefers-reduced-motion: reduce) {
+  .rotor,
+  .segment,
+  .progress-fill,
+  .loading-overlay,
+  #progress-ring {
+    animation: none !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+    transition-duration: 0s !important;
+  }
+
+  .segment {
+    opacity: 1;
+  }
+}
+
+/* 小屏：SVG 等比缩放且不被容器裁剪 */
+@media (max-width: 500px) {
+  body {
+    padding: 20px 12px;
+  }
+
+  .loading-overlay {
+    padding: 20px 12px 18px;
+    border-radius: 14px;
+  }
+
+  .spinner-stage {
+    padding: 0 4px;
+  }
+
+  .spinner {
+    width: min(64vw, 220px);
+    max-width: 100%;
+    height: auto;
+  }
+
+  .metrics-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .metric {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 6px 10px;
+    text-align: left;
+  }
+
+  .metric dd {
+    margin-top: 0;
+  }
+
+  .btn {
+    padding: 10px 16px;
+  }
+}
