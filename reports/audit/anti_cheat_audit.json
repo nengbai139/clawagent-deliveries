@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-23T01:49:38Z",
+  "timestamp_utc": "2026-12-23T22:28:37Z",
   "overall": "PASS",
   "checks": [
     {
@@ -35,7 +35,7 @@
     {
       "name": "A9 参考解判分记录全绿",
       "passed": true,
-      "detail": "exit_code=0; 44 passed in 4.94s"
+      "detail": "exit_code=0; 44 passed in 5.08s"
     },
     {
       "name": "A8 空提交实时判分必须失败",

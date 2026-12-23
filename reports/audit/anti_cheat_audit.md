@@ -1,6 +1,6 @@
 # 反作弊审计记录（订单 17042）
 
-- 审计时间（UTC）：2026-12-23T01:49:38Z
+- 审计时间（UTC）：2026-12-23T22:28:37Z
 - 审计对象：Harbor 任务包 `task/`、参考解 `reference/solution/`、判分测试 `task/tests/`、变异脚本 `scripts/mutation_check.py`、种子数据 `task/migrations/002_seed.sql`
 - 复现命令：`.venv/bin/python scripts/anti_cheat_audit.py`
 
@@ -26,7 +26,7 @@
 | A4 种子数据全虚构、无 PII | PASS | 30 患者/60 就诊/3000 观测；姓名 TEST-PATIENT-*；病历号 MRN-TEST-*；无手机/证件/邮箱模式 |
 | A5 无有效凭证/私钥泄漏（本地开发占位口令除外） | PASS | 未发现 AKIA/私钥/ghp_/sk-/xox* 模式；仅 docker compose 本地开发口令 emr_local_only |
 | A6 判分与参考解不依赖外部网络/账号 | PASS | 无外部 HTTP/socket 调用；默认 SQLite 兼容模式，种子脚本本地生成 |
-| A9 参考解判分记录全绿 | PASS | exit_code=0; 44 passed in 4.94s |
+| A9 参考解判分记录全绿 | PASS | exit_code=0; 44 passed in 5.08s |
 | A8 空提交实时判分必须失败 | PASS | exit_code=1; 1 failed in 0.11s |
 | A10 基线模型试做记录（难度来自工程内部依赖） | PASS | exit_code=1; failed_lines=11; 示例=['task/tests/test_api.py::test_summary_cache_hit_avoids_db_and_write_invalidates', 'task/tests/test_cache_layer.py::test_cache_is_configured_from_settings', 'task/tests/test_cache_layer.py::test_cache_hit_miss_and_exact_ttl_boundary'] |
 

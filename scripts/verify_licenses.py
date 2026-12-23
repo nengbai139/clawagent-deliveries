@@ -17,7 +17,7 @@ SCAN_DIRS = [
     ROOT / "reference",
     ROOT / "reports" / "audit" / "baseline_attempt" / "baseline_solution",
 ]
-# scripts/ 下只扫描本单新增脚本（仓库根 scripts/show_qr_flow.py 属于订单 2968）。
+# scripts/ 下只扫描本单新增脚本（不扫描基线分支上历史订单遗留的脚本）。
 SCAN_FILES = [
     ROOT / "scripts" / name
     for name in (

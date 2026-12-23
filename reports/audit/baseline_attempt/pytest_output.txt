@@ -1,4 +1,4 @@
-# timestamp=2026-12-23T01:49:30Z
+# timestamp=2026-12-23T22:28:29Z
 # command=PYTHONPATH=.venv:reports/audit/baseline_attempt EMR_SOLUTION_MODULE=baseline_solution .venv/bin/python -m pytest task/tests -q -rA --ignore=task/tests/test_empty_submission.py
 # exit_code=1
 .........FFFF.FF..............F.F..F.FF....                              [100%]
@@ -8,7 +8,7 @@ ____________ test_summary_cache_hit_avoids_db_and_write_invalidates ____________
 db_engine = Engine(sqlite+pysqlite:///<tmp>/test_summary_cache_hit_avoids_0/emr_test.db)
 solution = namespace(name='baseline_solution', package=<module 'baseline_solution' from '<repo>' from 'reports/audit/baseline_attempt/baseline_solution/api.py'>)
 settings = Settings(database_url='sqlite+pysqlite:///./emr_local.db', host='127.0.0.1', port=8000, cache_ttl_seconds=30.0, cache_...perf_warmup_rounds=2, perf_p95_budget_ms=250.0, perf_error_budget=0.0, perf_patients_per_round=20, perf_batch_size=120)
-counter = <task.tests.conftest.StatementCounter object at 0xfd3c542c3680>
+counter = <task.tests.conftest.StatementCounter object at 0xfe7f832242f0>
 
     def test_summary_cache_hit_avoids_db_and_write_invalidates(db_engine, solution, settings, counter):
         client = make_client(db_engine, solution, settings_obj=settings)
@@ -24,7 +24,7 @@ counter = <task.tests.conftest.StatementCounter object at 0xfd3c542c3680>
         assert second.json() == first.json()
 >       assert counter.count == 0  # 命中缓存，0 条 SQL
 E       assert 1 == 0
-E        +  where 1 = <task.tests.conftest.StatementCounter object at 0xfd3c542c3680>.count
+E        +  where 1 = <task.tests.conftest.StatementCounter object at 0xfe7f832242f0>.count
 
 task/tests/test_api.py:142: AssertionError
 ____________________ test_cache_is_configured_from_settings ____________________
@@ -36,7 +36,7 @@ settings = Settings(database_url='sqlite+pysqlite:///./emr_local.db', host='127.
         cache = solution.cache_layer.TTLCache()
 >       assert cache.ttl_seconds == settings.cache_ttl_seconds
 E       AssertionError: assert None == 30.0
-E        +  where None = <baseline_solution.cache_layer.TTLCache object at 0xfd3c542c0d40>.ttl_seconds
+E        +  where None = <baseline_solution.cache_layer.TTLCache object at 0xfe7f84615070>.ttl_seconds
 E        +  and   30.0 = Settings(database_url='sqlite+pysqlite:///./emr_local.db', host='127.0.0.1', port=8000, cache_ttl_seconds=30.0, cache_...perf_warmup_rounds=2, perf_p95_budget_ms=250.0, perf_error_budget=0.0, perf_patients_per_round=20, perf_batch_size=120).cache_ttl_seconds
 
 task/tests/test_cache_layer.py:19: AssertionError
@@ -55,9 +55,9 @@ settings = Settings(database_url='sqlite+pysqlite:///./emr_local.db', host='127.
         )
         cache.set("patient:1", {"id": 1})
 >       assert cache.get("patient:1") == {"id": 1}
-E       AssertionError: assert <object object at 0xfd3c550e8ed0> == {'id': 1}
-E        +  where <object object at 0xfd3c550e8ed0> = get('patient:1')
-E        +    where get = <baseline_solution.cache_layer.TTLCache object at 0xfd3c54ecb4d0>.get
+E       AssertionError: assert <object object at 0xfe7f848f0ed0> == {'id': 1}
+E        +  where <object object at 0xfe7f848f0ed0> = get('patient:1')
+E        +    where get = <baseline_solution.cache_layer.TTLCache object at 0xfe7f84616b40>.get
 
 task/tests/test_cache_layer.py:32: AssertionError
 ___________________ test_cache_expires_after_ttl_not_before ____________________
@@ -75,9 +75,9 @@ settings = Settings(database_url='sqlite+pysqlite:///./emr_local.db', host='127.
         cache.set("k", "v")
         clock.advance(settings.cache_ttl_seconds - 0.001)
 >       assert cache.get("k") == "v"
-E       AssertionError: assert <object object at 0xfd3c550e8ed0> == 'v'
-E        +  where <object object at 0xfd3c550e8ed0> = get('k')
-E        +    where get = <baseline_solution.cache_layer.TTLCache object at 0xfd3c54ec95b0>.get
+E       AssertionError: assert <object object at 0xfe7f848f0ed0> == 'v'
+E        +  where <object object at 0xfe7f848f0ed0> = get('k')
+E        +    where get = <baseline_solution.cache_layer.TTLCache object at 0xfe7f846141d0>.get
 
 task/tests/test_cache_layer.py:51: AssertionError
 ___________________ test_cache_lru_eviction_bounds_capacity ____________________
@@ -90,9 +90,9 @@ solution = namespace(name='baseline_solution', package=<module 'baseline_solutio
         cache.set("b", 2)
         cache.set("c", 3)
 >       assert cache.get("a") == 1  # refresh a
-E       AssertionError: assert <object object at 0xfd3c550e8ed0> == 1
-E        +  where <object object at 0xfd3c550e8ed0> = get('a')
-E        +    where get = <baseline_solution.cache_layer.TTLCache object at 0xfd3c54eab710>.get
+E       AssertionError: assert <object object at 0xfe7f848f0ed0> == 1
+E        +  where <object object at 0xfe7f848f0ed0> = get('a')
+E        +    where get = <baseline_solution.cache_layer.TTLCache object at 0xfe7f845f2b70>.get
 
 task/tests/test_cache_layer.py:69: AssertionError
 _______________________ test_cache_invalidate_and_clear ________________________
@@ -106,9 +106,9 @@ solution = namespace(name='baseline_solution', package=<module 'baseline_solutio
         cache.invalidate("k1")
         assert cache.get("k1") is solution.cache_layer.CACHE_MISS
 >       assert cache.get("k2") == 2
-E       AssertionError: assert <object object at 0xfd3c550e8ed0> == 2
-E        +  where <object object at 0xfd3c550e8ed0> = get('k2')
-E        +    where get = <baseline_solution.cache_layer.TTLCache object at 0xfd3c54eab230>.get
+E       AssertionError: assert <object object at 0xfe7f848f0ed0> == 2
+E        +  where <object object at 0xfe7f848f0ed0> = get('k2')
+E        +    where get = <baseline_solution.cache_layer.TTLCache object at 0xfe7f845f0290>.get
 
 task/tests/test_cache_layer.py:85: AssertionError
 __________________ test_batch_summaries_p95_and_query_budget ___________________
@@ -174,7 +174,7 @@ E       assert 120 <= 1
 
 task/tests/test_perf.py:137: AssertionError
 ----------------------------- Captured stdout call -----------------------------
-PERF_BATCH {"batch_size": 120, "chunk_size": 500, "endpoint": "POST /api/v1/patients/summaries", "error_rate": 0.0, "expected_chunks": 1, "kept_rounds": 9, "max_db_queries_per_request": 120, "median_p95_ms": 16.2167, "rounds": 11, "total_requests": 220}
+PERF_BATCH {"batch_size": 120, "chunk_size": 500, "endpoint": "POST /api/v1/patients/summaries", "error_rate": 0.0, "expected_chunks": 1, "kept_rounds": 9, "max_db_queries_per_request": 120, "median_p95_ms": 15.6971, "rounds": 11, "total_requests": 220}
 ___________________ test_batch_capacity_chunk_bound_at_scale ___________________
 
 perf_engine = Engine(sqlite+pysqlite:///<tmp>/perf0/perf.db)
@@ -219,7 +219,7 @@ ______________ test_batch_summaries_single_query_and_missing_ids _______________
 
 db_engine = Engine(sqlite+pysqlite:///<tmp>/test_batch_summaries_single_qu0/emr_test.db)
 solution = namespace(name='baseline_solution', package=<module 'baseline_solution' from '<repo>' from 'reports/audit/baseline_attempt/baseline_solution/api.py'>)
-counter = <task.tests.conftest.StatementCounter object at 0xfd3c4f47b140>
+counter = <task.tests.conftest.StatementCounter object at 0xfe7f83301790>
 
     def test_batch_summaries_single_query_and_missing_ids(db_engine, solution, counter):
         qp = solution.query_path
@@ -231,14 +231,14 @@ counter = <task.tests.conftest.StatementCounter object at 0xfd3c4f47b140>
         assert 999999 not in result
 >       assert counter.count == 1
 E       assert 31 == 1
-E        +  where 31 = <task.tests.conftest.StatementCounter object at 0xfd3c4f47b140>.count
+E        +  where 31 = <task.tests.conftest.StatementCounter object at 0xfe7f83301790>.count
 
 task/tests/test_query_path.py:71: AssertionError
 _______________ test_batch_summaries_chunking_bounds_parameters ________________
 
 db_engine = Engine(sqlite+pysqlite:///<tmp>/test_batch_summaries_chunking_0/emr_test.db)
 solution = namespace(name='baseline_solution', package=<module 'baseline_solution' from '<repo>' from 'reports/audit/baseline_attempt/baseline_solution/api.py'>)
-counter = <task.tests.conftest.StatementCounter object at 0xfd3c5439b710>
+counter = <task.tests.conftest.StatementCounter object at 0xfe7f82efb860>
 
     def test_batch_summaries_chunking_bounds_parameters(db_engine, solution, counter):
         qp = solution.query_path
@@ -250,7 +250,7 @@ counter = <task.tests.conftest.StatementCounter object at 0xfd3c5439b710>
         assert len(result) == 30
 >       assert counter.count == math.ceil(len(requested) / chunk_size)
 E       assert 30 == 8
-E        +  where 30 = <task.tests.conftest.StatementCounter object at 0xfd3c5439b710>.count
+E        +  where 30 = <task.tests.conftest.StatementCounter object at 0xfe7f82efb860>.count
 E        +  and   8 = <built-in function ceil>((30 / 4))
 E        +    where <built-in function ceil> = math.ceil
 E        +    and   30 = len([1, 2, 3, 4, 5, 6, ...])
@@ -266,10 +266,10 @@ reverted 0001 (001_init_down.sql, 3 statements)
 applied 0001 (001_init.sql, 7 statements)
 ___________________ test_summary_p95_latency_and_error_rate ____________________
 ----------------------------- Captured stdout call -----------------------------
-PERF_SUMMARY {"endpoint": "GET /api/v1/patients/{id}/summary", "error_rate": 0.0, "kept_rounds": 9, "max_db_queries_per_request": 1, "median_p95_ms": 2.4505, "p50_ms": 2.2423, "p99_ms": 2.6776, "rounds": 11, "total_requests": 220, "warmup_rounds": 2}
+PERF_SUMMARY {"endpoint": "GET /api/v1/patients/{id}/summary", "error_rate": 0.0, "kept_rounds": 9, "max_db_queries_per_request": 1, "median_p95_ms": 2.5027, "p50_ms": 2.3483, "p99_ms": 3.4463, "rounds": 11, "total_requests": 220, "warmup_rounds": 2}
 _____________________ test_detail_p95_and_two_query_budget _____________________
 ----------------------------- Captured stdout call -----------------------------
-PERF_DETAIL {"endpoint": "GET /api/v1/patients/{id}/detail", "error_rate": 0.0, "kept_rounds": 9, "max_db_queries_per_request": 2, "median_p95_ms": 2.5801, "rounds": 11, "total_requests": 220}
+PERF_DETAIL {"endpoint": "GET /api/v1/patients/{id}/detail", "error_rate": 0.0, "kept_rounds": 9, "max_db_queries_per_request": 2, "median_p95_ms": 2.8065, "rounds": 11, "total_requests": 220}
 =========================== short test summary info ============================
 PASSED task/tests/test_api.py::test_health_and_unknown_patient_404
 PASSED task/tests/test_api.py::test_summary_endpoint_matches_database
