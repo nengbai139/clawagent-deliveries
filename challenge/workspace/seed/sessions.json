@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "title": "移动端首屏性能排查",
+    "owner": "lin",
+    "status": "in_progress",
+    "updated_at": "2026-11-02T09:15:00Z",
+    "seed_path": "seed/sessions.json#1",
+    "internal_note": "fixture-only, must not be exposed by the API"
+  },
+  {
+    "id": 2,
+    "title": "桌面端表格虚拟滚动",
+    "owner": "zhou",
+    "status": "planned",
+    "updated_at": "2026-11-05T13:40:00Z",
+    "seed_path": "seed/sessions.json#2",
+    "internal_note": "fixture-only, must not be exposed by the API"
+  },
+  {
+    "id": 3,
+    "title": "响应式导航重构",
+    "owner": "chen",
+    "status": "done",
+    "updated_at": "2026-11-09T18:05:00Z",
+    "seed_path": "seed/sessions.json#3",
+    "internal_note": "fixture-only, must not be exposed by the API"
+  },
+  {
+    "id": 4,
+    "title": "离线缓存与重连",
+    "owner": "wu",
+    "status": "in_progress",
+    "updated_at": "2026-11-12T07:30:00Z",
+    "seed_path": "seed/sessions.json#4",
+    "internal_note": "fixture-only, must not be exposed by the API"
+  }
+]

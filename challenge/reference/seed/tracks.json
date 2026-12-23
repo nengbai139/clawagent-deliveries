@@ -1,0 +1,56 @@
+[
+  {
+    "track_id": 101,
+    "session_id": 1,
+    "title": "复现低端机滚动卡顿",
+    "status": "done",
+    "duration_min": 45,
+    "created_at": "2026-11-02T10:00:00Z",
+    "seed_rev": 3
+  },
+  {
+    "track_id": 102,
+    "session_id": 1,
+    "title": "采集首屏 LCP 基线",
+    "status": "done",
+    "duration_min": 30,
+    "created_at": "2026-11-03T11:20:00Z",
+    "seed_rev": 3
+  },
+  {
+    "track_id": 103,
+    "session_id": 2,
+    "title": "拆分虚拟列表行高缓存",
+    "status": "in_progress",
+    "duration_min": 60,
+    "created_at": "2026-11-05T14:10:00Z",
+    "seed_rev": 3
+  },
+  {
+    "track_id": 104,
+    "session_id": 2,
+    "title": "补充桌面端键盘导航",
+    "status": "planned",
+    "duration_min": 20,
+    "created_at": "2026-11-06T09:00:00Z",
+    "seed_rev": 3
+  },
+  {
+    "track_id": 105,
+    "session_id": 3,
+    "title": "断点阈值切到 768px",
+    "status": "done",
+    "duration_min": 25,
+    "created_at": "2026-11-10T08:30:00Z",
+    "seed_rev": 3
+  },
+  {
+    "track_id": 106,
+    "session_id": 4,
+    "title": "Service Worker 版本策略",
+    "status": "in_progress",
+    "duration_min": 40,
+    "created_at": "2026-11-12T09:45:00Z",
+    "seed_rev": 3
+  }
+]
