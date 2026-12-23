@@ -1,0 +1,24 @@
+{
+  "model_requested": "deepseek-chat",
+  "model_returned": "deepseek-chat",
+  "message_id": "5d3b6c4d-7970-4cfe-bad4-58867786085b",
+  "endpoint": "https://api.deepseek.com/anthropic/v1/messages",
+  "called_at_utc": "2026-12-23T03:26:33Z",
+  "max_tokens": 8000,
+  "temperature": 0.2,
+  "usage": {
+    "input_tokens": 1553,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2408,
+    "service_tier": "standard",
+    "output_tokens_details": {
+      "thinking_tokens": 0,
+      "safety_tokens": 0
+    }
+  },
+  "stop_reason": "end_turn",
+  "raw_response_file": "eval/deepseek_trial_response.json",
+  "raw_response_sha256": "122b2b13b0911e5e295233dca7d8919c529547d428d5ee86dfd84b4ea9a2eac1",
+  "prompt_file": "eval/deepseek_prompt.txt"
+}

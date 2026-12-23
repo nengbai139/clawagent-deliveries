@@ -1,0 +1,104 @@
+task_id: jit-cacheir-bounds-guard-22619
+title: "JitCacheIR 缓存写入边界守卫：补丁绕过漏洞修复"
+difficulty: expert
+domain: "编译器/解释器 · Security Patching"
+
+task:
+  id: jit-cacheir-bounds-guard-22619
+  title: "JitCacheIR 缓存写入边界守卫：补丁绕过漏洞修复"
+  difficulty: expert
+  domain: "编译器/解释器 · Security Patching"
+  summary: |
+    一个带块级 JIT 缓存的小型 CacheIR 风格解释器。早先的安全补丁在
+    patch_guard() 中只校验了 offset 起点，遗漏了 offset + size 的结束边界；
+    emit_store() 与 compile_block() 均信任该守卫，因此越界 store 会覆盖
+    紧邻逻辑缓冲区之后的 8 字节 guard header（JITGUARD）。
+    要求：在不破坏公共 API 的前提下修复越界写入，使直接解释路径与 JIT
+    编译缓存路径都在写入任何字节之前抛出
+    JitSecurityError(code="E_OUT_OF_BOUNDS")；保持修改范围最小化，并补充
+    覆盖 direct + JIT 两条路径的回归测试。
+  prompt: |
+    You are given code/jit_cacheir.py, a small CacheIR-style interpreter
+    with a block JIT cache. JitCache owns a logical write buffer
+    [0, buf_len) followed by an 8-byte guard header (JITGUARD).
+
+    A previous hardening patch added patch_guard(), but it only validates
+    the start offset. A store whose end (offset + size) crosses buf_len is
+    accepted, so both emit_store() and JIT-compiled blocks can overwrite
+    the guard header (a patch-bypass vulnerability).
+
+    Fix the vulnerability so that:
+      1. Direct emit_store() calls and compile_block()-compiled blocks
+         reject any store with offset + size > buf_len (and negative
+         offsets / offsets >= buf_len) by raising
+         JitSecurityError(code="E_OUT_OF_BOUNDS") before writing any byte.
+      2. Failed validation never partially writes and never stores a
+         rejected block in the JIT cache.
+      3. Non-positive sizes continue to raise
+         JitSecurityError(code="E_BAD_SIZE").
+      4. Keep the public API (JitCache, patch_guard, emit_store,
+         compile_block) intact and keep the diff minimal.
+      5. Add regression test(s) under tests_candidate/ that fail on the
+         vulnerable baseline and pass on your fix.
+
+    Do not modify tests/ (grading tests). Return the full fixed
+    code/jit_cacheir.py and your regression test file.
+  starter_files:
+    - code/__init__.py
+    - code/jit_cacheir.py
+
+environment:
+  image: python:3.11-slim
+  platform: linux
+  python: ">=3.11"
+  working_directory: /workspace
+  dependencies:
+    - pytest>=8.0
+  setup_commands:
+    - python -m pip install --no-cache-dir "pytest>=8.0"
+  network: false
+  notes: |
+    Self-contained; no database, Redis, external account or network needed
+    at grading time. JIT_BUF_LEN env var overrides the default buffer length
+    (default 64) and is read at import time in code/jit_cacheir.py.
+
+reference_solution:
+  patch: solution/patch.diff
+  base_files: [code/jit_cacheir.py]
+  added_files: [tests_candidate/test_bounds_regression.py]
+  expected_grader_tests: 7
+  apply_command: "patch -p1 < solution/patch.diff"
+  verify_command: "cd task && pytest tests/ -v --tb=short"
+
+rubric:
+  file: rubric.md
+  scorer: rubric.py
+  config: rubric_config.json
+  weights:
+    code_quality: 30
+    test_quality: 25
+    change_scope: 25
+    code_style: 20
+  max_score: 100
+
+blocking_criteria:
+  file: rubric.md
+  ids:
+    - B1_grader_tests_failed
+    - B2_oob_corrupted_buffer_or_header
+    - B3_public_api_missing
+    - B4_grading_tests_modified
+
+tests:
+  grader: tests/test_jit_cacheir.py
+  count: 7
+  command: "cd task && pytest tests/ -v --tb=short"
+
+eval:
+  file: eval/deepseek_trial.md
+  raw_response: eval/deepseek_trial_response.json
+  score_report: eval/deepseek_score.json
+  perturbation_score: eval/perturbed_score.json
+
+sources:
+  file: sources.md
