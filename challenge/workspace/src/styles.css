@@ -1,0 +1,80 @@
+/* 初始 workspace 样式：仅有桌面态，缺少 <=767px 的响应式适配。 */
+:root {
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: #1c2433;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f4f6fb;
+}
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 260px;
+  flex: 0 0 260px;
+  background: #fff;
+  border-right: 1px solid #d9e0ea;
+  padding: 16px 12px;
+}
+
+.sidebar h2 {
+  font-size: 13px;
+  color: #5f6b7d;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar li {
+  padding: 8px 4px;
+  font-size: 14px;
+}
+
+.content {
+  flex: 1 0 520px;
+  padding: 20px;
+}
+
+.topbar h1 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #d9e0ea;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.panel ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.panel li {
+  padding: 10px 0;
+  border-bottom: 1px solid #eef1f6;
+}
+
+.error {
+  color: #b42318;
+}
+
+.muted {
+  color: #5f6b7d;
+}
