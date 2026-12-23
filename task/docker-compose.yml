@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:14.15-alpine
+    environment:
+      POSTGRES_USER: emr
+      POSTGRES_PASSWORD: emr_local_only
+      POSTGRES_DB: emr
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U emr -d emr"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  emr-task:
+    build:
+      context: ..
+      dockerfile: task/environment/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      EMR_DATABASE_URL: postgresql+psycopg://emr:emr_local_only@postgres:5432/emr
+      EMR_HOST: 0.0.0.0
+      EMR_PORT: "8000"
+      EMR_CACHE_TTL_SECONDS: "30"
+      EMR_CACHE_MAX_ENTRIES: "1024"
+      EMR_BATCH_CHUNK_SIZE: "500"
+    ports:
+      - "8000:8000"

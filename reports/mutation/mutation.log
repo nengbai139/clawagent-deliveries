@@ -1,0 +1,23 @@
+M01 算术运算符替换    reference/solution/query_path.py:106 KILLED FAILED task/tests/test_query_path.py::test_record_observation_updates_summary_and_last_ts
+M02 条件分支替换     reference/solution/query_path.py:108 KILLED FAILED task/tests/test_query_path.py::test_record_observation_updates_summary_and_last_ts
+M03 排序方向反转     reference/solution/query_path.py:67 KILLED FAILED task/tests/test_query_path.py::test_detail_returns_bounded_sorted_recent_observations
+M04 算术运算符替换    reference/solution/query_path.py:135 KILLED FAILED task/tests/test_query_path.py::test_refresh_all_summaries_repairs_drifted_columns
+M05 步长边界替换     reference/solution/query_path.py:45 KILLED FAILED task/tests/test_query_path.py::test_batch_summaries_chunking_bounds_parameters
+M06 常量替换       reference/solution/query_path.py:36 KILLED FAILED task/tests/test_query_path.py::test_batch_summaries_single_query_and_missing_ids
+M07 边界加一       reference/solution/query_path.py:69 KILLED FAILED task/tests/test_query_path.py::test_detail_returns_bounded_sorted_recent_observations
+M08 返回值替换      reference/solution/query_path.py:112 KILLED FAILED task/tests/test_query_path.py::test_record_observation_updates_summary_and_last_ts
+M09 比较运算符替换    reference/solution/cache_layer.py:45 KILLED FAILED task/tests/test_cache_layer.py::test_cache_hit_miss_and_exact_ttl_boundary
+M10 语句删除       reference/solution/cache_layer.py:50 KILLED FAILED task/tests/test_cache_layer.py::test_cache_hit_miss_and_exact_ttl_boundary
+M11 过期时间替换     reference/solution/cache_layer.py:56 KILLED FAILED task/tests/test_cache_layer.py::test_cache_hit_miss_and_exact_ttl_boundary
+M12 LRU 淘汰方向反转 reference/solution/cache_layer.py:59 KILLED FAILED task/tests/test_cache_layer.py::test_cache_lru_eviction_bounds_capacity
+M13 比较运算符替换    reference/solution/cache_layer.py:54 KILLED FAILED task/tests/test_cache_layer.py::test_cache_ttl_zero_disables_caching
+M14 语句删除       reference/solution/cache_layer.py:63 KILLED FAILED task/tests/test_cache_layer.py::test_cache_invalidate_and_clear - Asse...
+M15 语句删除       reference/solution/cache_layer.py:49 KILLED FAILED task/tests/test_cache_layer.py::test_cache_lru_eviction_bounds_capacity
+M16 语句删除       reference/solution/api.py:69 KILLED FAILED task/tests/test_api.py::test_summary_cache_hit_avoids_db_and_write_invalidates
+M17 语句删除       reference/solution/api.py:116 KILLED FAILED task/tests/test_api.py::test_post_observation_201_and_summary_updated
+M18 异常分支替换     reference/solution/api.py:68 KILLED FAILED task/tests/test_api.py::test_health_and_unknown_patient_404 - fastapi....
+M19 状态码替换      reference/solution/api.py:119 KILLED FAILED task/tests/test_api.py::test_post_observation_201_and_summary_updated
+M20 键名偏移替换     reference/solution/api.py:94 KILLED FAILED task/tests/test_api.py::test_batch_endpoint_returns_items_and_missing
+M21 漏项列表清空     reference/solution/api.py:95 KILLED FAILED task/tests/test_api.py::test_batch_endpoint_returns_items_and_missing
+M22 缓存键冲突      reference/solution/api.py:53 KILLED FAILED task/tests/test_api.py::test_summary_and_detail_cache_keys_do_not_collide
+Mutation score: 22/22 = 100.0% (threshold 70%) -> PASS

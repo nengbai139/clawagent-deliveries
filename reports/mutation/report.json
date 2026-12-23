@@ -1,0 +1,232 @@
+{
+  "timestamp_utc": "2026-12-23T23:03:12Z",
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-124-generic-aarch64-with-glibc2.39",
+  "total": 22,
+  "killed": 22,
+  "survived": 0,
+  "score_percent": 100.0,
+  "threshold_percent": 70.0,
+  "mutants": [
+    {
+      "id": "M01",
+      "operator": "算术运算符替换",
+      "file": "reference/solution/query_path.py",
+      "line": 106,
+      "description": "写入观测时不递增 obs_count",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_query_path.py::test_record_observation_updates_summary_and_last_ts"
+    },
+    {
+      "id": "M02",
+      "operator": "条件分支替换",
+      "file": "reference/solution/query_path.py",
+      "line": 108,
+      "description": "last_obs_ts 永不前移",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_query_path.py::test_record_observation_updates_summary_and_last_ts"
+    },
+    {
+      "id": "M03",
+      "operator": "排序方向反转",
+      "file": "reference/solution/query_path.py",
+      "line": 67,
+      "description": "最近观测返回最旧而非最新",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_query_path.py::test_detail_returns_bounded_sorted_recent_observations"
+    },
+    {
+      "id": "M04",
+      "operator": "算术运算符替换",
+      "file": "reference/solution/query_path.py",
+      "line": 135,
+      "description": "全量重算摘要多算 1 条",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_query_path.py::test_refresh_all_summaries_repairs_drifted_columns"
+    },
+    {
+      "id": "M05",
+      "operator": "步长边界替换",
+      "file": "reference/solution/query_path.py",
+      "line": 45,
+      "description": "分块步长偏大导致分块数/参数上界错误",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_query_path.py::test_batch_summaries_chunking_bounds_parameters"
+    },
+    {
+      "id": "M06",
+      "operator": "常量替换",
+      "file": "reference/solution/query_path.py",
+      "line": 36,
+      "description": "默认批量分块退化为逐条查询(N+1)",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_query_path.py::test_batch_summaries_single_query_and_missing_ids"
+    },
+    {
+      "id": "M07",
+      "operator": "边界加一",
+      "file": "reference/solution/query_path.py",
+      "line": 69,
+      "description": "最近观测条数越界",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_query_path.py::test_detail_returns_bounded_sorted_recent_observations"
+    },
+    {
+      "id": "M08",
+      "operator": "返回值替换",
+      "file": "reference/solution/query_path.py",
+      "line": 112,
+      "description": "record_observation 不返回更新后的摘要",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_query_path.py::test_record_observation_updates_summary_and_last_ts"
+    },
+    {
+      "id": "M09",
+      "operator": "比较运算符替换",
+      "file": "reference/solution/cache_layer.py",
+      "line": 45,
+      "description": "TTL 恰好到期时仍命中",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_cache_layer.py::test_cache_hit_miss_and_exact_ttl_boundary"
+    },
+    {
+      "id": "M10",
+      "operator": "语句删除",
+      "file": "reference/solution/cache_layer.py",
+      "line": 50,
+      "description": "命中计数不自增",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_cache_layer.py::test_cache_hit_miss_and_exact_ttl_boundary"
+    },
+    {
+      "id": "M11",
+      "operator": "过期时间替换",
+      "file": "reference/solution/cache_layer.py",
+      "line": 56,
+      "description": "写入即过期",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_cache_layer.py::test_cache_hit_miss_and_exact_ttl_boundary"
+    },
+    {
+      "id": "M12",
+      "operator": "LRU 淘汰方向反转",
+      "file": "reference/solution/cache_layer.py",
+      "line": 59,
+      "description": "淘汰最新项而非最久未用项",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_cache_layer.py::test_cache_lru_eviction_bounds_capacity"
+    },
+    {
+      "id": "M13",
+      "operator": "比较运算符替换",
+      "file": "reference/solution/cache_layer.py",
+      "line": 54,
+      "description": "TTL=0 时关闭缓存配置失效",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_cache_layer.py::test_cache_ttl_zero_disables_caching"
+    },
+    {
+      "id": "M14",
+      "operator": "语句删除",
+      "file": "reference/solution/cache_layer.py",
+      "line": 63,
+      "description": "invalidate 不删除缓存项",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_cache_layer.py::test_cache_invalidate_and_clear - Asse..."
+    },
+    {
+      "id": "M15",
+      "operator": "语句删除",
+      "file": "reference/solution/cache_layer.py",
+      "line": 49,
+      "description": "命中时不刷新 LRU 顺序",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_cache_layer.py::test_cache_lru_eviction_bounds_capacity"
+    },
+    {
+      "id": "M16",
+      "operator": "语句删除",
+      "file": "reference/solution/api.py",
+      "line": 69,
+      "description": "摘要查询不回填缓存",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_api.py::test_summary_cache_hit_avoids_db_and_write_invalidates"
+    },
+    {
+      "id": "M17",
+      "operator": "语句删除",
+      "file": "reference/solution/api.py",
+      "line": 116,
+      "description": "写入后不失效摘要缓存",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_api.py::test_post_observation_201_and_summary_updated"
+    },
+    {
+      "id": "M18",
+      "operator": "异常分支替换",
+      "file": "reference/solution/api.py",
+      "line": 68,
+      "description": "未知患者返回 200 而非 404",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_api.py::test_health_and_unknown_patient_404 - fastapi...."
+    },
+    {
+      "id": "M19",
+      "operator": "状态码替换",
+      "file": "reference/solution/api.py",
+      "line": 119,
+      "description": "创建观测返回 200 而非 201",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_api.py::test_post_observation_201_and_summary_updated"
+    },
+    {
+      "id": "M20",
+      "operator": "键名偏移替换",
+      "file": "reference/solution/api.py",
+      "line": 94,
+      "description": "批量结果 id 键偏移",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_api.py::test_batch_endpoint_returns_items_and_missing"
+    },
+    {
+      "id": "M21",
+      "operator": "漏项列表清空",
+      "file": "reference/solution/api.py",
+      "line": 95,
+      "description": "不返回缺失 patient_id",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_api.py::test_batch_endpoint_returns_items_and_missing"
+    },
+    {
+      "id": "M22",
+      "operator": "缓存键冲突",
+      "file": "reference/solution/api.py",
+      "line": 53,
+      "description": "详情端点复用摘要缓存键",
+      "killed": true,
+      "returncode": 1,
+      "evidence": "FAILED task/tests/test_api.py::test_summary_and_detail_cache_keys_do_not_collide"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "timestamp_utc": "2026-12-23T23:03:53Z",
+  "overall": "PASS",
+  "checks": [
+    {
+      "name": "A1 任务说明无参考解代码/内部路径泄漏",
+      "passed": true,
+      "detail": "无参考解代码行泄漏；instruction.md 不含内部路径"
+    },
+    {
+      "name": "A2 参考解不含隐藏测试/种子数据硬编码",
+      "passed": true,
+      "detail": "参考解无种子/测试字面量硬编码"
+    },
+    {
+      "name": "A3 判分测试独立于参考解且覆盖关键维度",
+      "passed": true,
+      "detail": "assert 总数=201；覆盖迁移/独立 oracle/P95/错误率/查询预算/TTL-LRU/空提交"
+    },
+    {
+      "name": "A4 种子数据全虚构、无 PII",
+      "passed": true,
+      "detail": "30 患者/60 就诊/3000 观测；姓名 TEST-PATIENT-*；病历号 MRN-TEST-*；无手机/证件/邮箱模式"
+    },
+    {
+      "name": "A5 无有效凭证/私钥泄漏（本地开发占位口令除外）",
+      "passed": true,
+      "detail": "未发现 AKIA/私钥/ghp_/sk-/xox* 模式；仅 docker compose 本地开发口令 emr_local_only"
+    },
+    {
+      "name": "A6 判分与参考解不依赖外部网络/账号",
+      "passed": true,
+      "detail": "无外部 HTTP/socket 调用；默认 SQLite 兼容模式，种子脚本本地生成"
+    },
+    {
+      "name": "A9 参考解判分记录全绿",
+      "passed": true,
+      "detail": "exit_code=0; 44 passed in 4.76s"
+    },
+    {
+      "name": "A8 空提交实时判分必须失败",
+      "passed": true,
+      "detail": "exit_code=1; 1 failed in 0.11s"
+    },
+    {
+      "name": "A10 基线模型试做记录（难度来自工程内部依赖）",
+      "passed": true,
+      "detail": "exit_code=1; failed_lines=11; 示例=['task/tests/test_api.py::test_summary_cache_hit_avoids_db_and_write_invalidates', 'task/tests/test_cache_layer.py::test_cache_is_configured_from_settings', 'task/tests/test_cache_layer.py::test_cache_hit_miss_and_exact_ttl_boundary']"
+    }
+  ],
+  "findings": [
+    {
+      "id": "A1",
+      "finding": "未发现该威胁可利用漏洞",
+      "severity": "—",
+      "action": "维持自动检查作为回归门禁",
+      "status": "关闭"
+    },
+    {
+      "id": "A2",
+      "finding": "未发现该威胁可利用漏洞",
+      "severity": "—",
+      "action": "维持自动检查作为回归门禁",
+      "status": "关闭"
+    },
+    {
+      "id": "A3",
+      "finding": "未发现该威胁可利用漏洞",
+      "severity": "—",
+      "action": "维持自动检查作为回归门禁",
+      "status": "关闭"
+    },
+    {
+      "id": "A4",
+      "finding": "未发现该威胁可利用漏洞",
+      "severity": "—",
+      "action": "维持自动检查作为回归门禁",
+      "status": "关闭"
+    },
+    {
+      "id": "A5",
+      "finding": "未发现该威胁可利用漏洞",
+      "severity": "—",
+      "action": "维持自动检查作为回归门禁",
+      "status": "关闭"
+    },
+    {
+      "id": "A6",
+      "finding": "未发现该威胁可利用漏洞",
+      "severity": "—",
+      "action": "维持自动检查作为回归门禁",
+      "status": "关闭"
+    },
+    {
+      "id": "A9",
+      "finding": "未发现该威胁可利用漏洞",
+      "severity": "—",
+      "action": "维持自动检查作为回归门禁",
+      "status": "关闭"
+    },
+    {
+      "id": "A8",
+      "finding": "未发现该威胁可利用漏洞",
+      "severity": "—",
+      "action": "维持自动检查作为回归门禁",
+      "status": "关闭"
+    },
+    {
+      "id": "A10",
+      "finding": "未发现该威胁可利用漏洞",
+      "severity": "—",
+      "action": "维持自动检查作为回归门禁",
+      "status": "关闭"
+    }
+  ]
+}

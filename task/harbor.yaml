@@ -1,0 +1,30 @@
+name: emr-performance-capacity
+order_id: 17042
+version: 2026.12.23
+title: "医疗 EMR·性能与容量工程"
+format: harbor
+instruction: task/instruction.md
+task_readme: task/README.md
+environment:
+  dockerfile: task/environment/Dockerfile
+  compose: task/docker-compose.yml
+  requirements: task/requirements.txt
+migrations:
+  directory: task/migrations
+  init: task/migrations/001_init.sql
+  seed: task/migrations/002_seed.sql
+  runner: task/migrations/runner.py
+solution:
+  directory: reference/solution
+tests:
+  directory: task/tests
+  grade_command: "python scripts/grade.py --submission reference"
+  empty_submission_command: "python scripts/grade.py --submission empty"
+reports:
+  mutation: reports/mutation/report.md
+  milestones: reports/milestones.md
+  audit: reports/audit/anti_cheat_audit.md
+  baseline_trial: reports/audit/baseline_attempt/trial.md
+  performance: reports/perf/benchmark.md
+  licenses: reports/licenses/dependency_licenses.md
+licenses: LICENSES.md
