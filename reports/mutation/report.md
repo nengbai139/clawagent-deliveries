@@ -1,6 +1,6 @@
 # 变异测试报告
 
-- 生成时间（UTC）：2026-12-23T22:29:11Z
+- 生成时间（UTC）：2026-12-23T23:03:45Z
 - 命令：`.venv/bin/python scripts/mutation_check.py | tee reports/mutation/mutation.log`
 - 环境：Python 3.12.3 / Linux-6.8.0-124-generic-aarch64-with-glibc2.39
 - 被测代码：`reference/solution/`（5 个文件）

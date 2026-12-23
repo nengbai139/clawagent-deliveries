@@ -139,6 +139,13 @@ def _sql_literal(value: object) -> str:
     return f"'{text}'"
 
 
+def _display_path(path: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -147,17 +154,18 @@ def main() -> int:
 
     content = build_seed_sql()
     digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
+    shown = _display_path(args.out)
     if args.check:
         current = args.out.read_text(encoding="utf-8")
         if current != content:
-            print(f"SEED DRIFT: {args.out} 与生成器输出不一致 sha256={digest}")
+            print(f"SEED DRIFT: {shown} 与生成器输出不一致 sha256={digest}")
             return 1
-        print(f"SEED OK: {args.out} sha256={digest} bytes={len(content.encode('utf-8'))}")
+        print(f"SEED OK: {shown} sha256={digest} bytes={len(content.encode('utf-8'))}")
         return 0
 
     args.out.write_text(content, encoding="utf-8")
     print(
-        f"wrote {args.out} patients={PATIENT_COUNT} "
+        f"wrote {shown} patients={PATIENT_COUNT} "
         f"encounters={PATIENT_COUNT * ENCOUNTERS_PER_PATIENT} "
         f"observations={PATIENT_COUNT * ENCOUNTERS_PER_PATIENT * OBSERVATIONS_PER_ENCOUNTER} "
         f"sha256={digest}"

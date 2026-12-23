@@ -7,7 +7,7 @@
 | 本单原创（订单 17042） | `task/`、`reference/solution/`、`task/tests/`、`scripts/`、`reports/`、`docs/orders/17042.md` | MIT | 是 | 是 | [task/LICENSE](task/LICENSE) |
 
 - 以上代码与文档全部为本单原创，未拷贝任何第三方源码或题目答案；参考解为独立编写的 SQL/缓存/API 实现。
-- 种子数据（`task/migrations/002_seed.sql`）由 `scripts/generate_seed.py` 使用固定随机种子 `20261223` 确定性生成，全部为虚构值：`TEST-PATIENT-NNN` / `MRN-TEST-NNNN`，不含真实姓名、手机号、证件号、病历号或任何生产数据。生成方式与校验命令：`python scripts/generate_seed.py --check`。
+- 种子数据（`task/migrations/002_seed.sql`）由 `scripts/generate_seed.py` 使用固定随机种子 `20261223` 确定性生成，全部为虚构值：`TEST-PATIENT-NNN` / `MRN-TEST-NNNN`，不含真实姓名、手机号、证件号、病历号或任何生产数据。生成方式与校验命令：`.venv/bin/python scripts/generate_seed.py --check`。
 
 ## 2. 运行时与测试依赖（通过 pip 从 PyPI 安装，未拷贝源码入库）
 
