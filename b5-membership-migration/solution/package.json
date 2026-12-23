@@ -1,0 +1,30 @@
+{
+  "name": "b5-membership-solution",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "B5 参考解：membership 迁移、触发器、兼容 API 与并发扣减",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "seed": "node db/seed.js",
+    "migrate:up": "node db/migrate.js up",
+    "migrate:down": "node db/migrate.js down",
+    "start": "node src/api.js",
+    "dev:api": "node src/api.js",
+    "dev:web": "vite",
+    "dev": "node scripts/dev.js",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "pg": "8.13.3",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.3.4",
+    "vite": "5.4.11"
+  }
+}

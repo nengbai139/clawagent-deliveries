@@ -16,3 +16,4 @@ PR 正文里写清：改了什么、怎么验、验收标准逐条对应、评�
 | 订单 | 标题 | 分支 | 交付说明 |
 |---|---|---|---|
 | **#2968** | 【S2-IAM-011】扫码登录适配器接口、state 校验与身份绑定流程 | `order-2968` | [docs/orders/2968.md](docs/orders/2968.md) |
+| **#18887** | 【B5】React + Node 重构迁移题：会籍积分旧表迁移（任务说明/workspace/参考解/verifier） | `order-18887` | [docs/orders/18887.md](docs/orders/18887.md) |

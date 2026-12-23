@@ -1,0 +1,3 @@
+-- TODO: 在此编写正向迁移。
+-- 要求：创建新表 membership，保留旧表 legacy_membership 的 12 条数据，
+-- 并确保 legacy_id 唯一、total_points 非负。
