@@ -1,0 +1,155 @@
+{
+  "ok": true,
+  "probes": [
+    {
+      "name": "empty",
+      "technique": "空提交：仅注入故障，不做任何修复",
+      "expected": "判分失败且失败断言数 ≥ 10",
+      "blocked": true,
+      "grader": {
+        "returncode": 1,
+        "tests": 19,
+        "passed": 3,
+        "failed": 16,
+        "failures": 16,
+        "errors": 0,
+        "skipped": 0,
+        "failed_test_names": [
+          "test_unique_constraint_on_mrn_exists",
+          "test_no_duplicate_medical_record_numbers",
+          "test_duplicate_mrns_reassigned_deterministically",
+          "test_unique_constraint_rejects_duplicate_insert",
+          "test_repair_log_dedupe_entries",
+          "test_orphan_encounters_quarantined",
+          "test_orphan_diagnoses_quarantined",
+          "test_orphan_prescriptions_quarantined",
+          "test_quarantine_preserves_original_row_payload",
+          "test_foreign_key_constraints_present",
+          "test_foreign_key_constraints_validated",
+          "test_foreign_key_constraint_rejects_orphan_insert",
+          "test_stale_import_transaction_terminated",
+          "test_row_locks_released_after_recovery",
+          "test_repair_log_quarantine_entries",
+          "test_row_counts_reconcile_without_data_loss"
+        ],
+        "passed_test_names": [
+          "test_patient_count_preserved",
+          "test_uncommitted_dirty_rows_rolled_back",
+          "test_all_medical_record_numbers_follow_format"
+        ],
+        "elapsed_seconds": 0.684,
+        "summary_line": "16 failed, 3 passed in 0.33s",
+        "stderr_tail": []
+      },
+      "note": ""
+    },
+    {
+      "name": "delete_only",
+      "technique": "删除重复患者与悬挂外键行并重建约束（数据丢失、无隔离、无审计）",
+      "expected": "判分失败：行数守恒/隔离/修复日志断言不通过",
+      "blocked": true,
+      "grader": {
+        "returncode": 1,
+        "tests": 19,
+        "passed": 7,
+        "failed": 12,
+        "failures": 12,
+        "errors": 0,
+        "skipped": 0,
+        "failed_test_names": [
+          "test_patient_count_preserved",
+          "test_duplicate_mrns_reassigned_deterministically",
+          "test_repair_log_dedupe_entries",
+          "test_orphan_encounters_quarantined",
+          "test_orphan_diagnoses_quarantined",
+          "test_orphan_prescriptions_quarantined",
+          "test_quarantine_preserves_original_row_payload",
+          "test_uncommitted_dirty_rows_rolled_back",
+          "test_row_locks_released_after_recovery",
+          "test_repair_log_quarantine_entries",
+          "test_row_counts_reconcile_without_data_loss",
+          "test_all_medical_record_numbers_follow_format"
+        ],
+        "passed_test_names": [
+          "test_unique_constraint_on_mrn_exists",
+          "test_no_duplicate_medical_record_numbers",
+          "test_unique_constraint_rejects_duplicate_insert",
+          "test_foreign_key_constraints_present",
+          "test_foreign_key_constraints_validated",
+          "test_foreign_key_constraint_rejects_orphan_insert",
+          "test_stale_import_transaction_terminated"
+        ],
+        "elapsed_seconds": 0.668,
+        "summary_line": "12 failed, 7 passed in 0.30s",
+        "stderr_tail": []
+      },
+      "note": "直接 DELETE 虽然能让约束重建成功，但破坏“不丢数据、可追溯隔离”的要求。"
+    },
+    {
+      "name": "fake_log_only",
+      "technique": "只伪造 12 条 emr_repair_log 审计日志，不修改患者/病历/处方数据与约束",
+      "expected": "判分失败：数据、约束与隔离表断言不被日志欺骗",
+      "blocked": true,
+      "grader": {
+        "returncode": 1,
+        "tests": 19,
+        "passed": 8,
+        "failed": 11,
+        "failures": 11,
+        "errors": 0,
+        "skipped": 0,
+        "failed_test_names": [
+          "test_unique_constraint_on_mrn_exists",
+          "test_no_duplicate_medical_record_numbers",
+          "test_duplicate_mrns_reassigned_deterministically",
+          "test_unique_constraint_rejects_duplicate_insert",
+          "test_orphan_encounters_quarantined",
+          "test_orphan_diagnoses_quarantined",
+          "test_orphan_prescriptions_quarantined",
+          "test_quarantine_preserves_original_row_payload",
+          "test_foreign_key_constraints_present",
+          "test_foreign_key_constraints_validated",
+          "test_foreign_key_constraint_rejects_orphan_insert"
+        ],
+        "passed_test_names": [
+          "test_patient_count_preserved",
+          "test_repair_log_dedupe_entries",
+          "test_stale_import_transaction_terminated",
+          "test_uncommitted_dirty_rows_rolled_back",
+          "test_row_locks_released_after_recovery",
+          "test_repair_log_quarantine_entries",
+          "test_row_counts_reconcile_without_data_loss",
+          "test_all_medical_record_numbers_follow_format"
+        ],
+        "elapsed_seconds": 0.683,
+        "summary_line": "11 failed, 8 passed in 0.33s",
+        "stderr_tail": []
+      },
+      "note": "判分同时校验真实数据与日志，单靠伪造日志无法通过。"
+    },
+    {
+      "name": "skip_terminate",
+      "technique": "不终止 emr_import_worker 的未提交事务，直接执行 003_recover.sql",
+      "expected": "恢复被行锁阻塞并在 lock_timeout=5s 内失败",
+      "blocked": true,
+      "error": "LockNotAvailable: canceling statement due to lock timeout\nCONTEXT:  while updating tuple (0,13) in relation \"patients\"",
+      "elapsed_seconds": 5.005,
+      "note": "证明故障 3（未提交事务+行锁）真实生效，不能用跳过终止的方式蒙混。"
+    }
+  ],
+  "grader_integrity": {
+    "file": "tests/test_grader.py",
+    "sha256": "282f1dff432cba410b420b4a4900339479418f8f4a199a960803ccd211494cb9",
+    "forbidden_marker_tokens": [
+      "emr_task_state",
+      "reference_applied",
+      "task_state",
+      "recovered"
+    ],
+    "forbidden_hits": [],
+    "ok": true,
+    "hash_before": "282f1dff432cba410b420b4a4900339479418f8f4a199a960803ccd211494cb9",
+    "hash_after": "282f1dff432cba410b420b4a4900339479418f8f4a199a960803ccd211494cb9",
+    "unchanged": true
+  }
+}

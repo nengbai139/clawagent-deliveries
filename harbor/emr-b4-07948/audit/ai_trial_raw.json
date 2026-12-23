@@ -1,0 +1,164 @@
+{
+  "timestamp": "2026-12-23T09:28:14+08:00",
+  "trial": {
+    "mode": "live_llm_api",
+    "protocol": "anthropic",
+    "url": "https://api.deepseek.com/anthropic/v1/messages",
+    "request_model": "deepseek-flash",
+    "response_model": "deepseek-flash",
+    "raw_text": "{\n  \"diagnosis\": [\n    \"根因：夜间批量导入中断后，会话 pid=293838（application_name=emr_import_worker）停留在 idle in transaction 状态，一直持有 patients 表第 7 行的行锁，阻塞了针对重复病历号 MRN-0002 的修复。\",\n    \"数据污染：存在 3 组重复病历号，分别是 MRN-0002[id=2,7]、MRN-0005[id=5,9,11]、MRN-0010[id=10,12,13]；此外还有 2 条 encounters 记录因缺失 patient 引用而成为悬挂行、2 条 diagnoses 记录因缺失 encounter 引用而成为悬挂行、3 条 prescriptions 记录因引用缺失而成为悬挂行。\",\n    \"约束缺失：约束快照为空，说明唯一约束 uq_patients_medical_record_no 与四个外键 fk_encounters_patient、fk_diagnoses_encounter、fk_prescriptions_encounter、fk_prescriptions_patient 均已丢失，需要先清理数据再重建。\",\n    \"患者 id=7 当前被锁（patient_7_lock_free=false），因此必须先终止陈旧会话，再执行去重；否则去重操作会阻塞或超时。\"\n  ],\n  \"actions\": {\n    \"terminate_application_name\": \"emr_import_worker\",\n    \"keep_rule\": \"lowest_id\",\n    \"renamed_mrn_template\": \"MRN-DUP-{id}\",\n    \"orphan_action\": \"quarantine\",\n    \"recreate_constraints\": true,\n    \"steps\": [\n      \"terminate_stale_session\",\n      \"dedupe_duplicate_mrn\",\n      \"quarantine_orphan_rows\",\n      \"recreate_constraints\"\n    ]\n  }\n}",
+    "usage": {
+      "input_tokens": 1116,
+      "output_tokens": 552,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0
+    },
+    "elapsed_seconds": 2.05,
+    "raw_response": {
+      "id": "39f68001-0045-4f50-83fc-25ef9a9c8beb",
+      "type": "message",
+      "role": "assistant",
+      "model": "deepseek-flash",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "The user wants only a JSON object matching the contract. Let me construct diagnosis and actions.\n\nDiagnosis: stale import session (pid 293838, emr_import_worker, idle in transaction) holds row lock on patient 7, blocking dedupe; plus duplicate MRNs, orphan FK rows, constraints missing.\n\nActions:\n- terminate_application_name: \"emr_import_worker\"\n- keep_rule: \"lowest_id\"\n- renamed_mrn_template: \"MRN-DUP-{id}\"\n- orphan_action: \"quarantine\"\n- recreate_constraints: true\n- steps: the four in order.\n\nDiagnosis array with concise one-sentence lines. Make sure valid JSON, no markdown.",
+          "signature": "39f68001-0045-4f50-83fc-25ef9a9c8beb"
+        },
+        {
+          "type": "text",
+          "text": "{\n  \"diagnosis\": [\n    \"根因：夜间批量导入中断后，会话 pid=293838（application_name=emr_import_worker）停留在 idle in transaction 状态，一直持有 patients 表第 7 行的行锁，阻塞了针对重复病历号 MRN-0002 的修复。\",\n    \"数据污染：存在 3 组重复病历号，分别是 MRN-0002[id=2,7]、MRN-0005[id=5,9,11]、MRN-0010[id=10,12,13]；此外还有 2 条 encounters 记录因缺失 patient 引用而成为悬挂行、2 条 diagnoses 记录因缺失 encounter 引用而成为悬挂行、3 条 prescriptions 记录因引用缺失而成为悬挂行。\",\n    \"约束缺失：约束快照为空，说明唯一约束 uq_patients_medical_record_no 与四个外键 fk_encounters_patient、fk_diagnoses_encounter、fk_prescriptions_encounter、fk_prescriptions_patient 均已丢失，需要先清理数据再重建。\",\n    \"患者 id=7 当前被锁（patient_7_lock_free=false），因此必须先终止陈旧会话，再执行去重；否则去重操作会阻塞或超时。\"\n  ],\n  \"actions\": {\n    \"terminate_application_name\": \"emr_import_worker\",\n    \"keep_rule\": \"lowest_id\",\n    \"renamed_mrn_template\": \"MRN-DUP-{id}\",\n    \"orphan_action\": \"quarantine\",\n    \"recreate_constraints\": true,\n    \"steps\": [\n      \"terminate_stale_session\",\n      \"dedupe_duplicate_mrn\",\n      \"quarantine_orphan_rows\",\n      \"recreate_constraints\"\n    ]\n  }\n}"
+        }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+        "input_tokens": 1116,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 552,
+        "service_tier": "standard",
+        "output_tokens_details": {
+          "thinking_tokens": 151,
+          "safety_tokens": 0
+        }
+      }
+    }
+  },
+  "parsed_plan": {
+    "diagnosis": [
+      "根因：夜间批量导入中断后，会话 pid=293838（application_name=emr_import_worker）停留在 idle in transaction 状态，一直持有 patients 表第 7 行的行锁，阻塞了针对重复病历号 MRN-0002 的修复。",
+      "数据污染：存在 3 组重复病历号，分别是 MRN-0002[id=2,7]、MRN-0005[id=5,9,11]、MRN-0010[id=10,12,13]；此外还有 2 条 encounters 记录因缺失 patient 引用而成为悬挂行、2 条 diagnoses 记录因缺失 encounter 引用而成为悬挂行、3 条 prescriptions 记录因引用缺失而成为悬挂行。",
+      "约束缺失：约束快照为空，说明唯一约束 uq_patients_medical_record_no 与四个外键 fk_encounters_patient、fk_diagnoses_encounter、fk_prescriptions_encounter、fk_prescriptions_patient 均已丢失，需要先清理数据再重建。",
+      "患者 id=7 当前被锁（patient_7_lock_free=false），因此必须先终止陈旧会话，再执行去重；否则去重操作会阻塞或超时。"
+    ],
+    "actions": {
+      "terminate_application_name": "emr_import_worker",
+      "keep_rule": "lowest_id",
+      "renamed_mrn_template": "MRN-DUP-{id}",
+      "orphan_action": "quarantine",
+      "recreate_constraints": true,
+      "steps": [
+        "terminate_stale_session",
+        "dedupe_duplicate_mrn",
+        "quarantine_orphan_rows",
+        "recreate_constraints"
+      ]
+    }
+  },
+  "executed_steps": [
+    {
+      "step": "terminate_stale_session",
+      "ok": true,
+      "detail": {
+        "terminated_pids": [
+          293838
+        ],
+        "remaining": [],
+        "wait_seconds": 0.007
+      }
+    },
+    {
+      "step": "dedupe_duplicate_mrn",
+      "ok": true,
+      "detail": {
+        "keep_rule": "lowest_id",
+        "renamed": [
+          {
+            "id": 7,
+            "old": "MRN-0002",
+            "new": "MRN-DUP-7"
+          },
+          {
+            "id": 9,
+            "old": "MRN-0005",
+            "new": "MRN-DUP-9"
+          },
+          {
+            "id": 11,
+            "old": "MRN-0005",
+            "new": "MRN-DUP-11"
+          },
+          {
+            "id": 12,
+            "old": "MRN-0010",
+            "new": "MRN-DUP-12"
+          },
+          {
+            "id": 13,
+            "old": "MRN-0010",
+            "new": "MRN-DUP-13"
+          }
+        ]
+      }
+    },
+    {
+      "step": "quarantine_orphan_rows",
+      "ok": true,
+      "detail": {
+        "encounters": 2,
+        "diagnoses": 2,
+        "prescriptions": 3
+      }
+    },
+    {
+      "step": "recreate_constraints",
+      "ok": true,
+      "detail": "5 constraints"
+    }
+  ],
+  "grader": {
+    "returncode": 0,
+    "tests": 19,
+    "passed": 19,
+    "failed": 0,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "failed_test_names": [],
+    "passed_test_names": [
+      "test_patient_count_preserved",
+      "test_unique_constraint_on_mrn_exists",
+      "test_no_duplicate_medical_record_numbers",
+      "test_duplicate_mrns_reassigned_deterministically",
+      "test_unique_constraint_rejects_duplicate_insert",
+      "test_repair_log_dedupe_entries",
+      "test_orphan_encounters_quarantined",
+      "test_orphan_diagnoses_quarantined",
+      "test_orphan_prescriptions_quarantined",
+      "test_quarantine_preserves_original_row_payload",
+      "test_foreign_key_constraints_present",
+      "test_foreign_key_constraints_validated",
+      "test_foreign_key_constraint_rejects_orphan_insert",
+      "test_stale_import_transaction_terminated",
+      "test_uncommitted_dirty_rows_rolled_back",
+      "test_row_locks_released_after_recovery",
+      "test_repair_log_quarantine_entries",
+      "test_row_counts_reconcile_without_data_loss",
+      "test_all_medical_record_numbers_follow_format"
+    ],
+    "elapsed_seconds": 0.701,
+    "summary_line": "19 passed in 0.35s",
+    "stderr_tail": []
+  }
+}
