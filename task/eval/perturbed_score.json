@@ -1,0 +1,139 @@
+{
+  "candidate": "eval/perturbed_candidate",
+  "config_version": "1.0",
+  "weights": {
+    "code_quality": 30,
+    "test_quality": 25,
+    "change_scope": 25,
+    "code_style": 20
+  },
+  "dimensions": {
+    "code_quality": {
+      "earned": 30,
+      "max": 30,
+      "fraction": 1.0,
+      "checkpoints": {
+        "CQ1_direct_bounds": {
+          "weight": 10,
+          "passed": true
+        },
+        "CQ2_jit_bounds": {
+          "weight": 10,
+          "passed": true
+        },
+        "CQ3_guard_checks_end_and_code": {
+          "weight": 5,
+          "passed": true
+        },
+        "CQ4_shared_guard_called": {
+          "weight": 5,
+          "passed": true
+        }
+      },
+      "max_points": 30,
+      "points": 30.0
+    },
+    "test_quality": {
+      "earned": 0,
+      "max": 25,
+      "fraction": 0.0,
+      "checkpoints": {
+        "TQ1_candidate_tests_present": {
+          "weight": 5,
+          "passed": false
+        },
+        "TQ2_tests_pass_on_candidate": {
+          "weight": 10,
+          "passed": false
+        },
+        "TQ3_tests_fail_on_baseline": {
+          "weight": 10,
+          "passed": false
+        }
+      },
+      "detail": {
+        "present": false,
+        "passed_on_candidate": false,
+        "failed_on_baseline": false
+      },
+      "max_points": 25,
+      "points": 0.0
+    },
+    "change_scope": {
+      "earned": 10,
+      "max": 25,
+      "fraction": 0.4,
+      "changed_lines": 32,
+      "allowed_max_lines": 12,
+      "disallowed_files": [],
+      "checkpoints": {
+        "CS1_minimal_diff": {
+          "weight": 15,
+          "passed": false
+        },
+        "CS2_allowed_paths_only": {
+          "weight": 10,
+          "passed": true
+        }
+      },
+      "max_points": 25,
+      "points": 10.0
+    },
+    "code_style": {
+      "earned": 5,
+      "max": 20,
+      "fraction": 0.25,
+      "max_line_length": 225,
+      "checkpoints": {
+        "ST1_compiles": {
+          "weight": 5,
+          "passed": true
+        },
+        "ST2_public_api_typed_documented": {
+          "weight": 5,
+          "passed": false
+        },
+        "ST3_no_debug_markers": {
+          "weight": 5,
+          "passed": false
+        },
+        "ST4_line_length": {
+          "weight": 5,
+          "passed": false
+        }
+      },
+      "max_points": 20,
+      "points": 5.0
+    }
+  },
+  "raw_total": 45.0,
+  "blocked": false,
+  "blocking_failures": [],
+  "final_score": 45.0,
+  "probe": {
+    "error_code_expected": "E_OUT_OF_BOUNDS",
+    "direct_rejected": true,
+    "direct_header_ok": true,
+    "direct_buffer_clean": true,
+    "jit_rejected": true,
+    "jit_header_ok": true,
+    "jit_buffer_clean": true
+  },
+  "grader": {
+    "returncode": 0,
+    "counts": {
+      "passed": 7,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "output_tail": [
+      "7 passed in 0.01s"
+    ]
+  },
+  "candidate_tests": {
+    "present": false,
+    "passed_on_candidate": false,
+    "failed_on_baseline": false
+  }
+}

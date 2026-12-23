@@ -1,0 +1,24 @@
+{
+  "version": "1.0",
+  "scale": 100,
+  "weights": {
+    "code_quality": 30,
+    "test_quality": 25,
+    "change_scope": 25,
+    "code_style": 20
+  },
+  "change_scope": {
+    "max_changed_lines": 12,
+    "allowed_files": ["code/jit_cacheir.py", "code/__init__.py"],
+    "allowed_prefixes": ["tests_candidate/"]
+  },
+  "code_style": {
+    "max_line_length": 100,
+    "required_public_functions": ["patch_guard", "emit_store", "compile_block"]
+  },
+  "grading": {
+    "expected_grader_tests": 7,
+    "expected_error_code": "E_OUT_OF_BOUNDS",
+    "buf_len_probe": 64
+  }
+}

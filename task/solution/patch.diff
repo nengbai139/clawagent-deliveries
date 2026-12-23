@@ -1,0 +1,46 @@
+--- a/code/jit_cacheir.py
++++ b/code/jit_cacheir.py
+@@ -82,8 +82,13 @@
+         )
+     if offset < 0 or offset >= cache.buf_len:
+         raise JitSecurityError(
+-            ERR_OFFSET_INVALID,
++            ERR_OUT_OF_BOUNDS,
+             f"offset {offset} out of range [0, {cache.buf_len})",
++        )
++    if offset + size > cache.buf_len:
++        raise JitSecurityError(
++            ERR_OUT_OF_BOUNDS,
++            f"store [{offset}, {offset + size}) exceeds buffer length {cache.buf_len}",
+         )
+ 
+ 
+--- /dev/null
++++ b/tests_candidate/test_bounds_regression.py
+@@ -0,0 +1,26 @@
++"""Reference-solution regression tests for the end-bound guard."""
++
++from __future__ import annotations
++
++import pytest
++
++from code.jit_cacheir import (
++    ERR_OUT_OF_BOUNDS,
++    GUARD_MAGIC,
++    JitCache,
++    JitSecurityError,
++    compile_block,
++    emit_store,
++)
++
++
++def test_direct_and_jit_stores_do_not_overrun_header() -> None:
++    for path in ("direct", "jit"):
++        cache = JitCache(64)
++        with pytest.raises(JitSecurityError) as excinfo:
++            if path == "direct":
++                emit_store(cache, 60, 8, 0xDEADBEEF)
++            else:
++                compile_block(cache, [("store", 60, 8, 0xDEADBEEF)])()
++        assert excinfo.value.code == ERR_OUT_OF_BOUNDS
++        assert cache.header_bytes() == GUARD_MAGIC
