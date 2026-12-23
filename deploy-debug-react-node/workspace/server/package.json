@@ -1,0 +1,17 @@
+{
+  "name": "deploy-debug-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "订单会话 API（Express 4），供部署排障题使用",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node app.js"
+  },
+  "dependencies": {
+    "express": "4.21.2"
+  },
+  "engines": {
+    "node": ">=18.17"
+  }
+}

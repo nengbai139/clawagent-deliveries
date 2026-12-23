@@ -1,0 +1,21 @@
+diff -ruN a/server/app.js b/server/app.js
+--- a/server/app.js	2026-12-23 10:36:12.417434124 +0800
++++ b/server/app.js	2026-12-23 10:36:59.814058234 +0800
+@@ -19,14 +19,13 @@
+     res.json({ status: 'ok', service: 'deploy-debug-server' });
+   });
+ 
+-  // BUG（部署缺陷 #1）：SPA 兜底路由注册在 API 路由之前，
+-  // 所有 GET 请求（含 /api/sessions）都会先被这里拦截。
++  // 修复：API 路由必须先于 SPA 兜底路由挂载，否则 /api/* 会被兜底拦截。
++  app.use('/api/sessions', sessionsRouter);
++
+   app.get('*', (_req, res) => {
+     res.status(200).type('html').send(FALLBACK_HTML);
+   });
+ 
+-  app.use('/api/sessions', sessionsRouter);
+-
+   return app;
+ }
+ 

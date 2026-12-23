@@ -1,0 +1,59 @@
+diff -ruN a/client/src/api/client.js b/client/src/api/client.js
+--- a/client/src/api/client.js	1970-01-01 08:00:00.000000000 +0800
++++ b/client/src/api/client.js	2026-12-23 10:36:59.814058234 +0800
+@@ -0,0 +1,10 @@
++import axios from 'axios';
++
++// 统一 API 客户端：请求经同源 `/api` 前缀走 nginx 反向代理，
++// 不再按前端页面 origin 拼接。
++const api = axios.create({
++  baseURL: '/api',
++  timeout: 10000,
++});
++
++export default api;
+diff -ruN a/client/src/pages/SessionDetail.jsx b/client/src/pages/SessionDetail.jsx
+--- a/client/src/pages/SessionDetail.jsx	2026-12-23 10:36:24.254090509 +0800
++++ b/client/src/pages/SessionDetail.jsx	2026-12-23 10:36:59.814058234 +0800
+@@ -1,15 +1,13 @@
+ import { useEffect, useState } from 'react';
+-import axios from 'axios';
+-
+-// 同部署缺陷 #3：详情请求同样缺少 `/api` 前缀。
++import api from '../api/client';
+ export default function SessionDetail({ id }) {
+   const [session, setSession] = useState(null);
+   const [error, setError] = useState('');
+ 
+   useEffect(() => {
+     let cancelled = false;
+-    axios
+-      .get(`/sessions/${encodeURIComponent(id)}`, { timeout: 10000 })
++    api
++      .get(`/sessions/${encodeURIComponent(id)}`)
+       .then((res) => {
+         if (!cancelled) setSession(res.data);
+       })
+diff -ruN a/client/src/pages/SessionsPage.jsx b/client/src/pages/SessionsPage.jsx
+--- a/client/src/pages/SessionsPage.jsx	2026-12-23 10:36:23.379115909 +0800
++++ b/client/src/pages/SessionsPage.jsx	2026-12-23 10:36:59.814058234 +0800
+@@ -1,16 +1,13 @@
+ import { useEffect, useState } from 'react';
+-import axios from 'axios';
+-
+-// 部署缺陷 #3（前端）：请求没有统一的 API 前缀，
+-// `/sessions` 会按当前页面 origin（Vite 5173）拼接，得到 404。
++import api from '../api/client';
+ export default function SessionsPage() {
+   const [sessions, setSessions] = useState([]);
+   const [error, setError] = useState('');
+ 
+   useEffect(() => {
+     let cancelled = false;
+-    axios
+-      .get('/sessions', { timeout: 10000 })
++    api
++      .get('/sessions')
+       .then((res) => {
+         if (!cancelled) setSessions(Array.isArray(res.data) ? res.data : []);
+       })
