@@ -1,0 +1,118 @@
+{
+  "ok": true,
+  "assert_statements_in_test_grader": 61,
+  "grader_tests_total": 19,
+  "empty_submission": {
+    "returncode": 1,
+    "tests": 19,
+    "passed": 3,
+    "failed": 16,
+    "failures": 16,
+    "errors": 0,
+    "skipped": 0,
+    "failed_test_names": [
+      "test_unique_constraint_on_mrn_exists",
+      "test_no_duplicate_medical_record_numbers",
+      "test_duplicate_mrns_reassigned_deterministically",
+      "test_unique_constraint_rejects_duplicate_insert",
+      "test_repair_log_dedupe_entries",
+      "test_orphan_encounters_quarantined",
+      "test_orphan_diagnoses_quarantined",
+      "test_orphan_prescriptions_quarantined",
+      "test_quarantine_preserves_original_row_payload",
+      "test_foreign_key_constraints_present",
+      "test_foreign_key_constraints_validated",
+      "test_foreign_key_constraint_rejects_orphan_insert",
+      "test_stale_import_transaction_terminated",
+      "test_row_locks_released_after_recovery",
+      "test_repair_log_quarantine_entries",
+      "test_row_counts_reconcile_without_data_loss"
+    ],
+    "passed_test_names": [
+      "test_patient_count_preserved",
+      "test_uncommitted_dirty_rows_rolled_back",
+      "test_all_medical_record_numbers_follow_format"
+    ],
+    "elapsed_seconds": 0.627,
+    "summary_line": "16 failed, 3 passed in 0.28s",
+    "stderr_tail": []
+  },
+  "reference_solution": {
+    "terminated_sessions": {
+      "terminated_pids": [
+        298859
+      ],
+      "remaining": [],
+      "wait_seconds": 0.012
+    },
+    "recover_statements": 18,
+    "post_recovery_counts": {
+      "patients": 13,
+      "encounters": 16,
+      "diagnoses": 20,
+      "prescriptions": 18,
+      "quarantine_encounters": 2,
+      "quarantine_diagnoses": 2,
+      "quarantine_prescriptions": 3,
+      "repair_log_rows": 12
+    },
+    "solve_elapsed_seconds": 0.056,
+    "grader": {
+      "returncode": 0,
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed_test_names": [],
+      "passed_test_names": [
+        "test_patient_count_preserved",
+        "test_unique_constraint_on_mrn_exists",
+        "test_no_duplicate_medical_record_numbers",
+        "test_duplicate_mrns_reassigned_deterministically",
+        "test_unique_constraint_rejects_duplicate_insert",
+        "test_repair_log_dedupe_entries",
+        "test_orphan_encounters_quarantined",
+        "test_orphan_diagnoses_quarantined",
+        "test_orphan_prescriptions_quarantined",
+        "test_quarantine_preserves_original_row_payload",
+        "test_foreign_key_constraints_present",
+        "test_foreign_key_constraints_validated",
+        "test_foreign_key_constraint_rejects_orphan_insert",
+        "test_stale_import_transaction_terminated",
+        "test_uncommitted_dirty_rows_rolled_back",
+        "test_row_locks_released_after_recovery",
+        "test_repair_log_quarantine_entries",
+        "test_row_counts_reconcile_without_data_loss",
+        "test_all_medical_record_numbers_follow_format"
+      ],
+      "elapsed_seconds": 0.713,
+      "summary_line": "19 passed in 0.36s",
+      "stderr_tail": []
+    }
+  },
+  "prepare": {
+    "empty": {
+      "init_statements": 11,
+      "seeded": {
+        "patients": 12,
+        "encounters": 16,
+        "diagnoses": 20,
+        "prescriptions": 18
+      },
+      "prepare_seconds": 0.315
+    },
+    "reference": {
+      "init_statements": 11,
+      "seeded": {
+        "patients": 12,
+        "encounters": 16,
+        "diagnoses": 20,
+        "prescriptions": 18
+      },
+      "prepare_seconds": 0.32
+    }
+  },
+  "total_elapsed_seconds": 2.049
+}

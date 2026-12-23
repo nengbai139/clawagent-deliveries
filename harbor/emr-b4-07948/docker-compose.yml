@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:14-alpine
+    environment:
+      POSTGRES_USER: emr
+      POSTGRES_PASSWORD: emr_local_only
+      POSTGRES_DB: emr
+    ports:
+      - "127.0.0.1:55433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U emr -d emr"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  task-init:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment: &emr_env
+      EMR_PG_DSN: postgresql://emr:emr_local_only@postgres:5432/emr
+    command: ["python", "scripts/prepare_task.py", "--no-lock-holder"]
+
+  lock-holder:
+    build: .
+    depends_on:
+      task-init:
+        condition: service_completed_successfully
+    environment: *emr_env
+    command: ["python", "scripts/lock_holder.py"]
+    restart: "no"
+
+  grader:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      task-init:
+        condition: service_completed_successfully
+      lock-holder:
+        condition: service_started
+    environment:
+      <<: *emr_env
+      EMR_SOLUTION: ${EMR_SOLUTION:-reference}
+      EMR_HARBOR_ROOT: /task
+    command: ["bash", "scripts/grader_entrypoint.sh"]
