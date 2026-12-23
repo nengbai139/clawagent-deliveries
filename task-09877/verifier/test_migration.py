@@ -105,7 +105,7 @@ def test_schema_normalized_tables_columns_and_nullability(migration_server, sql)
     rows = sql.query(
         migration_server.db_url,
         "SELECT table_name, column_name, is_nullable FROM information_schema.columns "
-        "WHERE UPPER(table_schema) = 'PUBLIC'",
+        f"WHERE {sql.schema_filter('table_schema')}",
     )
     columns = {}
     nullable = {}
@@ -173,7 +173,7 @@ def test_constraints_fk_and_check_constraints_enforced(migration_server, sql):
     fk_rows = sql.query(
         db_url,
         "SELECT table_name, constraint_name, constraint_type FROM information_schema.table_constraints "
-        "WHERE UPPER(table_schema) = 'PUBLIC'",
+        f"WHERE {sql.schema_filter('table_schema')}",
     )
     fks = [r for r in fk_rows
            if str(r["constraint_type"]).upper() == "FOREIGN KEY"
@@ -183,17 +183,27 @@ def test_constraints_fk_and_check_constraints_enforced(migration_server, sql):
 
 def test_required_indexes_exist(migration_server, sql):
     db_url = migration_server.db_url
-    rows = sql.query(
-        db_url,
-        "SELECT i.table_name AS table_name, i.index_name AS index_name, "
-        "       c.column_name AS column_name, c.ordinal_position AS ordinal_position "
-        "FROM information_schema.indexes i "
-        "JOIN information_schema.index_columns c "
-        "  ON UPPER(c.index_schema) = UPPER(i.index_schema) "
-        " AND UPPER(c.index_name) = UPPER(i.index_name) "
-        "WHERE UPPER(i.table_schema) = 'PUBLIC' "
-        "ORDER BY i.table_name, i.index_name, c.ordinal_position",
-    )
+    if sql.dialect == "mysql":
+        rows = sql.query(
+            db_url,
+            "SELECT table_name AS table_name, index_name AS index_name, "
+            "       column_name AS column_name, seq_in_index AS ordinal_position "
+            "FROM information_schema.statistics "
+            f"WHERE {sql.schema_filter('table_schema')} "
+            "ORDER BY table_name, index_name, seq_in_index",
+        )
+    else:
+        rows = sql.query(
+            db_url,
+            "SELECT i.table_name AS table_name, i.index_name AS index_name, "
+            "       c.column_name AS column_name, c.ordinal_position AS ordinal_position "
+            "FROM information_schema.indexes i "
+            "JOIN information_schema.index_columns c "
+            "  ON UPPER(c.index_schema) = UPPER(i.index_schema) "
+            " AND UPPER(c.index_name) = UPPER(i.index_name) "
+            "WHERE UPPER(i.table_schema) = 'PUBLIC' "
+            "ORDER BY i.table_name, i.index_name, c.ordinal_position",
+        )
     leading = set()
     for r in rows:
         if int(r["ordinal_position"]) == 1:
