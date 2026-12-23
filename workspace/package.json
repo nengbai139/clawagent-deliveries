@@ -1,0 +1,25 @@
+{
+  "name": "order-perf-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node server/index.js",
+    "start": "node server/index.js",
+    "dev:web": "vite",
+    "build": "vite build",
+    "db:up": "node db/run.js up",
+    "db:down": "node db/run.js down",
+    "db:seed": "node db/run.js seed"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.4.1",
+    "express": "^4.21.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}
