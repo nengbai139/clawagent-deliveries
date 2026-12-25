@@ -1,0 +1,31 @@
+{
+  "name": "user-trajectory-change",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "React + Node 需求变更题目交付包：用户轨迹采集（截断 + 掩码规则变更）",
+  "engines": {
+    "node": ">=18",
+    "npm": ">=9"
+  },
+  "scripts": {
+    "start": "node scripts/start.mjs solution",
+    "start:solution": "node scripts/start.mjs solution",
+    "start:workspace": "node scripts/start.mjs workspace",
+    "verify": "bash verifier/verify.sh",
+    "build:client": "npm run build:client:solution && npm run build:client:workspace",
+    "build:client:solution": "vite build --config solution/client/vite.config.js --outDir ../../dist/solution-client --emptyOutDir",
+    "build:client:workspace": "vite build --config workspace/client/vite.config.js --outDir ../../dist/workspace-client --emptyOutDir",
+    "audit:config": "node scripts/audit_config.mjs"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "supertest": "^7.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.10"
+  }
+}
