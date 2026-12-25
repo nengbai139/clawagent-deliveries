@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-reduced-motion="false">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>图标微交互 · Icon Microinteraction · #02703</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 直接以 file:// 打开时外部 SVG <use> 受浏览器限制，bootstrap() 会切换到这里的兜底 symbol。 -->
+  <svg class="sprite-fallback" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="local-icon-bell" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v1.2"/>
+        <path d="M6 16V10.5C6 7.46 8.69 5 12 5s6 2.46 6 5.5V16"/>
+        <path d="M4.5 16h15"/>
+        <path d="M10 19.2a2.2 2.2 0 0 0 4 0"/>
+      </g>
+    </symbol>
+    <symbol id="local-icon-heart" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20.2S4.8 15.9 4.8 10.6A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.2 3.2C19.2 15.9 12 20.2 12 20.2Z"/>
+      </g>
+    </symbol>
+    <symbol id="local-icon-star" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.6l2.58 5.23 5.77.84-4.18 4.07.99 5.75L12 16.77l-5.16 2.72.99-5.75L3.65 9.67l5.77-.84L12 3.6Z"/>
+      </g>
+    </symbol>
+    <symbol id="local-icon-send" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 3L10.2 13.8"/>
+        <path d="M21 3l-6.8 18-4-7.2-7.2-4L21 3Z"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <main class="app">
+    <header class="hero">
+      <p class="eyebrow">VISUAL CODING / SVG + ANIMATION</p>
+      <h1>图标微交互 <span class="grade">专家</span></h1>
+      <p class="lede">悬停变色 · 点击缩放 · 长按回弹 · 减缓动态与错误态回退</p>
+    </header>
+
+    <section class="icon-grid" aria-label="图标微交互演示">
+      <button class="icon-tile" type="button"
+              data-icon-id="bell" data-label="通知铃铛"
+              data-state="idle" data-selected="false" aria-pressed="false"
+              aria-label="通知铃铛：悬停变色，点击切换未读，长按复位">
+        <span class="icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <use href="../assets/icons.svg#icon-bell" data-fallback-href="#local-icon-bell"></use>
+          </svg>
+          <span class="ping" aria-hidden="true"></span>
+        </span>
+        <span class="icon-label">通知</span>
+        <span class="icon-hint">悬停变色 · 点击切换 · 长按复位</span>
+      </button>
+
+      <button class="icon-tile" type="button"
+              data-icon-id="heart" data-label="收藏爱心"
+              data-state="idle" data-selected="false" aria-pressed="false"
+              aria-label="收藏爱心：悬停变色，点击切换收藏，长按复位">
+        <span class="icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <use href="../assets/icons.svg#icon-heart" data-fallback-href="#local-icon-heart"></use>
+          </svg>
+          <span class="ping" aria-hidden="true"></span>
+        </span>
+        <span class="icon-label">收藏</span>
+        <span class="icon-hint">悬停变色 · 点击切换 · 长按复位</span>
+      </button>
+
+      <button class="icon-tile" type="button"
+              data-icon-id="star" data-label="评星"
+              data-state="idle" data-selected="false" aria-pressed="false"
+              aria-label="评星：悬停变色，点击切换星标，长按复位">
+        <span class="icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <use href="../assets/icons.svg#icon-star" data-fallback-href="#local-icon-star"></use>
+          </svg>
+          <span class="ping" aria-hidden="true"></span>
+        </span>
+        <span class="icon-label">评星</span>
+        <span class="icon-hint">悬停变色 · 点击切换 · 长按复位</span>
+      </button>
+
+      <button class="icon-tile" type="button"
+              data-icon-id="send" data-label="发送"
+              data-state="idle" data-selected="false" aria-pressed="false"
+              aria-label="发送：悬停变色，点击切换发送，长按复位">
+        <span class="icon-wrap">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <use href="../assets/icons.svg#icon-send" data-fallback-href="#local-icon-send"></use>
+          </svg>
+          <span class="ping" aria-hidden="true"></span>
+        </span>
+        <span class="icon-label">发送</span>
+        <span class="icon-hint">悬停变色 · 点击切换 · 长按复位</span>
+      </button>
+    </section>
+
+    <section class="panel" aria-label="状态与指标">
+      <div class="panel-row">
+        <span class="panel-key">状态机</span>
+        <span class="panel-value" id="state-readout" aria-live="polite">就绪</span>
+      </div>
+      <div class="panel-row">
+        <span class="panel-key">定量口径</span>
+        <span class="panel-value" id="metrics-readout">长按 450+600=1050ms · P95 ≤ 1200ms · 错误率 0</span>
+      </div>
+      <div class="panel-row">
+        <span class="panel-key">状态</span>
+        <span class="panel-value states">idle → hover → active → longpress / error</span>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>素材：<a href="../assets/LICENSE.assets.md">assets/LICENSE.assets.md</a>（CC0 / MIT，可改写·可用于训练）</span>
+      <span>构建说明：<a href="README.build.md">solution/README.build.md</a></span>
+    </footer>
+  </main>
+
+  <noscript>
+    <p class="noscript">需要启用 JavaScript 才能运行图标微交互状态机。</p>
+  </noscript>
+
+  <script src="interactions.js" defer></script>
+</body>
+</html>

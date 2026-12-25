@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Self-drawn 24x24 line icon set for task #02703 (icon microinteraction).
+  Source: original work, CC0 1.0 Universal. See assets/LICENSE.assets.md.
+  Four symbols: icon-bell, icon-heart, icon-star, icon-send.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="icon-bell" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3v1.2"/>
+      <path d="M6 16V10.5C6 7.46 8.69 5 12 5s6 2.46 6 5.5V16"/>
+      <path d="M4.5 16h15"/>
+      <path d="M10 19.2a2.2 2.2 0 0 0 4 0"/>
+    </g>
+  </symbol>
+  <symbol id="icon-heart" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 20.2S4.8 15.9 4.8 10.6A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.2 3.2C19.2 15.9 12 20.2 12 20.2Z"/>
+    </g>
+  </symbol>
+  <symbol id="icon-star" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3.6l2.58 5.23 5.77.84-4.18 4.07.99 5.75L12 16.77l-5.16 2.72.99-5.75L3.65 9.67l5.77-.84L12 3.6Z"/>
+    </g>
+  </symbol>
+  <symbol id="icon-send" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 3L10.2 13.8"/>
+      <path d="M21 3l-6.8 18-4-7.2-7.2-4L21 3Z"/>
+    </g>
+  </symbol>
+</svg>

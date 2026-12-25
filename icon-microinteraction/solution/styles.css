@@ -1,0 +1,377 @@
+/* Icon microinteraction · task #02703 · no build step, no external assets. */
+:root {
+  --bg: #0b1120;
+  --surface: #111c33;
+  --surface-raised: #16233d;
+  --border: #24324d;
+  --border-strong: #38507a;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent-bell: #38bdf8;
+  --accent-heart: #fb7185;
+  --accent-star: #fbbf24;
+  --accent-send: #34d399;
+  --danger: #f87171;
+
+  /* Timing / motion knobs: edit here, refresh the page, no rebuild. */
+  --duration-hover: 180ms;
+  --duration-click: 220ms;
+  --duration-bounce: 600ms;
+  --duration-shake: 300ms;
+  --scale-active: 0.90;
+  --bounce-peak: 1.12;
+  --bounce-dip: 0.96;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --tile-size: 96px;
+  --icon-size: 40px;
+  --radius: 18px;
+  --focus-ring: 0 0 0 3px rgba(56, 189, 248, 0.55);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(circle at 20% 0%, rgba(56, 189, 248, 0.10), transparent 42%),
+    radial-gradient(circle at 85% 15%, rgba(251, 113, 133, 0.08), transparent 38%),
+    var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sprite-fallback {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.app {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 56px 0 40px;
+}
+
+.hero {
+  margin-bottom: 36px;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: var(--accent-bell);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+h1 {
+  margin: 0 0 10px;
+  font-size: clamp(30px, 5vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.grade {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--accent-star);
+  border-radius: 999px;
+  color: var(--accent-star);
+  font-size: 13px;
+  font-weight: 700;
+  vertical-align: middle;
+  letter-spacing: 0.08em;
+}
+
+.lede {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.icon-tile {
+  --icon-accent: var(--accent-bell);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-height: 252px;
+  padding: 28px 16px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--surface-raised), var(--surface));
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color var(--duration-hover) var(--ease-out),
+    box-shadow var(--duration-hover) var(--ease-out),
+    color var(--duration-hover) var(--ease-out),
+    background-color var(--duration-hover) var(--ease-out);
+}
+
+.icon-tile[data-icon-id="bell"] { --icon-accent: var(--accent-bell); }
+.icon-tile[data-icon-id="heart"] { --icon-accent: var(--accent-heart); }
+.icon-tile[data-icon-id="star"] { --icon-accent: var(--accent-star); }
+.icon-tile[data-icon-id="send"] { --icon-accent: var(--accent-send); }
+
+.icon-tile:focus {
+  outline: none;
+}
+
+.icon-tile:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.icon-tile[data-state="hover"] {
+  border-color: var(--icon-accent);
+  color: var(--icon-accent);
+  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+}
+
+.icon-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tile-size);
+  height: var(--tile-size);
+  border-radius: 24px;
+  background: rgba(2, 6, 23, 0.34);
+  transform: scale(1);
+  transform-origin: center;
+  transition:
+    transform var(--duration-click) var(--ease-out),
+    background-color var(--duration-hover) var(--ease-out);
+}
+
+.icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  color: currentColor;
+  stroke: currentColor;
+  filter: drop-shadow(0 0 0 transparent);
+  transition:
+    color var(--duration-hover) var(--ease-out),
+    filter var(--duration-hover) var(--ease-out);
+}
+
+.ping {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--icon-accent);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity var(--duration-hover) var(--ease-out),
+    transform var(--duration-hover) var(--ease-out);
+}
+
+.icon-label {
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.icon-tile[data-state="hover"] .icon-label,
+.icon-tile[data-selected="true"] .icon-label {
+  color: var(--icon-accent);
+}
+
+.icon-hint {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* active: press feedback, transform scale(0.90) */
+.icon-tile[data-state="active"] .icon-wrap {
+  transform: scale(var(--scale-active));
+  background: rgba(2, 6, 23, 0.5);
+}
+
+/* longpress: bounce 1 -> 1.12 -> 0.96 -> 1 over 600ms */
+.icon-tile[data-state="longpress"] .icon-wrap {
+  animation: icon-bounce var(--duration-bounce) var(--ease-out) both;
+}
+
+.icon-tile[data-state="longpress"] .icon-label {
+  color: var(--icon-accent);
+}
+
+@keyframes icon-bounce {
+  0% { transform: scale(1) translateY(0); }
+  28% { transform: scale(var(--bounce-peak)) translateY(-6px); }
+  58% { transform: scale(var(--bounce-dip)) translateY(2px); }
+  80% { transform: scale(1.04) translateY(-1px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+/* error: shake 300ms + danger color */
+.icon-tile[data-state="error"] {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.icon-tile[data-state="error"] .icon-wrap {
+  animation: icon-shake var(--duration-shake) linear both;
+  background: rgba(248, 113, 113, 0.12);
+}
+
+@keyframes icon-shake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-5px); }
+  35% { transform: translateX(5px); }
+  55% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+/* selected: accent color + glow + ping indicator */
+.icon-tile[data-selected="true"] {
+  border-color: var(--icon-accent);
+  color: var(--icon-accent);
+}
+
+.icon-tile[data-selected="true"] .icon {
+  color: var(--icon-accent);
+  filter: drop-shadow(0 0 10px var(--icon-accent));
+}
+
+.icon-tile[data-selected="true"] .ping {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.panel {
+  display: grid;
+  gap: 8px;
+  margin-top: 28px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: rgba(17, 28, 51, 0.72);
+}
+
+.panel-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.panel-key {
+  min-width: 84px;
+  color: var(--muted);
+}
+
+.panel-value {
+  color: var(--text);
+}
+
+.panel-value.states {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--accent-bell);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.foot a {
+  color: var(--accent-bell);
+  text-decoration: none;
+}
+
+.foot a:hover,
+.foot a:focus-visible {
+  text-decoration: underline;
+}
+
+.noscript {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto 24px;
+  color: var(--danger);
+}
+
+/* Reduced motion: stop every animation and transition, keep states reachable. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .icon-tile[data-state="active"] .icon-wrap,
+  .icon-tile[data-state="longpress"] .icon-wrap,
+  .icon-tile[data-state="error"] .icon-wrap {
+    transform: none !important;
+    animation: none !important;
+  }
+}
+
+/* JS-detected reduced motion (mirrors the media query even before CSS paints). */
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation: none !important;
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (max-width: 860px) {
+  .icon-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .app {
+    width: min(100% - 28px, 1120px);
+    padding-top: 36px;
+  }
+
+  .icon-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .icon-tile {
+    min-height: 220px;
+  }
+}
