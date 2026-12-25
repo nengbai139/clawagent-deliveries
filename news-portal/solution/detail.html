@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="青禾资讯新闻详情页：按 URL 参数展示虚构新闻正文与相关阅读。">
+  <title>新闻详情 · 青禾资讯</title>
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body data-page="detail">
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html" aria-label="青禾资讯首页">
+        <img src="assets/logo.svg" alt="青禾资讯标志" width="36" height="36">
+        <span class="brand__name">青禾资讯</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="index.html">首页</a></li>
+          <li><a href="list.html">全部新闻</a></li>
+          <li><a href="list.html?category=tech">科技</a></li>
+          <li><a href="list.html?category=finance">财经</a></li>
+          <li><a href="list.html?category=culture">文化</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container page-main">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href="index.html">首页</a>
+      <span aria-hidden="true">/</span>
+      <a id="breadcrumb-category" href="list.html">栏目</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">正文</span>
+    </nav>
+
+    <article id="detail-content" class="article">
+      <header class="article__header">
+        <a id="detail-category" class="category-badge" href="list.html">栏目</a>
+        <h1 id="detail-title">正在加载…</h1>
+        <p id="detail-summary" class="article__summary"></p>
+        <p class="article__meta">
+          <span id="detail-date"></span>
+          <span aria-hidden="true">·</span>
+          <span id="detail-source"></span>
+          <span aria-hidden="true">·</span>
+          <span id="detail-reading-time"></span>
+        </p>
+        <ul id="detail-tags" class="tag-list" aria-label="标签"></ul>
+      </header>
+      <div id="detail-body" class="article__body"></div>
+    </article>
+
+    <section id="detail-error" class="error-state" hidden aria-labelledby="error-heading">
+      <p class="eyebrow">错误态回退</p>
+      <h2 id="error-heading">未找到该新闻</h2>
+      <p>参数 <code id="error-id"></code> 不存在或已失效，请返回列表重新选择。</p>
+      <a class="button button--primary" href="list.html">返回新闻列表</a>
+    </section>
+
+    <section id="related-section" class="related" aria-labelledby="related-heading">
+      <div class="section-head">
+        <h2 id="related-heading">相关阅读</h2>
+        <p>同一分类优先，最多 3 条</p>
+      </div>
+      <div id="related-list" class="news-list news-list--compact"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p>青禾资讯（虚构示例）· 本门户所有新闻、人物、机构与日期均为虚构，仅用于 Visual Coding 评测。</p>
+      <p>纯静态 HTML / CSS / JavaScript · 无外部请求</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/portal.js"></script>
+</body>
+</html>

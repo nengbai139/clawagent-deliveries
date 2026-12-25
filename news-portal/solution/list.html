@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="青禾资讯新闻列表：按关键词与分类检索 12 条虚构新闻。">
+  <title>全部新闻 · 青禾资讯</title>
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body data-page="list">
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html" aria-label="青禾资讯首页">
+        <img src="assets/logo.svg" alt="青禾资讯标志" width="36" height="36">
+        <span class="brand__name">青禾资讯</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="index.html">首页</a></li>
+          <li><a href="list.html" aria-current="page">全部新闻</a></li>
+          <li><a href="list.html?category=tech">科技</a></li>
+          <li><a href="list.html?category=finance">财经</a></li>
+          <li><a href="list.html?category=culture">文化</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container page-main">
+    <nav class="breadcrumb" aria-label="面包屑">
+      <a href="index.html">首页</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">新闻列表</span>
+    </nav>
+
+    <section class="list-header" aria-labelledby="list-heading">
+      <h1 id="list-heading">全部新闻</h1>
+      <p class="list-header__lead">按关键词与分类检索 12 条虚构新闻，每页展示 6 条。</p>
+    </section>
+
+    <section class="filter-panel" aria-label="搜索与筛选">
+      <form id="search-form" class="search-form" role="search">
+        <label class="sr-only" for="search-input">搜索新闻</label>
+        <input id="search-input" name="q" type="search" placeholder="搜索标题、正文或标签，例如：地铁" autocomplete="off" aria-describedby="search-hint">
+        <button type="submit" class="button button--primary">搜索</button>
+      </form>
+      <p id="search-hint" class="hint">输入后 150ms 自动搜索；空关键词展示全部。</p>
+      <div class="filter-row">
+        <label for="category-filter">分类筛选</label>
+        <select id="category-filter" name="category"></select>
+        <button id="reset-filters" type="button" class="button button--ghost">重置条件</button>
+      </div>
+    </section>
+
+    <p id="result-summary" class="result-summary" aria-live="polite">正在加载…</p>
+    <p id="live-status" class="sr-only" role="status" aria-live="polite"></p>
+
+    <div id="news-list" class="news-list" aria-label="新闻列表"></div>
+
+    <div id="empty-state" class="empty-state" hidden>
+      <h2>无匹配新闻</h2>
+      <p id="empty-query">请调整关键词或分类后重试。</p>
+      <button id="empty-reset" type="button" class="button button--primary">查看全部新闻</button>
+    </div>
+
+    <nav id="pagination" class="pagination" aria-label="分页">
+      <button id="prev-page" type="button" class="button button--ghost">上一页</button>
+      <span id="page-indicator" class="page-indicator">第 1 / 1 页</span>
+      <button id="next-page" type="button" class="button button--ghost">下一页</button>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p>青禾资讯（虚构示例）· 本门户所有新闻、人物、机构与日期均为虚构，仅用于 Visual Coding 评测。</p>
+      <p>纯静态 HTML / CSS / JavaScript · 无外部请求</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/portal.js"></script>
+</body>
+</html>
