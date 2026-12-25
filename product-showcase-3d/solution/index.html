@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="HALO 01 桌面氛围灯 3D 产品展示：Three.js 参考成品，支持旋转、缩放、材质切换、色温切换与响应式布局（题号 #03803）。"
+    />
+    <title>HALO 01 桌面氛围灯 · 3D 产品展示（#03803）</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.min.js",
+          "three/addons/": "./vendor/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body data-state="loading" data-hud="on">
+    <a class="skip-link" href="#panel">跳到控制面板</a>
+
+    <div id="app">
+      <main id="viewport" aria-label="3D 产品展示区">
+        <canvas
+          id="scene-canvas"
+          tabindex="0"
+          role="img"
+          aria-label="HALO 01 桌面氛围灯 3D 模型：可拖拽旋转、滚轮缩放；控制面板可切换三种材质与三种色温"
+        ></canvas>
+
+        <header class="brand">
+          <p class="eyebrow">VISUAL CODING 3D · PRODUCT SHOWCASE</p>
+          <h1 id="product-name">HALO 01 <span>桌面氛围灯</span></h1>
+          <p class="meta">
+            <span id="topic-id">#03803</span> · 虚构品牌 Lumen Atelier · 难度：中等
+          </p>
+        </header>
+
+        <div id="loading" role="status" aria-live="polite" aria-busy="true">
+          <div class="spinner" aria-hidden="true"></div>
+          <p id="loading-text">正在加载 3D 模型…</p>
+        </div>
+
+        <section id="error-panel" class="is-hidden" role="alert" aria-live="assertive">
+          <h2>无法显示 3D 展示</h2>
+          <p id="error-message"></p>
+          <p id="error-detail" class="error-detail"></p>
+          <button id="retry-button" type="button">重新加载</button>
+        </section>
+
+        <div id="hud" aria-label="性能指标">
+          <span>首屏 <output id="metric-first-frame">--</output></span>
+          <span>FPS P95 <output id="metric-fps">--</output></span>
+          <span>错误率 <output id="metric-error-rate">--</output></span>
+          <span class="hud-muted">帧数 <output id="metric-frame-count">0</output></span>
+        </div>
+      </main>
+
+      <aside id="panel" aria-label="展示控制">
+        <div class="panel-head">
+          <h2>材质与色温</h2>
+          <button id="reset-view" type="button" class="ghost">重置视角</button>
+        </div>
+
+        <section aria-labelledby="material-label">
+          <h3 id="material-label">材质</h3>
+          <div id="material-group" class="option-grid" role="group" aria-labelledby="material-label">
+            <button type="button" data-material="matte" aria-pressed="true">
+              <span class="swatch swatch-matte" aria-hidden="true"></span>哑光白
+            </button>
+            <button type="button" data-material="metal" aria-pressed="false">
+              <span class="swatch swatch-metal" aria-hidden="true"></span>阳极银
+            </button>
+            <button type="button" data-material="walnut" aria-pressed="false">
+              <span class="swatch swatch-walnut" aria-hidden="true"></span>胡桃木
+            </button>
+          </div>
+        </section>
+
+        <section aria-labelledby="color-label">
+          <h3 id="color-label">色温</h3>
+          <div id="color-group" class="option-grid" role="group" aria-labelledby="color-label">
+            <button type="button" data-color="warm" aria-pressed="true">
+              <span class="swatch swatch-warm" aria-hidden="true"></span>暖白 2700K
+            </button>
+            <button type="button" data-color="neutral" aria-pressed="false">
+              <span class="swatch swatch-neutral" aria-hidden="true"></span>中性 4000K
+            </button>
+            <button type="button" data-color="cool" aria-pressed="false">
+              <span class="swatch swatch-cool" aria-hidden="true"></span>冷白 6500K
+            </button>
+          </div>
+        </section>
+
+        <p id="status" role="status" aria-live="polite">正在加载 3D 模型…</p>
+
+        <ul class="hints">
+          <li>拖拽旋转 · 滚轮 / 双指缩放</li>
+          <li>键盘：←/→ 旋转，↑/↓ 缩放，R 重置</li>
+          <li>默认：哑光白 · 暖白 2700K（可用 ?material=metal&amp;color=cool 覆盖）</li>
+        </ul>
+
+        <footer class="panel-foot">
+          <p>订单 12814 · 题号 #03803 · 全部素材虚构自建（CC0-1.0）</p>
+        </footer>
+      </aside>
+    </div>
+
+    <noscript>
+      <p class="noscript">本页需要启用 JavaScript 才能渲染 3D 产品展示。</p>
+    </noscript>
+
+    <script>
+      // file:// cannot load ES modules or fetch assets; jump to the self-contained bundle.
+      if (window.location.protocol === 'file:') {
+        window.location.replace('./standalone.html');
+      }
+    </script>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

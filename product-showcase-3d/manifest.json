@@ -1,0 +1,73 @@
+{
+  "order_id": "12814",
+  "topic_id": "#03803",
+  "scenario": "产品展示",
+  "task_type": "Visual Coding 3D 场景",
+  "difficulty": "中等",
+  "product": "HALO 01",
+  "product_title": "HALO 01 桌面氛围灯",
+  "brand": "Lumen Atelier（虚构）",
+  "slug": "halo-01-desk-lamp",
+  "seed": 3803,
+  "generator": "scripts/build_assets.py",
+  "parts": {
+    "requirements": "requirements/brief.md",
+    "assets": "assets/",
+    "solution": "solution/index.html",
+    "rubric": "rubric/rubric.md"
+  },
+  "assets": {
+    "reference.png": {
+      "sha256": "31ef6ea58b082c4272f8418be8f6b2fd6ac79bab5ddd9f5e0a9dbcfc4cfb658e",
+      "bytes": 67660,
+      "width": 1200,
+      "height": 800,
+      "license": "CC0-1.0"
+    },
+    "product-model.glb": {
+      "sha256": "177633bb5ae541ff3087b08b8602e413a1fb7b0968f2fc202ed35c33d271a27f",
+      "bytes": 119276,
+      "format": "glTF 2.0 binary",
+      "nodes": [
+        "Base",
+        "BaseTrim",
+        "Switch",
+        "Stem",
+        "Joint",
+        "Arm",
+        "ArmJoint",
+        "Shade",
+        "Bulb",
+        "Halo01_Root"
+      ],
+      "mesh_nodes": [
+        "Base",
+        "BaseTrim",
+        "Switch",
+        "Stem",
+        "Joint",
+        "Arm",
+        "ArmJoint",
+        "Shade",
+        "Bulb"
+      ],
+      "materials": [
+        "body",
+        "accent",
+        "bulb"
+      ],
+      "meshes": 9,
+      "vertices": 2747,
+      "triangles": 3944,
+      "license": "CC0-1.0"
+    },
+    "texture-diffuse.png": {
+      "sha256": "49f2785fc256c552460124befb9b2b1e3b76c3d5d8f1ab36848117db9a2ed24b",
+      "bytes": 167890,
+      "width": 512,
+      "height": 512,
+      "license": "CC0-1.0"
+    }
+  },
+  "packaged_asset_digest": "a6bdb23562eb1275fe36f7cc77cd9fe1f64b12080a173aa387b8c05fceaa5056"
+}
