@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="青禾资讯——虚构新闻资讯门户参考成品，用于 Visual Coding 网站开发评测。">
+  <title>青禾资讯 · 首页</title>
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="index.html" aria-label="青禾资讯首页">
+        <img src="assets/logo.svg" alt="青禾资讯标志" width="36" height="36">
+        <span class="brand__name">青禾资讯</span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <ul>
+          <li><a href="index.html" aria-current="page">首页</a></li>
+          <li><a href="list.html">全部新闻</a></li>
+          <li><a href="list.html?category=tech">科技</a></li>
+          <li><a href="list.html?category=finance">财经</a></li>
+          <li><a href="list.html?category=culture">文化</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container page-main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__copy">
+        <p class="eyebrow">今日头条 · 虚构示例数据</p>
+        <a id="hero-category" class="category-badge" href="list.html">加载中</a>
+        <h1 id="hero-title">正在加载今日要闻…</h1>
+        <p id="hero-summary" class="hero__summary"></p>
+        <p id="hero-meta" class="hero__meta"></p>
+        <a id="hero-link" class="button button--primary" href="list.html">阅读全文</a>
+      </div>
+      <div class="hero__art" aria-hidden="true">
+        <div class="hero__panel">
+          <span class="hero__kicker">DAILY BRIEF</span>
+          <span class="hero__stamp">青禾</span>
+          <span class="hero__line"></span>
+          <span class="hero__line hero__line--short"></span>
+          <span class="hero__line"></span>
+          <span class="hero__line hero__line--short"></span>
+          <span class="hero__dots"><i></i><i></i><i></i></span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="categories-heading">
+      <div class="section-head">
+        <h2 id="categories-heading">分类浏览</h2>
+        <p>六个栏目，每天更新</p>
+      </div>
+      <div id="category-grid" class="category-grid"></div>
+    </section>
+
+    <section aria-labelledby="latest-heading">
+      <div class="section-head">
+        <h2 id="latest-heading">最新资讯</h2>
+        <a class="text-link" href="list.html">查看全部 12 条 →</a>
+      </div>
+      <div id="latest-list" class="news-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p>青禾资讯（虚构示例）· 本门户所有新闻、人物、机构与日期均为虚构，仅用于 Visual Coding 评测。</p>
+      <p>纯静态 HTML / CSS / JavaScript · 无外部请求</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/portal.js"></script>
+</body>
+</html>

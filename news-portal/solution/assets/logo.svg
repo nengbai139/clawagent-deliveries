@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="logo-title">
+  <title id="logo-title">青禾资讯标志</title>
+  <rect width="64" height="64" rx="14" fill="#0b4fd6"/>
+  <path d="M18 45c0-15 8-25 27-27-2 19-12 28-26 28" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 45c6-9 13-14 23-18" fill="none" stroke="#a8c4ff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="47" cy="19" r="4" fill="#ffd166"/>
+</svg>
