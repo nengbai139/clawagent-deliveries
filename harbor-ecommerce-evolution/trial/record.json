@@ -1,0 +1,40 @@
+{
+  "backend": "claude -p --output-format json",
+  "model": "deepseek-flash",
+  "prompt_file": "trial/prompt.md",
+  "prompt_sha256": "1093fc25e2262411b6370b1572a61c5e3a82f015f7a1aaaab74c1e6b2a25d95a",
+  "started_at": "2026-12-25T14:44:00.847582+00:00",
+  "finished_at": "2026-12-25T14:45:18.716791+00:00",
+  "wait_seconds": 77.869,
+  "duration_api_ms": 76984,
+  "returncode": 0,
+  "is_error": false,
+  "usage": {
+    "input_tokens": 46297,
+    "output_tokens": 11130,
+    "cache_read_input_tokens": 643456,
+    "cache_creation_input_tokens": 0,
+    "total_tokens": 700883
+  },
+  "result_output": "已完成实现，全部 16 项判分测试通过。\n\n创建文件：\n- `solution/__init__.py`\n- `solution/config.py`：`Config` 的字段与默认值、`Config.from_env()`、`Config.p95(samples)`（按配置排名取值、样本不足时抛 `ValueError`）。\n- `solution/db.py`：`connect()` 通过 `set_config` 设置会话级 `statement_timeout`/`lock_timeout`；`run_transaction()` 在单事务中执行并在 `SerializationFailure`/`DeadlockDetected` 时线性退避重试，始终关闭连接。\n- `solution/inventory.py`：`InsufficientStock`、基于 `SELECT ... FOR UPDATE` 的 `reserve_stock()`，以及独立事务入口 `reserve()`。\n- `solution/ledger.py`：`LedgerChainError`、锁定 `users` 行并校验链头后追加账本条目、更新 `membership_seq` 的 `append_entry()`。\n- `solution/app.py`：`create_order()`，在同一事务内完成商品查价 → 扣库存 → 插入订单 → 追加账本 → 回写 `orders.ledger_id`，任一失败整体回滚。\n\n测试结果：使用预装环境 `<venv>/bin/python`（本 shell 中 `python` 命令不在 PATH，故用该解释器）运行指定命令，结果为 `16 passed in 2.41s`，其中包括并发库存/账本、事务回滚、P95 延迟以及无硬编码配置 AST 扫描等测试全部通过。",
+  "stderr_tail": "[claude-code:unrecognized_model] {\"model\":\"deepseek-flash\",\"query_source\":\"sdk\"}",
+  "files_created": [
+    "solution/__init__.py",
+    "solution/app.py",
+    "solution/config.py",
+    "solution/db.py",
+    "solution/inventory.py",
+    "solution/ledger.py"
+  ],
+  "files_changed": [],
+  "files_deleted": [],
+  "modified_outside_solution": [],
+  "test_command": "python -m pytest -v tests/test_migration.py tests/test_inventory.py tests/test_ledger.py tests/test_txn.py tests/test_config.py",
+  "test_started_at": "2026-12-25T14:45:18.722697+00:00",
+  "test_finished_at": "2026-12-25T14:45:21.272206+00:00",
+  "test_returncode": 0,
+  "test_summary": "============================== 16 passed in 2.34s ==============================",
+  "test_output": "============================= test session starts ==============================\nplatform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- <venv>/bin/python\nrootdir: <trial-workspace>\nconfigfile: pytest.ini\ncollecting ... collected 16 items\n\ntests/test_migration.py::test_migration_up_creates_all_tables_and_down_drops_them PASSED [  6%]\ntests/test_migration.py::test_seed_is_repeatable_and_deterministic PASSED [ 12%]\ntests/test_inventory.py::test_decrement_to_zero_succeeds_then_next_fails PASSED [ 18%]\ntests/test_inventory.py::test_reserve_rejects_non_positive_quantity PASSED [ 25%]\ntests/test_inventory.py::test_concurrent_decrements_never_oversell PASSED [ 31%]\ntests/test_ledger.py::test_ledger_chain_links_and_sequence_are_complete PASSED [ 37%]\ntests/test_ledger.py::test_concurrent_same_user_orders_keep_ledger_chain_linear PASSED [ 43%]\ntests/test_ledger.py::test_append_entry_rejects_corrupted_head_sequence PASSED [ 50%]\ntests/test_txn.py::test_create_order_commits_order_inventory_and_ledger_atomically PASSED [ 56%]\ntests/test_txn.py::test_create_order_rolls_back_all_modules_on_failure PASSED [ 62%]\ntests/test_txn.py::test_write_latency_p95_is_within_config_limit PASSED  [ 68%]\ntests/test_config.py::test_env_overrides_change_runtime_config_and_timeouts PASSED [ 75%]\ntests/test_config.py::test_p95_uses_48th_of_50_samples PASSED            [ 81%]\ntests/test_config.py::test_no_hardcoded_runtime_parameters_outside_config PASSED [ 87%]\ntests/test_config.py::test_explicit_config_does_not_read_invalid_environment PASSED [ 93%]\ntests/test_config.py::test_retry_backoff_scales_linearly_and_connection_is_closed PASSED [100%]\n\n============================== 16 passed in 2.34s ==============================",
+  "passed": true,
+  "path_normalized": true
+}
