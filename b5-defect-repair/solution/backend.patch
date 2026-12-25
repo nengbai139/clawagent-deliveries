@@ -1,0 +1,265 @@
+diff -ruN a/backend/src/main/java/com/bfive/order/controller/OrderController.java b/backend/src/main/java/com/bfive/order/controller/OrderController.java
+--- a/backend/src/main/java/com/bfive/order/controller/OrderController.java	2026-12-25 23:29:27.000000000 +0800
++++ b/backend/src/main/java/com/bfive/order/controller/OrderController.java	2026-12-25 23:47:17.908603746 +0800
+@@ -32,20 +32,23 @@
+     }
+ 
+     @PostMapping("/orders")
+-    public Map<String, Object> create(@RequestBody CreateOrderRequest request,
+-                                      @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
+-        Long productId = request.getProductId();
+-        int quantity = request.getQuantity() == null ? 0 : request.getQuantity();
+-        Order order = orderService.createOrder(productId, quantity, request.getRemark(), idempotencyKey);
++    public ResponseEntity<Map<String, Object>> create(
++            @RequestBody CreateOrderRequest request,
++            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
++        OrderService.OrderOutcome outcome = orderService.createOrder(
++                request.getProductId(), request.getQuantity(), request.getRemark(), idempotencyKey);
++        Order order = outcome.order();
+         Map<String, Object> body = new LinkedHashMap<>();
+-        if (order == null) {
+-            body.put("status", "REJECTED");
+-            return body;
+-        }
+         body.put("orderId", order.getId());
+         body.put("orderNo", order.getOrderNo());
++        body.put("productId", order.getProductId());
++        body.put("quantity", order.getQuantity());
++        body.put("unitPriceCents", order.getUnitPriceCents());
++        body.put("amountCents", order.getAmountCents());
++        body.put("stockAfter", outcome.stockAfter());
+         body.put("status", order.getStatus());
+-        return body;
++        body.put("idempotentReplay", outcome.idempotentReplay());
++        return ResponseEntity.status(outcome.idempotentReplay() ? 200 : 201).body(body);
+     }
+ 
+     @GetMapping("/orders")
+diff -ruN a/backend/src/main/java/com/bfive/order/mapper/ProductMapper.java b/backend/src/main/java/com/bfive/order/mapper/ProductMapper.java
+--- a/backend/src/main/java/com/bfive/order/mapper/ProductMapper.java	2026-12-25 23:29:22.000000000 +0800
++++ b/backend/src/main/java/com/bfive/order/mapper/ProductMapper.java	2026-12-25 23:47:17.908603746 +0800
+@@ -9,6 +9,10 @@
+ @Mapper
+ public interface ProductMapper extends BaseMapper<Product> {
+ 
+-    @Update("UPDATE products SET stock = #{stock}, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}")
+-    int setStock(@Param("id") Long id, @Param("stock") int stock);
++    /**
++     * 条件扣减：只有库存足够时才更新，affected rows 为 0 表示库存不足或商品不存在。
++     */
++    @Update("UPDATE products SET stock = stock - #{quantity}, updated_at = CURRENT_TIMESTAMP "
++            + "WHERE id = #{id} AND stock >= #{quantity}")
++    int deductStock(@Param("id") Long id, @Param("quantity") int quantity);
+ }
+diff -ruN a/backend/src/main/java/com/bfive/order/service/OrderService.java b/backend/src/main/java/com/bfive/order/service/OrderService.java
+--- a/backend/src/main/java/com/bfive/order/service/OrderService.java	2026-12-25 23:29:23.000000000 +0800
++++ b/backend/src/main/java/com/bfive/order/service/OrderService.java	2026-12-25 23:47:17.907603772 +0800
+@@ -1,38 +1,103 @@
+ package com.bfive.order.service;
+ 
++import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+ import com.bfive.order.entity.Order;
+ import com.bfive.order.entity.Product;
+ import com.bfive.order.mapper.OrderMapper;
+ import com.bfive.order.mapper.ProductMapper;
++import com.bfive.order.support.ApiException;
+ import org.springframework.stereotype.Service;
++import org.springframework.transaction.PlatformTransactionManager;
++import org.springframework.transaction.support.TransactionTemplate;
+ 
++import java.util.Objects;
+ import java.util.UUID;
+ 
+ /**
+- * 下单服务（初始 workspace 版本）。
++ * 参考解：参数校验 + 幂等键 + 条件扣减（UPDATE ... WHERE stock >= ?）+ 事务。
+  */
+ @Service
+ public class OrderService {
+ 
++    public static final int MAX_QUANTITY = 999;
++    public static final int MAX_REMARK_LENGTH = 200;
++    public static final int MAX_IDEMPOTENCY_KEY_LENGTH = 64;
++    private static final int LOCK_STRIPES = 256;
++    private static final Object[] KEY_LOCKS = createLocks();
++
+     private final ProductMapper productMapper;
+     private final OrderMapper orderMapper;
++    private final TransactionTemplate transactionTemplate;
+ 
+-    public OrderService(ProductMapper productMapper, OrderMapper orderMapper) {
++    public OrderService(ProductMapper productMapper, OrderMapper orderMapper,
++                        PlatformTransactionManager transactionManager) {
+         this.productMapper = productMapper;
+         this.orderMapper = orderMapper;
++        this.transactionTemplate = new TransactionTemplate(transactionManager);
+     }
+ 
+-    public Order createOrder(Long productId, int quantity, String remark, String idempotencyKey) {
+-        Product product = productMapper.selectById(productId);
+-        if (product == null) {
++    private static Object[] createLocks() {
++        Object[] locks = new Object[LOCK_STRIPES];
++        for (int i = 0; i < LOCK_STRIPES; i++) {
++            locks[i] = new Object();
++        }
++        return locks;
++    }
++
++    public OrderOutcome createOrder(Long productId, Integer quantity, String remark, String idempotencyKey) {
++        validate(productId, quantity, remark);
++        String key = normalizeKey(idempotencyKey);
++        if (key == null) {
++            return transactionTemplate.execute(status -> doCreate(productId, quantity, remark, null));
++        }
++        synchronized (KEY_LOCKS[Math.floorMod(key.hashCode(), LOCK_STRIPES)]) {
++            return transactionTemplate.execute(status -> doCreate(productId, quantity, remark, key));
++        }
++    }
++
++    private void validate(Long productId, Integer quantity, String remark) {
++        if (productId == null) {
++            throw new ApiException(400, "invalid_request", "productId 不能为空", null);
++        }
++        if (quantity == null || quantity < 1 || quantity > MAX_QUANTITY) {
++            throw new ApiException(400, "invalid_quantity", "quantity 必须为 1-" + MAX_QUANTITY + " 的整数", null);
++        }
++        if (remark != null && remark.length() > MAX_REMARK_LENGTH) {
++            throw new ApiException(400, "invalid_remark", "remark 最长 " + MAX_REMARK_LENGTH + " 字符", null);
++        }
++    }
++
++    private String normalizeKey(String rawKey) {
++        if (rawKey == null) {
+             return null;
+         }
+-        int current = product.getStock();
+-        if (current < quantity) {
++        String trimmed = rawKey.trim();
++        if (trimmed.isEmpty()) {
+             return null;
+         }
+-        productMapper.setStock(productId, current - quantity);
++        if (trimmed.length() > MAX_IDEMPOTENCY_KEY_LENGTH) {
++            throw new ApiException(400, "invalid_request", "Idempotency-Key 最长 " + MAX_IDEMPOTENCY_KEY_LENGTH + " 字符", null);
++        }
++        return trimmed;
++    }
+ 
++    private OrderOutcome doCreate(Long productId, int quantity, String remark, String key) {
++        if (key != null) {
++            Order existing = orderMapper.selectOne(new QueryWrapper<Order>().eq("idempotency_key", key));
++            if (existing != null) {
++                return replay(existing, productId, quantity, remark);
++            }
++        }
++        Product product = productMapper.selectById(productId);
++        if (product == null) {
++            throw new ApiException(404, "product_not_found", "商品不存在: id=" + productId, null);
++        }
++        int updated = productMapper.deductStock(productId, quantity);
++        if (updated == 0) {
++            Product current = productMapper.selectById(productId);
++            int stockAfter = current == null ? 0 : current.getStock();
++            throw new ApiException(409, "insufficient_stock", "库存不足，当前库存 " + stockAfter, stockAfter);
++        }
+         Order order = new Order();
+         order.setOrderNo("ORD-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase());
+         order.setProductId(productId);
+@@ -40,9 +105,27 @@
+         order.setUnitPriceCents(product.getPriceCents());
+         order.setAmountCents(product.getPriceCents() * quantity);
+         order.setRemark(remark);
+-        order.setIdempotencyKey(idempotencyKey);
++        order.setIdempotencyKey(key);
+         order.setStatus("CREATED");
+         orderMapper.insert(order);
+-        return order;
++        Product after = productMapper.selectById(productId);
++        int stockAfter = after == null ? product.getStock() - quantity : after.getStock();
++        return new OrderOutcome(order, stockAfter, false);
++    }
++
++    private OrderOutcome replay(Order existing, Long productId, int quantity, String remark) {
++        boolean sameRequest = Objects.equals(existing.getProductId(), productId)
++                && existing.getQuantity() != null
++                && existing.getQuantity() == quantity
++                && Objects.equals(existing.getRemark(), remark);
++        if (!sameRequest) {
++            throw new ApiException(409, "idempotency_conflict", "同一 Idempotency-Key 对应的请求参数不一致", null);
++        }
++        Product current = productMapper.selectById(existing.getProductId());
++        int stockAfter = current == null ? 0 : current.getStock();
++        return new OrderOutcome(existing, stockAfter, true);
++    }
++
++    public record OrderOutcome(Order order, int stockAfter, boolean idempotentReplay) {
+     }
+ }
+diff -ruN a/backend/src/main/java/com/bfive/order/support/ApiException.java b/backend/src/main/java/com/bfive/order/support/ApiException.java
+--- a/backend/src/main/java/com/bfive/order/support/ApiException.java	1970-01-01 08:00:00.000000000 +0800
++++ b/backend/src/main/java/com/bfive/order/support/ApiException.java	2026-12-25 23:47:17.909603721 +0800
+@@ -0,0 +1,27 @@
++package com.bfive.order.support;
++
++public class ApiException extends RuntimeException {
++
++    private final int status;
++    private final String code;
++    private final Integer stockAfter;
++
++    public ApiException(int status, String code, String message, Integer stockAfter) {
++        super(message);
++        this.status = status;
++        this.code = code;
++        this.stockAfter = stockAfter;
++    }
++
++    public int getStatus() {
++        return status;
++    }
++
++    public String getCode() {
++        return code;
++    }
++
++    public Integer getStockAfter() {
++        return stockAfter;
++    }
++}
+diff -ruN a/backend/src/main/java/com/bfive/order/support/GlobalExceptionHandler.java b/backend/src/main/java/com/bfive/order/support/GlobalExceptionHandler.java
+--- a/backend/src/main/java/com/bfive/order/support/GlobalExceptionHandler.java	1970-01-01 08:00:00.000000000 +0800
++++ b/backend/src/main/java/com/bfive/order/support/GlobalExceptionHandler.java	2026-12-25 23:47:17.909603721 +0800
+@@ -0,0 +1,32 @@
++package com.bfive.order.support;
++
++import org.springframework.http.ResponseEntity;
++import org.springframework.http.converter.HttpMessageNotReadableException;
++import org.springframework.web.bind.annotation.ExceptionHandler;
++import org.springframework.web.bind.annotation.RestControllerAdvice;
++
++import java.util.LinkedHashMap;
++import java.util.Map;
++
++@RestControllerAdvice
++public class GlobalExceptionHandler {
++
++    @ExceptionHandler(ApiException.class)
++    public ResponseEntity<Map<String, Object>> handleApiException(ApiException ex) {
++        Map<String, Object> body = new LinkedHashMap<>();
++        body.put("code", ex.getCode());
++        body.put("message", ex.getMessage());
++        if (ex.getStockAfter() != null) {
++            body.put("stockAfter", ex.getStockAfter());
++        }
++        return ResponseEntity.status(ex.getStatus()).body(body);
++    }
++
++    @ExceptionHandler(HttpMessageNotReadableException.class)
++    public ResponseEntity<Map<String, Object>> handleUnreadable(HttpMessageNotReadableException ex) {
++        Map<String, Object> body = new LinkedHashMap<>();
++        body.put("code", "invalid_request");
++        body.put("message", "请求体不是合法 JSON");
++        return ResponseEntity.status(400).body(body);
++    }
++}
