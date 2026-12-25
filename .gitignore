@@ -18,3 +18,13 @@ htmlcov/
 # 本地 SQLite 数据库（本地复核用，不入库）
 local_roles.db
 *.db
+
+# b5-defect-repair 构建产物与运行日志（不入库）
+b5-defect-repair/workspace/backend/target/
+b5-defect-repair/workspace/frontend/node_modules/
+b5-defect-repair/workspace/frontend/dist/
+b5-defect-repair/verifier/.run/
+b5-defect-repair/**/__pycache__/
+b5-defect-repair/workspace/backend/.mvn/
+b5-defect-repair/workspace/backend/mvnw
+b5-defect-repair/workspace/backend/mvnw.cmd
