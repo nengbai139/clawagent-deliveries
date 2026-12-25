@@ -1,0 +1,7 @@
+# Flutter 3.47+ 将 package:flutter/material.dart 标记为 deprecated（提示迁移到 material_ui）。
+# 为兼容题目声明的 Flutter 3.16+ 环境，题目代码仍使用 material.dart，这里忽略该提示。
+analyzer:
+  errors:
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
