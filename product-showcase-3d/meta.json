@@ -1,0 +1,15 @@
+{
+  "order": 12808,
+  "item_code": "#03797",
+  "title": "产品展示 · Visual Coding 3D 场景 · 中等",
+  "scene": "产品展示",
+  "task_type": "Visual Coding 3D 场景",
+  "difficulty": "中等",
+  "slug": "product-showcase-3d",
+  "product": "AURA Mini 智能桌面音箱（虚构）",
+  "tech_stack": ["Three.js 0.160.0", "WebGL", "ES Modules", "GLB", "CSS"],
+  "interactions": ["拖拽旋转", "滚轮缩放", "材质切换", "光照开关", "响应式", "减少动态"],
+  "fictional_data": true,
+  "license": "CC0-1.0",
+  "entry": "solution/index.html"
+}

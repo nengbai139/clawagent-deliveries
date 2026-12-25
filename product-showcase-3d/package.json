@@ -1,0 +1,6 @@
+{
+  "name": "product-showcase-3d",
+  "private": true,
+  "type": "module",
+  "description": "非 npm 项目：无依赖、无构建步骤；仅用于让 Node 将 solution/*.js 按 ES Module 加载以运行纯函数单测。"
+}

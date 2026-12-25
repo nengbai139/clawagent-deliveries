@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AURA Mini · 3D 产品展示（参考成品）</title>
+  <meta name="description" content="AURA Mini 智能桌面音箱 3D 产品展示：拖拽旋转、滚轮缩放、三种材质切换、光照开关。">
+  <link rel="stylesheet" href="./style.css">
+  <script>
+    // 直接双击 index.html 时协议为 file:，浏览器会以 CORS 拦住 ES Modules 与本地 fetch；
+    // 这里自动切到零依赖单文件版本 standalone.html（由 scripts/build_standalone.py 生成）。
+    if (window.location.protocol === 'file:') {
+      window.location.replace('./standalone.html');
+    }
+  </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="app">
+    <canvas
+      id="showcase-canvas"
+      role="img"
+      aria-label="AURA Mini 智能桌面音箱 3D 展示：拖拽旋转、滚轮缩放、切换三种材质与开关光照"
+    ></canvas>
+
+    <header class="brand">
+      <p class="eyebrow">PRODUCT SHOWCASE · #03797</p>
+      <h1>AURA Mini</h1>
+      <p class="subtitle">智能桌面音箱 · 参考成品</p>
+    </header>
+
+    <p class="hint" aria-hidden="true">拖拽旋转 · 滚轮缩放 · 按键 1/2/3 切换材质 · L 光照 · R 复位</p>
+
+    <div id="loading" role="status" aria-live="polite">正在加载模型…</div>
+
+    <section class="controls" aria-label="展示控制">
+      <div class="control-group">
+        <span class="control-label" id="material-label">材质</span>
+        <div id="material-buttons" class="material-buttons" role="group" aria-labelledby="material-label"></div>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label" id="light-label">光照</span>
+        <button
+          id="light-toggle"
+          type="button"
+          class="btn toggle"
+          aria-pressed="true"
+          aria-labelledby="light-label light-toggle-text"
+        ><span id="light-toggle-text">主光：开</span></button>
+      </div>
+
+      <div class="control-group">
+        <button id="reset-view" type="button" class="btn">复位视角</button>
+      </div>
+
+      <p id="status-text" class="status" role="status" aria-live="polite">初始化中…</p>
+
+      <dl class="telemetry" aria-label="性能遥测（口径见 rubric 定量维度）">
+        <div><dt>旋转延迟中位数</dt><dd id="telemetry-rotate">—</dd></div>
+        <div><dt>帧间隔 P95</dt><dd id="telemetry-p95">—</dd></div>
+        <div><dt>异常帧率</dt><dd id="telemetry-error">—</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
