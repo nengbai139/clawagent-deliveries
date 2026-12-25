@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>休闲小品 · 困难三消（v1.0.0）</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">CASUAL PUZZLE · TRAJECTORY PACK</p>
+        <h1>暮色三消 · 困难关卡</h1>
+        <p class="sub">8×8 棋盘 · 6 种图块 · 步数限制 · 连击计分 · 轨迹自动录制</p>
+      </div>
+      <div class="meta">
+        <span>版本 <strong id="version-value">v1.0.0</strong></span>
+        <span>场景 <strong id="scene-value">S-H01</strong></span>
+        <span>轨迹帧数 <strong id="frame-count">0</strong></span>
+      </div>
+    </header>
+
+    <section class="hud" aria-label="对局信息">
+      <div class="stat">
+        <span class="label">得分 / 目标</span>
+        <span class="value"><strong id="score-value">0</strong> / <strong id="target-value">900</strong></span>
+      </div>
+      <div class="stat">
+        <span class="label">剩余步数</span>
+        <span class="value"><strong id="moves-value">18</strong></span>
+      </div>
+      <div class="stat">
+        <span class="label">最高连击</span>
+        <span class="value"><strong id="combo-value">0</strong></span>
+      </div>
+      <div class="stat controls">
+        <label for="level-select">关卡</label>
+        <select id="level-select" aria-label="选择关卡"></select>
+      </div>
+    </section>
+
+    <section class="stage">
+      <div class="board-wrap">
+        <canvas id="board-canvas" width="480" height="480" aria-label="8x8 三消棋盘"></canvas>
+        <div id="overlay" class="overlay" hidden>
+          <div class="overlay-card">
+            <h2 id="overlay-title">过关！</h2>
+            <p id="overlay-detail"></p>
+            <button id="overlay-restart-btn" type="button">再玩一次</button>
+          </div>
+        </div>
+      </div>
+      <aside class="side">
+        <p id="status-line" class="status">进行中 · 困难 1 · 暮色庭院</p>
+        <div class="actions">
+          <button id="restart-btn" type="button">重新开始本关</button>
+          <button id="export-btn" type="button">导出本次轨迹 JSONL</button>
+        </div>
+        <div class="tips">
+          <h2>怎么玩</h2>
+          <ol>
+            <li>依次点击两个相邻图块交换位置。</li>
+            <li>交换后横向或纵向连成 3 个及以上才会消除并扣 1 步。</li>
+            <li>没有形成三连会回弹，不扣步数，但会记为一次无效操作。</li>
+            <li>连击每多一层，倍率 +0.5（1.0 / 1.5 / 2.0 …）。</li>
+            <li>步数用尽前达到目标分即过关；障碍箱不可交换。</li>
+          </ol>
+        </div>
+        <p class="hint">每次交换都会写入一帧轨迹（画面快照 + 操作 + 结果）；可用「导出」保存 JSONL。</p>
+      </aside>
+    </section>
+  </main>
+
+  <script src="levels.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
