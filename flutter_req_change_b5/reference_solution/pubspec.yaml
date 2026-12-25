@@ -1,0 +1,19 @@
+name: flutter_req_change_b5
+description: "B5 需求变更 · Flutter 移动端：用户资料展示与编辑（双页面联动）"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+  flutter: '>=3.16.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
