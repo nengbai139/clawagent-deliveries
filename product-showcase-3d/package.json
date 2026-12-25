@@ -1,0 +1,14 @@
+{
+  "name": "halo01-product-showcase-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HALO 01 3D product showcase reference solution (order 12814 / topic #03803)",
+  "scripts": {
+    "serve": "python3 -m http.server 8000 --bind 127.0.0.1",
+    "test:logic": "node --test scripts/check_logic.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
