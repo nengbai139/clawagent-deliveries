@@ -1,0 +1,19 @@
+{
+  "name": "b5-workspace-legacy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "初始 workspace：迁移前的旧实现（Express 只读 /api/members + React 非受控列表）",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "13.2.0",
+    "express": "4.22.3",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

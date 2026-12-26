@@ -1,0 +1,22 @@
+{
+  "name": "b5-solution-migrated",
+  "version": "1.0.0",
+  "private": true,
+  "description": "参考解：迁移后的 Express /api/members + 迁移脚本 up/down + React 受控表单",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "migrate": "node migrations/run.js up",
+    "migrate:down": "node migrations/run.js down",
+    "migrate:status": "node migrations/run.js status"
+  },
+  "dependencies": {
+    "better-sqlite3": "13.2.0",
+    "express": "4.22.3",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}
