@@ -1,0 +1,558 @@
+{
+  "meta": {
+    "fictional": true,
+    "generated_for": "order-17372",
+    "generator": "environment/generate_seed.py",
+    "random_seed": 20261226,
+    "note": "全部广告主、计划与曝光记录均为虚构测试数据，不含真实生产数据或个人信息。"
+  },
+  "advertisers": [
+    {
+      "advertiser_id": "adv-001",
+      "name": "星火饮品（虚构）",
+      "created_at": "2026-11-20T00:00:00Z"
+    },
+    {
+      "advertiser_id": "adv-002",
+      "name": "云杉家居（虚构）",
+      "created_at": "2026-11-21T00:00:00Z"
+    },
+    {
+      "advertiser_id": "adv-003",
+      "name": "青禾教育（虚构）",
+      "created_at": "2026-11-22T00:00:00Z"
+    }
+  ],
+  "campaigns": [
+    {
+      "campaign_id": "cmp-001",
+      "advertiser_id": "adv-001",
+      "name": "冬季热饮拉新",
+      "channel": "feed",
+      "status": "active",
+      "daily_budget_cents": 50000
+    },
+    {
+      "campaign_id": "cmp-002",
+      "advertiser_id": "adv-001",
+      "name": "品牌词搜索防守",
+      "channel": "search",
+      "status": "active",
+      "daily_budget_cents": 30000
+    },
+    {
+      "campaign_id": "cmp-003",
+      "advertiser_id": "adv-002",
+      "name": "旧款清仓视频",
+      "channel": "video",
+      "status": "paused",
+      "daily_budget_cents": 80000
+    },
+    {
+      "campaign_id": "cmp-004",
+      "advertiser_id": "adv-002",
+      "name": "新品家居种草",
+      "channel": "feed",
+      "status": "active",
+      "daily_budget_cents": 40000
+    },
+    {
+      "campaign_id": "cmp-005",
+      "advertiser_id": "adv-003",
+      "name": "寒假课程搜索",
+      "channel": "search",
+      "status": "active",
+      "daily_budget_cents": 25000
+    },
+    {
+      "campaign_id": "cmp-006",
+      "advertiser_id": "adv-003",
+      "name": "公开课视频投放",
+      "channel": "video",
+      "status": "active",
+      "daily_budget_cents": 60000
+    }
+  ],
+  "impressions": [
+    {
+      "impression_id": "imp-0001",
+      "campaign_id": "cmp-001",
+      "event_time": "2026-12-02T20:45:54Z",
+      "cost_cents": 810,
+      "clicks": 3,
+      "conversions": 3
+    },
+    {
+      "impression_id": "imp-0002",
+      "campaign_id": "cmp-001",
+      "event_time": "2026-12-05T20:25:04Z",
+      "cost_cents": 1010,
+      "clicks": 6,
+      "conversions": 0
+    },
+    {
+      "impression_id": "imp-0003",
+      "campaign_id": "cmp-001",
+      "event_time": "2026-12-05T01:38:29Z",
+      "cost_cents": 70,
+      "clicks": 13,
+      "conversions": 3
+    },
+    {
+      "impression_id": "imp-0004",
+      "campaign_id": "cmp-001",
+      "event_time": "2026-12-04T20:36:06Z",
+      "cost_cents": 480,
+      "clicks": 2,
+      "conversions": 4
+    },
+    {
+      "impression_id": "imp-0005",
+      "campaign_id": "cmp-001",
+      "event_time": "2026-12-01T15:35:11Z",
+      "cost_cents": 1410,
+      "clicks": 17,
+      "conversions": 4
+    },
+    {
+      "impression_id": "imp-0006",
+      "campaign_id": "cmp-001",
+      "event_time": "2026-12-05T16:50:52Z",
+      "cost_cents": 340,
+      "clicks": 4,
+      "conversions": 4
+    },
+    {
+      "impression_id": "imp-0007",
+      "campaign_id": "cmp-001",
+      "event_time": "2026-12-02T04:04:51Z",
+      "cost_cents": 70,
+      "clicks": 9,
+      "conversions": 1
+    },
+    {
+      "impression_id": "imp-0008",
+      "campaign_id": "cmp-001",
+      "event_time": "2026-12-01T00:55:34Z",
+      "cost_cents": 710,
+      "clicks": 7,
+      "conversions": 1
+    },
+    {
+      "impression_id": "imp-0009",
+      "campaign_id": "cmp-001",
+      "event_time": "2026-12-02T22:42:02Z",
+      "cost_cents": 590,
+      "clicks": 13,
+      "conversions": 2
+    },
+    {
+      "impression_id": "imp-0010",
+      "campaign_id": "cmp-001",
+      "event_time": "2026-12-05T04:32:45Z",
+      "cost_cents": 410,
+      "clicks": 15,
+      "conversions": 0
+    },
+    {
+      "impression_id": "imp-0011",
+      "campaign_id": "cmp-002",
+      "event_time": "2026-12-04T16:55:53Z",
+      "cost_cents": 690,
+      "clicks": 17,
+      "conversions": 2
+    },
+    {
+      "impression_id": "imp-0012",
+      "campaign_id": "cmp-002",
+      "event_time": "2026-12-04T09:35:55Z",
+      "cost_cents": 840,
+      "clicks": 4,
+      "conversions": 1
+    },
+    {
+      "impression_id": "imp-0013",
+      "campaign_id": "cmp-002",
+      "event_time": "2026-12-05T02:19:06Z",
+      "cost_cents": 90,
+      "clicks": 10,
+      "conversions": 2
+    },
+    {
+      "impression_id": "imp-0014",
+      "campaign_id": "cmp-002",
+      "event_time": "2026-12-03T00:13:24Z",
+      "cost_cents": 1320,
+      "clicks": 19,
+      "conversions": 1
+    },
+    {
+      "impression_id": "imp-0015",
+      "campaign_id": "cmp-002",
+      "event_time": "2026-12-02T20:55:00Z",
+      "cost_cents": 1230,
+      "clicks": 9,
+      "conversions": 1
+    },
+    {
+      "impression_id": "imp-0016",
+      "campaign_id": "cmp-002",
+      "event_time": "2026-12-04T19:34:57Z",
+      "cost_cents": 1270,
+      "clicks": 15,
+      "conversions": 1
+    },
+    {
+      "impression_id": "imp-0017",
+      "campaign_id": "cmp-002",
+      "event_time": "2026-12-01T02:47:01Z",
+      "cost_cents": 530,
+      "clicks": 7,
+      "conversions": 2
+    },
+    {
+      "impression_id": "imp-0018",
+      "campaign_id": "cmp-002",
+      "event_time": "2026-12-02T22:37:24Z",
+      "cost_cents": 1140,
+      "clicks": 16,
+      "conversions": 1
+    },
+    {
+      "impression_id": "imp-0019",
+      "campaign_id": "cmp-002",
+      "event_time": "2026-12-04T05:39:06Z",
+      "cost_cents": 1240,
+      "clicks": 9,
+      "conversions": 2
+    },
+    {
+      "impression_id": "imp-0020",
+      "campaign_id": "cmp-002",
+      "event_time": "2026-12-05T19:03:34Z",
+      "cost_cents": 1170,
+      "clicks": 11,
+      "conversions": 4
+    },
+    {
+      "impression_id": "imp-0021",
+      "campaign_id": "cmp-003",
+      "event_time": "2026-12-03T03:21:22Z",
+      "cost_cents": 1500,
+      "clicks": 12,
+      "conversions": 0
+    },
+    {
+      "impression_id": "imp-0022",
+      "campaign_id": "cmp-003",
+      "event_time": "2026-12-02T00:23:42Z",
+      "cost_cents": 360,
+      "clicks": 2,
+      "conversions": 0
+    },
+    {
+      "impression_id": "imp-0023",
+      "campaign_id": "cmp-003",
+      "event_time": "2026-12-05T10:46:30Z",
+      "cost_cents": 800,
+      "clicks": 16,
+      "conversions": 0
+    },
+    {
+      "impression_id": "imp-0024",
+      "campaign_id": "cmp-003",
+      "event_time": "2026-12-03T22:16:10Z",
+      "cost_cents": 1320,
+      "clicks": 20,
+      "conversions": 0
+    },
+    {
+      "impression_id": "imp-0025",
+      "campaign_id": "cmp-003",
+      "event_time": "2026-12-04T01:34:32Z",
+      "cost_cents": 930,
+      "clicks": 1,
+      "conversions": 0
+    },
+    {
+      "impression_id": "imp-0026",
+      "campaign_id": "cmp-003",
+      "event_time": "2026-12-03T19:18:56Z",
+      "cost_cents": 110,
+      "clicks": 13,
+      "conversions": 0
+    },
+    {
+      "impression_id": "imp-0027",
+      "campaign_id": "cmp-003",
+      "event_time": "2026-12-02T03:07:00Z",
+      "cost_cents": 130,
+      "clicks": 8,
+      "conversions": 0
+    },
+    {
+      "impression_id": "imp-0028",
+      "campaign_id": "cmp-003",
+      "event_time": "2026-12-02T12:55:57Z",
+      "cost_cents": 890,
+      "clicks": 6,
+      "conversions": 0
+    },
+    {
+      "impression_id": "imp-0029",
+      "campaign_id": "cmp-003",
+      "event_time": "2026-12-03T03:40:06Z",
+      "cost_cents": 1060,
+      "clicks": 0,
+      "conversions": 0
+    },
+    {
+      "impression_id": "imp-0030",
+      "campaign_id": "cmp-003",
+      "event_time": "2026-12-02T08:19:09Z",
+      "cost_cents": 830,
+      "clicks": 16,
+      "conversions": 0
+    },
+    {
+      "impression_id": "imp-0031",
+      "campaign_id": "cmp-004",
+      "event_time": "2026-12-02T19:39:35Z",
+      "cost_cents": 170,
+      "clicks": 7,
+      "conversions": 3
+    },
+    {
+      "impression_id": "imp-0032",
+      "campaign_id": "cmp-004",
+      "event_time": "2026-12-04T13:16:12Z",
+      "cost_cents": 1450,
+      "clicks": 6,
+      "conversions": 2
+    },
+    {
+      "impression_id": "imp-0033",
+      "campaign_id": "cmp-004",
+      "event_time": "2026-12-05T15:27:15Z",
+      "cost_cents": 1260,
+      "clicks": 14,
+      "conversions": 0
+    },
+    {
+      "impression_id": "imp-0034",
+      "campaign_id": "cmp-004",
+      "event_time": "2026-12-01T09:58:43Z",
+      "cost_cents": 530,
+      "clicks": 15,
+      "conversions": 1
+    },
+    {
+      "impression_id": "imp-0035",
+      "campaign_id": "cmp-004",
+      "event_time": "2026-12-01T01:35:33Z",
+      "cost_cents": 50,
+      "clicks": 16,
+      "conversions": 4
+    },
+    {
+      "impression_id": "imp-0036",
+      "campaign_id": "cmp-004",
+      "event_time": "2026-12-01T05:07:19Z",
+      "cost_cents": 430,
+      "clicks": 1,
+      "conversions": 0
+    },
+    {
+      "impression_id": "imp-0037",
+      "campaign_id": "cmp-004",
+      "event_time": "2026-12-04T14:18:57Z",
+      "cost_cents": 910,
+      "clicks": 13,
+      "conversions": 4
+    },
+    {
+      "impression_id": "imp-0038",
+      "campaign_id": "cmp-004",
+      "event_time": "2026-12-02T07:22:57Z",
+      "cost_cents": 970,
+      "clicks": 2,
+      "conversions": 4
+    },
+    {
+      "impression_id": "imp-0039",
+      "campaign_id": "cmp-004",
+      "event_time": "2026-12-03T11:05:00Z",
+      "cost_cents": 430,
+      "clicks": 20,
+      "conversions": 4
+    },
+    {
+      "impression_id": "imp-0040",
+      "campaign_id": "cmp-004",
+      "event_time": "2026-12-01T02:36:53Z",
+      "cost_cents": 500,
+      "clicks": 13,
+      "conversions": 0
+    },
+    {
+      "impression_id": "imp-0041",
+      "campaign_id": "cmp-005",
+      "event_time": "2026-12-04T04:53:27Z",
+      "cost_cents": 690,
+      "clicks": 10,
+      "conversions": 2
+    },
+    {
+      "impression_id": "imp-0042",
+      "campaign_id": "cmp-005",
+      "event_time": "2026-12-02T22:15:37Z",
+      "cost_cents": 860,
+      "clicks": 8,
+      "conversions": 3
+    },
+    {
+      "impression_id": "imp-0043",
+      "campaign_id": "cmp-005",
+      "event_time": "2026-12-04T19:30:03Z",
+      "cost_cents": 1450,
+      "clicks": 6,
+      "conversions": 3
+    },
+    {
+      "impression_id": "imp-0044",
+      "campaign_id": "cmp-005",
+      "event_time": "2026-12-01T16:41:52Z",
+      "cost_cents": 1100,
+      "clicks": 18,
+      "conversions": 1
+    },
+    {
+      "impression_id": "imp-0045",
+      "campaign_id": "cmp-005",
+      "event_time": "2026-12-05T02:38:43Z",
+      "cost_cents": 890,
+      "clicks": 20,
+      "conversions": 3
+    },
+    {
+      "impression_id": "imp-0046",
+      "campaign_id": "cmp-005",
+      "event_time": "2026-12-05T06:24:14Z",
+      "cost_cents": 460,
+      "clicks": 0,
+      "conversions": 1
+    },
+    {
+      "impression_id": "imp-0047",
+      "campaign_id": "cmp-005",
+      "event_time": "2026-12-05T13:49:15Z",
+      "cost_cents": 1200,
+      "clicks": 19,
+      "conversions": 4
+    },
+    {
+      "impression_id": "imp-0048",
+      "campaign_id": "cmp-005",
+      "event_time": "2026-12-05T06:23:11Z",
+      "cost_cents": 870,
+      "clicks": 8,
+      "conversions": 2
+    },
+    {
+      "impression_id": "imp-0049",
+      "campaign_id": "cmp-005",
+      "event_time": "2026-12-04T08:07:24Z",
+      "cost_cents": 380,
+      "clicks": 17,
+      "conversions": 2
+    },
+    {
+      "impression_id": "imp-0050",
+      "campaign_id": "cmp-005",
+      "event_time": "2026-12-04T03:21:01Z",
+      "cost_cents": 210,
+      "clicks": 2,
+      "conversions": 2
+    },
+    {
+      "impression_id": "imp-0051",
+      "campaign_id": "cmp-006",
+      "event_time": "2026-12-04T14:47:06Z",
+      "cost_cents": 1360,
+      "clicks": 14,
+      "conversions": 0
+    },
+    {
+      "impression_id": "imp-0052",
+      "campaign_id": "cmp-006",
+      "event_time": "2026-12-02T03:54:16Z",
+      "cost_cents": 1220,
+      "clicks": 3,
+      "conversions": 2
+    },
+    {
+      "impression_id": "imp-0053",
+      "campaign_id": "cmp-006",
+      "event_time": "2026-12-03T06:30:27Z",
+      "cost_cents": 300,
+      "clicks": 15,
+      "conversions": 2
+    },
+    {
+      "impression_id": "imp-0054",
+      "campaign_id": "cmp-006",
+      "event_time": "2026-12-01T17:07:13Z",
+      "cost_cents": 940,
+      "clicks": 5,
+      "conversions": 2
+    },
+    {
+      "impression_id": "imp-0055",
+      "campaign_id": "cmp-006",
+      "event_time": "2026-12-01T18:59:29Z",
+      "cost_cents": 510,
+      "clicks": 19,
+      "conversions": 2
+    },
+    {
+      "impression_id": "imp-0056",
+      "campaign_id": "cmp-006",
+      "event_time": "2026-12-02T10:20:00Z",
+      "cost_cents": 180,
+      "clicks": 12,
+      "conversions": 2
+    },
+    {
+      "impression_id": "imp-0057",
+      "campaign_id": "cmp-006",
+      "event_time": "2026-12-01T18:12:45Z",
+      "cost_cents": 1370,
+      "clicks": 12,
+      "conversions": 3
+    },
+    {
+      "impression_id": "imp-0058",
+      "campaign_id": "cmp-006",
+      "event_time": "2026-12-05T01:55:33Z",
+      "cost_cents": 340,
+      "clicks": 20,
+      "conversions": 0
+    },
+    {
+      "impression_id": "imp-0059",
+      "campaign_id": "cmp-006",
+      "event_time": "2026-12-02T10:55:42Z",
+      "cost_cents": 380,
+      "clicks": 1,
+      "conversions": 2
+    },
+    {
+      "impression_id": "imp-0060",
+      "campaign_id": "cmp-006",
+      "event_time": "2026-12-05T03:05:36Z",
+      "cost_cents": 220,
+      "clicks": 14,
+      "conversions": 4
+    }
+  ]
+}
