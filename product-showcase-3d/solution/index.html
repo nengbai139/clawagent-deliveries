@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="KERN 01 手摇咖啡磨豆机 3D 产品展示参考成品（题号 #03800）">
+  <title>KERN 01 · 3D 产品展示 (#03800)</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script>
+    // 直接双击 index.html（file:// 协议）时 ES Module 会被浏览器拦截，自动跳到单文件兜底版
+    if (window.location.protocol === 'file:') {
+      window.location.replace('./standalone.html');
+    }
+  </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#stage">跳到 3D 画布</a>
+
+  <header class="site-header">
+    <p class="eyebrow">FIELDNOTE SUPPLY · 题号 #03800</p>
+    <h1>KERN 01 <span>手摇咖啡磨豆机</span></h1>
+    <p class="tagline">产品展示 · Visual Coding 3D 场景 · 中等</p>
+  </header>
+
+  <main class="layout">
+    <section id="stage" class="stage" aria-label="3D 产品展示">
+      <canvas
+        id="showcase-canvas"
+        tabindex="0"
+        role="img"
+        aria-label="KERN 01 手摇咖啡磨豆机 3D 模型。拖拽旋转，滚轮或双指缩放，方向键旋转，加减号缩放。"
+      ></canvas>
+      <div id="loading" class="loading" role="status">正在加载 3D 模型…</div>
+      <p class="hint">拖拽旋转 · 滚轮 / 双指缩放 · 方向键旋转 · + / − 缩放</p>
+      <dl class="telemetry" aria-label="实时参数">
+        <div><dt>旋转</dt><dd id="telemetry-angle">35°</dd></div>
+        <div><dt>缩放</dt><dd id="telemetry-zoom">1.00×</dd></div>
+        <div><dt>帧 P95</dt><dd id="telemetry-p95">—</dd></div>
+        <div><dt>错误率</dt><dd id="telemetry-error">—</dd></div>
+      </dl>
+    </section>
+
+    <aside class="panel" aria-label="展示控制">
+      <section class="control-group" aria-labelledby="material-heading">
+        <h2 id="material-heading">外观材质</h2>
+        <div id="material-buttons" class="button-row" role="group" aria-label="外观材质选择"></div>
+        <p class="control-note">快捷键 1 / 2 / 3 切换</p>
+      </section>
+
+      <section class="control-group" aria-labelledby="grind-heading">
+        <h2 id="grind-heading">研磨档位</h2>
+        <label class="slider-label" for="grind-slider">档位 <output id="grind-value" for="grind-slider">12 / 24</output></label>
+        <input
+          id="grind-slider"
+          type="range"
+          min="1"
+          max="24"
+          step="1"
+          value="12"
+          aria-label="研磨档位，1 到 24 档"
+        >
+        <p class="control-note">档位变化同步旋转正面刻度旋钮</p>
+      </section>
+
+      <section class="control-group" aria-labelledby="view-heading">
+        <h2 id="view-heading">视角</h2>
+        <div class="button-row">
+          <button id="auto-rotate-toggle" class="btn" type="button" aria-pressed="true">
+            <span id="auto-rotate-text">自动旋转：开</span>
+          </button>
+          <button id="reset-view" class="btn" type="button">重置视角</button>
+        </div>
+        <p class="control-note">快捷键 A 自动旋转 / R 重置</p>
+      </section>
+
+      <p id="status-text" class="status" role="status" aria-live="polite">正在初始化…</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <p>虚构产品与自建素材（CC0-1.0）· 授权见 <code>assets/LICENSE.assets.md</code> · Three.js 0.160.0（MIT，本地 vendored）</p>
+  </footer>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

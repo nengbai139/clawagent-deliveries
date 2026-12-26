@@ -1,0 +1,11 @@
+{
+  "name": "kern-01-product-showcase",
+  "private": true,
+  "type": "module",
+  "description": "非 npm 项目：参考成品无依赖、无构建步骤；仅用于让 Node 将 solution/*.js 按 ES Module 加载以运行纯函数单测。",
+  "scripts": {
+    "test": "node --test scripts/test_logic.mjs",
+    "smoke": "node scripts/smoke_standalone.mjs",
+    "verify": "python3 scripts/verify_delivery.py"
+  }
+}

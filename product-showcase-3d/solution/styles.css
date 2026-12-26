@@ -1,0 +1,327 @@
+/* KERN 01 · 3D 产品展示样式（无预处理器、无构建步骤）
+ * 响应式断点由 JS 按 solution/config.js 的 responsive.compactBreakpointPx 切换 body.is-compact；
+ * 本文件不写断点数字，避免与配置分叉。
+ */
+
+:root {
+  --bg: #14110f;
+  --panel: #1d1814;
+  --panel-soft: #241d18;
+  --ink: #f4eee2;
+  --muted: #b7aa98;
+  --accent: #d6a35c;
+  --line: #3a2f26;
+  --focus: #ffd28a;
+  --danger: #ffb4a2;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 30% 20%, #221b15 0, var(--bg) 58%),
+    var(--bg);
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 12px;
+  z-index: 10;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #20160d;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 16px;
+}
+
+.site-header {
+  padding: 26px clamp(16px, 4vw, 48px) 8px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.site-header h1 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 44px);
+  letter-spacing: 0.04em;
+}
+
+.site-header h1 span {
+  margin-left: 10px;
+  color: var(--muted);
+  font-size: 0.44em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.tagline {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  flex: 1;
+  padding: 12px clamp(16px, 4vw, 48px) 24px;
+  align-items: stretch;
+}
+
+.stage {
+  position: relative;
+  min-height: 520px;
+  height: min(72vh, 700px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #14110f;
+}
+
+#showcase-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+#showcase-canvas:active {
+  cursor: grabbing;
+}
+
+#showcase-canvas:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -4px;
+}
+
+.loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(20, 17, 15, 0.88);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.loading.is-error {
+  border-color: #8a3d2f;
+  color: var(--danger);
+}
+
+.hint {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(20, 17, 15, 0.72);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.telemetry {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(20, 17, 15, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.telemetry div {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 0.8rem;
+}
+
+.telemetry dt {
+  color: var(--muted);
+}
+
+.telemetry dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.control-group h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel-soft);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn.is-active,
+.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #20160d;
+  font-weight: 600;
+}
+
+.btn:focus-visible,
+input[type="range"]:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+input[type="range"] {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--accent);
+}
+
+.control-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.status {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.site-footer {
+  padding: 0 clamp(16px, 4vw, 48px) 24px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.site-footer code {
+  color: var(--ink);
+}
+
+/* 紧凑布局：由 JS 按 config.responsive.compactBreakpointPx 切换 body.is-compact */
+body.is-compact .layout {
+  grid-template-columns: 1fr;
+}
+
+body.is-compact .stage {
+  min-height: 320px;
+  height: 46vh;
+}
+
+body.is-compact .panel {
+  order: 2;
+}
+
+body.is-compact .button-row {
+  flex-direction: column;
+}
+
+body.is-compact .button-row .btn {
+  width: 100%;
+}
+
+body.is-compact .telemetry {
+  gap: 4px 12px;
+}
+
+/* 减少动态：禁用过渡与动画 */
+body.reduced-motion *,
+body.reduced-motion *::before,
+body.reduced-motion *::after {
+  transition: none !important;
+  animation: none !important;
+}
