@@ -1,0 +1,612 @@
+# HTTP contract assertions for the warehouse transfer order task.
+# Format: ### name / METHOD /path / optional Body: {...} / Expect-Status / Expect-Json / Capture
+# Run against a FRESH backend (seed data only): node verifier/run_assertions.mjs --base http://127.0.0.1:18181
+
+### health endpoint
+GET /api/health
+Expect-Status: 200
+Expect-Json: $.status == UP
+
+### seed warehouses
+GET /api/warehouses
+Expect-Status: 200
+Expect-Json: $.length == 3
+Expect-Json: $[0].id == 1
+Expect-Json: $[0].code == WH-SH
+Expect-Json: $[0].name == 上海中心仓
+Expect-Json: $[1].code == WH-BJ
+Expect-Json: $[2].code == WH-GZ
+
+### seed products
+GET /api/products
+Expect-Status: 200
+Expect-Json: $.length == 5
+Expect-Json: $[0].sku == SKU-1001
+Expect-Json: $[0].name == 机械键盘
+Expect-Json: $[0].unitPrice == 299.00
+Expect-Json: $[3].sku == SKU-1004
+Expect-Json: $[3].unitPrice == 399.00
+
+### dashboard summary matches seed
+GET /api/dashboard/summary
+Expect-Status: 200
+Expect-Json: $.totalOrders == 5
+Expect-Json: $.countsByStatus.DRAFT == 1
+Expect-Json: $.countsByStatus.PENDING == 1
+Expect-Json: $.countsByStatus.APPROVED == 1
+Expect-Json: $.countsByStatus.REJECTED == 1
+Expect-Json: $.countsByStatus.CANCELLED == 1
+Expect-Json: $.totalStockQuantity == 955
+Expect-Json: $.lowStockThreshold == 10
+Expect-Json: $.lowStockCount == 1
+
+### list orders: default ordering is id DESC, paginated envelope
+GET /api/orders?page=0&size=5
+Expect-Status: 200
+Expect-Json: $.content.length == 5
+Expect-Json: $.totalElements == 5
+Expect-Json: $.totalPages == 1
+Expect-Json: $.page == 0
+Expect-Json: $.size == 5
+Expect-Json: $.content[0].id == 5
+Expect-Json: $.content[0].orderNo == TR-000005
+Expect-Json: $.content[0].status == CANCELLED
+Expect-Json: $.content[0].fromWarehouse.code == WH-SH
+Expect-Json: $.content[0].toWarehouse.code == WH-BJ
+Expect-Json: $.content[0].itemCount == 1
+Expect-Json: $.content[0].totalQuantity == 5
+Expect-Json: $.content[0].createdBy == alice
+Expect-Json: $.content[0].approvedBy == null
+Expect-Json: $.content[0].version == 0
+Expect-Json: $.content[4].orderNo == TR-000001
+Expect-Json: $.content[4].status == DRAFT
+
+### list orders: status filter
+GET /api/orders?status=PENDING
+Expect-Status: 200
+Expect-Json: $.totalElements == 1
+Expect-Json: $.content[0].id == 2
+Expect-Json: $.content[0].orderNo == TR-000002
+Expect-Json: $.content[0].createdBy == bob
+Expect-Json: $.content[0].totalQuantity == 10
+
+### list orders: keyword filter matches orderNo or createdBy (case-insensitive)
+GET /api/orders?keyword=ALICE
+Expect-Status: 200
+Expect-Json: $.totalElements == 2
+Expect-Json: $.content[0].orderNo == TR-000005
+Expect-Json: $.content[1].orderNo == TR-000001
+
+### list orders: keyword filter matches orderNo fragment
+GET /api/orders?keyword=000003
+Expect-Status: 200
+Expect-Json: $.totalElements == 1
+Expect-Json: $.content[0].orderNo == TR-000003
+Expect-Json: $.content[0].status == APPROVED
+
+### list orders: warehouse filter matches either source or destination
+GET /api/orders?warehouseId=2
+Expect-Status: 200
+Expect-Json: $.totalElements == 3
+Expect-Json: $.content[0].orderNo == TR-000005
+Expect-Json: $.content[1].orderNo == TR-000002
+Expect-Json: $.content[2].orderNo == TR-000001
+
+### list orders: combined status + warehouse filter
+GET /api/orders?status=DRAFT&warehouseId=2
+Expect-Status: 200
+Expect-Json: $.totalElements == 1
+Expect-Json: $.content[0].orderNo == TR-000001
+
+### list orders: pagination boundaries
+GET /api/orders?page=0&size=2
+Expect-Status: 200
+Expect-Json: $.content.length == 2
+Expect-Json: $.totalElements == 5
+Expect-Json: $.totalPages == 3
+Expect-Json: $.content[0].id == 5
+Expect-Json: $.content[1].id == 4
+
+### list orders: last page
+GET /api/orders?page=2&size=2
+Expect-Status: 200
+Expect-Json: $.content.length == 1
+Expect-Json: $.content[0].id == 1
+Expect-Json: $.page == 2
+
+### list orders: page beyond last returns empty content
+GET /api/orders?page=3&size=2
+Expect-Status: 200
+Expect-Json: $.content.length == 0
+Expect-Json: $.totalElements == 5
+Expect-Json: $.totalPages == 3
+
+### list orders: unknown warehouse yields empty page (not an error)
+GET /api/orders?warehouseId=999
+Expect-Status: 200
+Expect-Json: $.totalElements == 0
+Expect-Json: $.content.length == 0
+
+### list orders: invalid status -> 400 INVALID_STATUS
+GET /api/orders?status=WHATEVER
+Expect-Status: 400
+Expect-Json: $.code == INVALID_STATUS
+
+### list orders: invalid page -> 400 VALIDATION_ERROR
+GET /api/orders?page=-1
+Expect-Status: 400
+Expect-Json: $.code == VALIDATION_ERROR
+Expect-Json: $.details contains "page must be >= 0"
+
+### list orders: invalid size -> 400 VALIDATION_ERROR
+GET /api/orders?size=101
+Expect-Status: 400
+Expect-Json: $.code == VALIDATION_ERROR
+Expect-Json: $.details contains "size must be between 1 and 100"
+
+### order detail: seed draft with two items
+GET /api/orders/1
+Expect-Status: 200
+Expect-Json: $.orderNo == TR-000001
+Expect-Json: $.status == DRAFT
+Expect-Json: $.version == 0
+Expect-Json: $.fromWarehouse.id == 1
+Expect-Json: $.toWarehouse.id == 2
+Expect-Json: $.items.length == 2
+Expect-Json: $.items[0].productId == 1
+Expect-Json: $.items[0].sku == SKU-1001
+Expect-Json: $.items[0].quantity == 10
+Expect-Json: $.items[0].unitPrice == 299.00
+Expect-Json: $.items[1].productId == 2
+Expect-Json: $.items[1].quantity == 20
+Expect-Json: $.itemCount == 2
+Expect-Json: $.totalQuantity == 30
+Expect-Json: $.createdBy == alice
+
+### order detail: not found -> 404 ORDER_NOT_FOUND
+GET /api/orders/999
+Expect-Status: 404
+Expect-Json: $.code == ORDER_NOT_FOUND
+
+### inventory: all rows (15 combos), seeded reserved and low-stock flags
+GET /api/inventory
+Expect-Status: 200
+Expect-Json: $.items.length == 15
+Expect-Json: $.total == 15
+Expect-Json: $.lowStockThreshold == 10
+Expect-Json: $.lowStockCount == 1
+Expect-Json: $.items[0].warehouseId == 1
+Expect-Json: $.items[0].productId == 1
+Expect-Json: $.items[0].quantity == 120
+Expect-Json: $.items[0].reserved == 0
+Expect-Json: $.items[0].available == 120
+Expect-Json: $.items[0].lowStock == false
+Expect-Json: $.items[6].warehouseId == 2
+Expect-Json: $.items[6].productId == 2
+Expect-Json: $.items[6].quantity == 20
+Expect-Json: $.items[6].reserved == 10
+Expect-Json: $.items[6].available == 10
+Expect-Json: $.items[6].lowStock == false
+Expect-Json: $.items[8].warehouseId == 2
+Expect-Json: $.items[8].productId == 4
+Expect-Json: $.items[8].available == 0
+Expect-Json: $.items[8].lowStock == true
+
+### inventory: lowStockOnly returns only the zero-stock row
+GET /api/inventory?lowStockOnly=true
+Expect-Status: 200
+Expect-Json: $.items.length == 1
+Expect-Json: $.total == 1
+Expect-Json: $.lowStockCount == 1
+Expect-Json: $.items[0].warehouseCode == WH-BJ
+Expect-Json: $.items[0].sku == SKU-1004
+
+### inventory: filter by warehouse
+GET /api/inventory?warehouseId=2
+Expect-Status: 200
+Expect-Json: $.total == 5
+Expect-Json: $.items[0].productId == 1
+Expect-Json: $.items[1].productId == 2
+Expect-Json: $.items[1].reserved == 10
+Expect-Json: $.items[3].lowStock == true
+
+### inventory: unknown warehouse -> 404
+GET /api/inventory?warehouseId=999
+Expect-Status: 404
+Expect-Json: $.code == WAREHOUSE_NOT_FOUND
+
+### create order: source equals destination -> 400 SAME_WAREHOUSE
+POST /api/orders
+Body: {"fromWarehouseId":1,"toWarehouseId":1,"createdBy":"tester","items":[{"productId":1,"quantity":1}]}
+Expect-Status: 400
+Expect-Json: $.code == SAME_WAREHOUSE
+
+### create order: empty items -> 400 VALIDATION_ERROR
+POST /api/orders
+Body: {"fromWarehouseId":1,"toWarehouseId":2,"createdBy":"tester","items":[]}
+Expect-Status: 400
+Expect-Json: $.code == VALIDATION_ERROR
+Expect-Json: $.details contains "items must not be empty"
+
+### create order: duplicate product -> 400 VALIDATION_ERROR
+POST /api/orders
+Body: {"fromWarehouseId":1,"toWarehouseId":2,"createdBy":"tester","items":[{"productId":1,"quantity":1},{"productId":1,"quantity":2}]}
+Expect-Status: 400
+Expect-Json: $.code == VALIDATION_ERROR
+Expect-Json: $.details contains "duplicate productId"
+
+### create order: zero quantity -> 400 VALIDATION_ERROR
+POST /api/orders
+Body: {"fromWarehouseId":1,"toWarehouseId":2,"createdBy":"tester","items":[{"productId":1,"quantity":0}]}
+Expect-Status: 400
+Expect-Json: $.code == VALIDATION_ERROR
+Expect-Json: $.details contains "between 1 and 100000"
+
+### create order: quantity too large -> 400 VALIDATION_ERROR
+POST /api/orders
+Body: {"fromWarehouseId":1,"toWarehouseId":2,"createdBy":"tester","items":[{"productId":1,"quantity":100001}]}
+Expect-Status: 400
+Expect-Json: $.code == VALIDATION_ERROR
+
+### create order: missing createdBy -> 400 VALIDATION_ERROR
+POST /api/orders
+Body: {"fromWarehouseId":1,"toWarehouseId":2,"items":[{"productId":1,"quantity":1}]}
+Expect-Status: 400
+Expect-Json: $.code == VALIDATION_ERROR
+Expect-Json: $.details contains "createdBy is required"
+
+### create order: unknown warehouse -> 404 WAREHOUSE_NOT_FOUND
+POST /api/orders
+Body: {"fromWarehouseId":999,"toWarehouseId":2,"createdBy":"tester","items":[{"productId":1,"quantity":1}]}
+Expect-Status: 404
+Expect-Json: $.code == WAREHOUSE_NOT_FOUND
+
+### create order: unknown product -> 404 PRODUCT_NOT_FOUND
+POST /api/orders
+Body: {"fromWarehouseId":1,"toWarehouseId":2,"createdBy":"tester","items":[{"productId":999,"quantity":1}]}
+Expect-Status: 404
+Expect-Json: $.code == PRODUCT_NOT_FOUND
+
+### create order: happy path (id 6 / TR-000006), status DRAFT, version 0
+POST /api/orders
+Body: {"fromWarehouseId":1,"toWarehouseId":2,"createdBy":"tester","items":[{"productId":1,"quantity":7},{"productId":2,"quantity":3}]}
+Expect-Status: 201
+Expect-Json: $.id == 6
+Expect-Json: $.orderNo == TR-000006
+Expect-Json: $.status == DRAFT
+Expect-Json: $.version == 0
+Expect-Json: $.createdBy == tester
+Expect-Json: $.approvedBy == null
+Expect-Json: $.rejectReason == null
+Expect-Json: $.fromWarehouse.code == WH-SH
+Expect-Json: $.toWarehouse.code == WH-BJ
+Expect-Json: $.items.length == 2
+Expect-Json: $.items[0].sku == SKU-1001
+Expect-Json: $.items[0].quantity == 7
+Expect-Json: $.items[1].sku == SKU-1002
+Expect-Json: $.items[1].quantity == 3
+Expect-Json: $.itemCount == 2
+Expect-Json: $.totalQuantity == 10
+Capture: orderId = $.id
+
+### created order detail matches
+GET /api/orders/{{orderId}}
+Expect-Status: 200
+Expect-Json: $.orderNo == TR-000006
+Expect-Json: $.status == DRAFT
+Expect-Json: $.totalQuantity == 10
+Expect-Json: $.items[1].unitPrice == 129.00
+
+### update order: stale version -> 409 VERSION_CONFLICT
+PUT /api/orders/{{orderId}}
+Body: {"fromWarehouseId":1,"toWarehouseId":2,"createdBy":"tester","items":[{"productId":1,"quantity":9}],"version":99}
+Expect-Status: 409
+Expect-Json: $.code == VERSION_CONFLICT
+
+### update order: missing version -> 400 VALIDATION_ERROR
+PUT /api/orders/{{orderId}}
+Body: {"fromWarehouseId":1,"toWarehouseId":2,"createdBy":"tester","items":[{"productId":1,"quantity":9}]}
+Expect-Status: 400
+Expect-Json: $.code == VALIDATION_ERROR
+Expect-Json: $.details contains "version is required"
+
+### update order: happy path replaces items and increments version to 1
+PUT /api/orders/{{orderId}}
+Body: {"fromWarehouseId":1,"toWarehouseId":2,"createdBy":"tester","items":[{"productId":1,"quantity":9}],"version":0}
+Expect-Status: 200
+Expect-Json: $.status == DRAFT
+Expect-Json: $.version == 1
+Expect-Json: $.items.length == 1
+Expect-Json: $.items[0].productId == 1
+Expect-Json: $.items[0].quantity == 9
+Expect-Json: $.totalQuantity == 9
+
+### update order: reuse old version -> 409 VERSION_CONFLICT
+PUT /api/orders/{{orderId}}
+Body: {"fromWarehouseId":1,"toWarehouseId":2,"createdBy":"tester","items":[{"productId":1,"quantity":5}],"version":0}
+Expect-Status: 409
+Expect-Json: $.code == VERSION_CONFLICT
+
+### update order: unknown id -> 404 ORDER_NOT_FOUND
+PUT /api/orders/999
+Body: {"fromWarehouseId":1,"toWarehouseId":2,"createdBy":"tester","items":[{"productId":1,"quantity":5}],"version":0}
+Expect-Status: 404
+Expect-Json: $.code == ORDER_NOT_FOUND
+
+### submit order: DRAFT -> PENDING, reserves 9 at WH-SH/SKU-1001
+POST /api/orders/{{orderId}}/submit
+Expect-Status: 200
+Expect-Json: $.status == PENDING
+Expect-Json: $.version == 2
+Expect-Json: $.totalQuantity == 9
+
+### submit order: inventory reserved increased, quantity unchanged
+GET /api/inventory?warehouseId=1
+Expect-Status: 200
+Expect-Json: $.items[0].productId == 1
+Expect-Json: $.items[0].quantity == 120
+Expect-Json: $.items[0].reserved == 9
+Expect-Json: $.items[0].available == 111
+
+### submit order: second submit -> 409 INVALID_STATUS_TRANSITION
+POST /api/orders/{{orderId}}/submit
+Expect-Status: 409
+Expect-Json: $.code == INVALID_STATUS_TRANSITION
+
+### update order: PENDING order cannot be edited -> 409
+PUT /api/orders/{{orderId}}
+Body: {"fromWarehouseId":1,"toWarehouseId":2,"createdBy":"tester","items":[{"productId":1,"quantity":1}],"version":2}
+Expect-Status: 409
+Expect-Json: $.code == INVALID_STATUS_TRANSITION
+
+### approve order: approver equals creator -> 403 SAME_APPROVER_NOT_ALLOWED
+POST /api/orders/{{orderId}}/approve
+Body: {"approvedBy":"tester"}
+Expect-Status: 403
+Expect-Json: $.code == SAME_APPROVER_NOT_ALLOWED
+
+### approve order: blank approver -> 400 VALIDATION_ERROR
+POST /api/orders/{{orderId}}/approve
+Body: {"approvedBy":"  "}
+Expect-Status: 400
+Expect-Json: $.code == VALIDATION_ERROR
+Expect-Json: $.details contains "approvedBy is required"
+
+### approve order: happy path PENDING -> APPROVED, version 3
+POST /api/orders/{{orderId}}/approve
+Body: {"approvedBy":"bob"}
+Expect-Status: 200
+Expect-Json: $.status == APPROVED
+Expect-Json: $.approvedBy == bob
+Expect-Json: $.version == 3
+Expect-Json: $.items[0].quantity == 9
+
+### approve order: second approve -> 409 INVALID_STATUS_TRANSITION
+POST /api/orders/{{orderId}}/approve
+Body: {"approvedBy":"carol"}
+Expect-Status: 409
+Expect-Json: $.code == INVALID_STATUS_TRANSITION
+
+### reject order: APPROVED order cannot be rejected -> 409
+POST /api/orders/{{orderId}}/reject
+Body: {"approvedBy":"carol","reason":"late"}
+Expect-Status: 409
+Expect-Json: $.code == INVALID_STATUS_TRANSITION
+
+### cancel order: APPROVED order cannot be cancelled -> 409
+POST /api/orders/{{orderId}}/cancel
+Expect-Status: 409
+Expect-Json: $.code == INVALID_STATUS_TRANSITION
+
+### approve moved stock: WH-SH loses 9, reserved released
+GET /api/inventory?warehouseId=1
+Expect-Status: 200
+Expect-Json: $.items[0].quantity == 111
+Expect-Json: $.items[0].reserved == 0
+Expect-Json: $.items[0].available == 111
+
+### approve moved stock: WH-BJ gains 9
+GET /api/inventory?warehouseId=2
+Expect-Status: 200
+Expect-Json: $.items[0].productId == 1
+Expect-Json: $.items[0].quantity == 59
+Expect-Json: $.items[0].reserved == 0
+Expect-Json: $.items[0].available == 59
+
+### dashboard after approve: orders 6, APPROVED 2, stock conserved
+GET /api/dashboard/summary
+Expect-Status: 200
+Expect-Json: $.totalOrders == 6
+Expect-Json: $.countsByStatus.DRAFT == 1
+Expect-Json: $.countsByStatus.PENDING == 1
+Expect-Json: $.countsByStatus.APPROVED == 2
+Expect-Json: $.countsByStatus.REJECTED == 1
+Expect-Json: $.countsByStatus.CANCELLED == 1
+Expect-Json: $.totalStockQuantity == 955
+Expect-Json: $.lowStockCount == 1
+
+### create order for insufficient-stock flow (id 7 / TR-000007)
+POST /api/orders
+Body: {"fromWarehouseId":3,"toWarehouseId":1,"createdBy":"tester","items":[{"productId":1,"quantity":999}]}
+Expect-Status: 201
+Expect-Json: $.id == 7
+Expect-Json: $.orderNo == TR-000007
+Expect-Json: $.status == DRAFT
+Capture: insuffId = $.id
+
+### submit order: insufficient stock -> 409 INSUFFICIENT_STOCK with details
+POST /api/orders/{{insuffId}}/submit
+Expect-Status: 409
+Expect-Json: $.code == INSUFFICIENT_STOCK
+Expect-Json: $.details contains "available=10"
+Expect-Json: $.details contains "required=999"
+
+### insufficient submit rolled back: order still DRAFT at version 0
+GET /api/orders/{{insuffId}}
+Expect-Status: 200
+Expect-Json: $.status == DRAFT
+Expect-Json: $.version == 0
+
+### insufficient submit rolled back: no reservation left behind
+GET /api/inventory?warehouseId=3
+Expect-Status: 200
+Expect-Json: $.items[0].productId == 1
+Expect-Json: $.items[0].quantity == 10
+Expect-Json: $.items[0].reserved == 0
+Expect-Json: $.items[0].available == 10
+
+### cancel order: DRAFT -> CANCELLED
+POST /api/orders/{{insuffId}}/cancel
+Expect-Status: 200
+Expect-Json: $.status == CANCELLED
+Expect-Json: $.version == 1
+
+### cancel order: second cancel -> 409
+POST /api/orders/{{insuffId}}/cancel
+Expect-Status: 409
+Expect-Json: $.code == INVALID_STATUS_TRANSITION
+
+### submit order: CANCELLED cannot be submitted -> 409
+POST /api/orders/{{insuffId}}/submit
+Expect-Status: 409
+Expect-Json: $.code == INVALID_STATUS_TRANSITION
+
+### create order for reject flow (id 8 / TR-000008, createdBy alice)
+POST /api/orders
+Body: {"fromWarehouseId":1,"toWarehouseId":3,"createdBy":"alice","items":[{"productId":5,"quantity":4}]}
+Expect-Status: 201
+Expect-Json: $.id == 8
+Expect-Json: $.orderNo == TR-000008
+Capture: rejectId = $.id
+
+### submit order for reject flow
+POST /api/orders/{{rejectId}}/submit
+Expect-Status: 200
+Expect-Json: $.status == PENDING
+Expect-Json: $.version == 1
+
+### pending reservation visible at WH-SH/SKU-1005
+GET /api/inventory?warehouseId=1
+Expect-Status: 200
+Expect-Json: $.items[4].productId == 5
+Expect-Json: $.items[4].quantity == 60
+Expect-Json: $.items[4].reserved == 4
+Expect-Json: $.items[4].available == 56
+
+### reject order: same approver -> 403 SAME_APPROVER_NOT_ALLOWED
+POST /api/orders/{{rejectId}}/reject
+Body: {"approvedBy":"alice","reason":"ng"}
+Expect-Status: 403
+Expect-Json: $.code == SAME_APPROVER_NOT_ALLOWED
+
+### reject order: blank reason -> 400 VALIDATION_ERROR
+POST /api/orders/{{rejectId}}/reject
+Body: {"approvedBy":"bob","reason":"  "}
+Expect-Status: 400
+Expect-Json: $.code == VALIDATION_ERROR
+Expect-Json: $.details contains "reason is required"
+
+### reject order: happy path releases reservation, version 2
+POST /api/orders/{{rejectId}}/reject
+Body: {"approvedBy":"bob","reason":"计划调整"}
+Expect-Status: 200
+Expect-Json: $.status == REJECTED
+Expect-Json: $.approvedBy == bob
+Expect-Json: $.rejectReason == 计划调整
+Expect-Json: $.version == 2
+
+### reject released reservation at WH-SH/SKU-1005
+GET /api/inventory?warehouseId=1
+Expect-Status: 200
+Expect-Json: $.items[4].quantity == 60
+Expect-Json: $.items[4].reserved == 0
+Expect-Json: $.items[4].available == 60
+
+### reject order: second reject -> 409
+POST /api/orders/{{rejectId}}/reject
+Body: {"approvedBy":"carol","reason":"again"}
+Expect-Status: 409
+Expect-Json: $.code == INVALID_STATUS_TRANSITION
+
+### create order for cancel-pending flow (id 9 / TR-000009)
+POST /api/orders
+Body: {"fromWarehouseId":1,"toWarehouseId":2,"createdBy":"tester","items":[{"productId":4,"quantity":5}]}
+Expect-Status: 201
+Expect-Json: $.id == 9
+Expect-Json: $.orderNo == TR-000009
+Capture: cancelId = $.id
+
+### submit order for cancel-pending flow
+POST /api/orders/{{cancelId}}/submit
+Expect-Status: 200
+Expect-Json: $.status == PENDING
+Expect-Json: $.version == 1
+
+### pending reservation visible at WH-SH/SKU-1004
+GET /api/inventory?warehouseId=1
+Expect-Status: 200
+Expect-Json: $.items[3].productId == 4
+Expect-Json: $.items[3].reserved == 5
+Expect-Json: $.items[3].available == 75
+
+### cancel pending order releases reservation
+POST /api/orders/{{cancelId}}/cancel
+Expect-Status: 200
+Expect-Json: $.status == CANCELLED
+Expect-Json: $.version == 2
+
+### cancel pending released WH-SH/SKU-1004 reservation
+GET /api/inventory?warehouseId=1
+Expect-Status: 200
+Expect-Json: $.items[3].quantity == 80
+Expect-Json: $.items[3].reserved == 0
+Expect-Json: $.items[3].available == 80
+
+### approve cancelled order -> 409
+POST /api/orders/{{cancelId}}/approve
+Body: {"approvedBy":"bob"}
+Expect-Status: 409
+Expect-Json: $.code == INVALID_STATUS_TRANSITION
+
+### create multi-item order where second line lacks stock (id 10 / TR-000010)
+POST /api/orders
+Body: {"fromWarehouseId":1,"toWarehouseId":2,"createdBy":"tester","items":[{"productId":1,"quantity":1},{"productId":3,"quantity":999}]}
+Expect-Status: 201
+Expect-Json: $.id == 10
+Expect-Json: $.orderNo == TR-000010
+Expect-Json: $.items.length == 2
+Capture: atomicId = $.id
+
+### submit multi-item order fails atomically on insufficient second line
+POST /api/orders/{{atomicId}}/submit
+Expect-Status: 409
+Expect-Json: $.code == INSUFFICIENT_STOCK
+Expect-Json: $.details contains "productId=3"
+Expect-Json: $.details contains "available=40"
+Expect-Json: $.details contains "required=999"
+
+### atomic rollback: first line was NOT reserved
+GET /api/inventory?warehouseId=1
+Expect-Status: 200
+Expect-Json: $.items[0].productId == 1
+Expect-Json: $.items[0].quantity == 111
+Expect-Json: $.items[0].reserved == 0
+Expect-Json: $.items[0].available == 111
+
+### atomic rollback: order still DRAFT
+GET /api/orders/{{atomicId}}
+Expect-Status: 200
+Expect-Json: $.status == DRAFT
+Expect-Json: $.version == 0
+
+### final dashboard: 10 orders, stock conserved at 955, low stock still 1
+GET /api/dashboard/summary
+Expect-Status: 200
+Expect-Json: $.totalOrders == 10
+Expect-Json: $.countsByStatus.DRAFT == 2
+Expect-Json: $.countsByStatus.PENDING == 1
+Expect-Json: $.countsByStatus.APPROVED == 2
+Expect-Json: $.countsByStatus.REJECTED == 2
+Expect-Json: $.countsByStatus.CANCELLED == 3
+Expect-Json: $.totalStockQuantity == 955
+Expect-Json: $.lowStockCount == 1

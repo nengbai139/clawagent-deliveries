@@ -18,3 +18,11 @@ htmlcov/
 # 本地 SQLite 数据库（本地复核用，不入库）
 local_roles.db
 *.db
+
+# B5 Vue + Spring Boot 交付包构建产物
+node_modules/
+dist/
+target/
+*.log
+offline-repo/m2/
+offline-repo/npm-cache/
