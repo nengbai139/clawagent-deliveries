@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: clearing
+      POSTGRES_PASSWORD: clearing
+      POSTGRES_DB: clearing
+    ports:
+      - "55433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clearing -d clearing"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    working_dir: /workspace
+    environment:
+      DATABASE_URL: postgresql://clearing:clearing@db:5432/clearing
+      CLEARING_BATCH_SIZE: "200"
+      TXN_LOCK_TIMEOUT_MS: "5000"
+      TXN_MAX_RETRIES: "3"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/workspace
