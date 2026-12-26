@@ -1,0 +1,43 @@
+{
+  "tables": {
+    "membership_records": {
+      "columns": [
+        {"name": "id", "type": "BIGINT", "nullable": false},
+        {"name": "member_no", "type": "VARCHAR", "nullable": false},
+        {"name": "member_name", "type": "VARCHAR", "nullable": false},
+        {"name": "level", "type": "VARCHAR", "nullable": false},
+        {"name": "status", "type": "VARCHAR", "nullable": false},
+        {"name": "created_at", "type": "TIMESTAMP", "nullable": false},
+        {"name": "updated_at", "type": "TIMESTAMP", "nullable": false}
+      ],
+      "primaryKey": ["id"],
+      "uniqueKeys": [["member_no"]],
+      "foreignKeys": []
+    },
+    "membership_op_logs": {
+      "columns": [
+        {"name": "id", "type": "BIGINT", "nullable": false},
+        {"name": "membership_id", "type": "BIGINT", "nullable": false},
+        {"name": "from_status", "type": "VARCHAR", "nullable": false},
+        {"name": "to_status", "type": "VARCHAR", "nullable": false},
+        {"name": "operator", "type": "VARCHAR", "nullable": false},
+        {"name": "remark", "type": "VARCHAR", "nullable": true},
+        {"name": "request_id", "type": "VARCHAR", "nullable": false},
+        {"name": "created_at", "type": "TIMESTAMP", "nullable": false}
+      ],
+      "primaryKey": ["id"],
+      "uniqueKeys": [["membership_id", "request_id"]],
+      "foreignKeys": [
+        {
+          "columns": ["membership_id"],
+          "refTable": "membership_records",
+          "refColumns": ["id"]
+        }
+      ]
+    }
+  },
+  "seedCounts": {
+    "membership_records": 3,
+    "membership_op_logs": 1
+  }
+}

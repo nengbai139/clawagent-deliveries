@@ -1,0 +1,5 @@
+{
+  "name": "defect_no_audit_no_unique",
+  "description": "故意缺陷 B：迁移脚本去掉唯一约束，且状态流转漏写 membership_op_logs 审计日志",
+  "expect_fail_categories": ["functional", "migration"]
+}
