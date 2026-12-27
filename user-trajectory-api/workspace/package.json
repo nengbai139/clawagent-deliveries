@@ -1,0 +1,13 @@
+{
+  "name": "user-trajectory-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "description": "初始 workspace 汇总脚本（server + client）",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "seed": "npm --prefix server run seed",
+    "start:server": "npm --prefix server start",
+    "start:client": "npm --prefix client run dev",
+    "verify": "bash ../verifier/verify.sh --target workspace"
+  }
+}
