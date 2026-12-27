@@ -1,0 +1,398 @@
+{
+  "version": "0.6.0",
+  "player": {
+    "moveSpeed": 8.0,
+    "jumpForce": 14.0,
+    "groundCheckDistance": 0.12,
+    "maxFallSpeed": 20.0
+  },
+  "recording": {
+    "trajectoryDir": "../../Trajectories",
+    "flushEveryRows": 30,
+    "maxSessionFiles": 99
+  },
+  "levels": [
+    {
+      "id": "Level1",
+      "displayName": "遗迹入口",
+      "relicTarget": 3,
+      "timeLimitSeconds": 90,
+      "startX": -10.0,
+      "startY": -0.8,
+      "platforms": [
+        {
+          "x": 0,
+          "y": -2.5,
+          "width": 24,
+          "height": 1
+        },
+        {
+          "x": -6,
+          "y": 0.5,
+          "width": 4,
+          "height": 0.6
+        },
+        {
+          "x": 0,
+          "y": 2.0,
+          "width": 4,
+          "height": 0.6
+        },
+        {
+          "x": 6,
+          "y": 0.5,
+          "width": 4,
+          "height": 0.6
+        }
+      ],
+      "relics": [
+        {
+          "x": -6,
+          "y": 1.7
+        },
+        {
+          "x": 0,
+          "y": 3.2
+        },
+        {
+          "x": 6,
+          "y": 1.7
+        }
+      ],
+      "hazards": [
+        {
+          "x": -2,
+          "y": -1.55,
+          "width": 2,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "id": "Level2",
+      "displayName": "苔藓回廊",
+      "relicTarget": 4,
+      "timeLimitSeconds": 105,
+      "startX": -10.0,
+      "startY": -0.8,
+      "platforms": [
+        {
+          "x": 0,
+          "y": -2.5,
+          "width": 26,
+          "height": 1
+        },
+        {
+          "x": -8,
+          "y": 1.0,
+          "width": 3,
+          "height": 0.6
+        },
+        {
+          "x": -3,
+          "y": 2.6,
+          "width": 3,
+          "height": 0.6
+        },
+        {
+          "x": 2,
+          "y": 4.0,
+          "width": 3,
+          "height": 0.6
+        },
+        {
+          "x": 7,
+          "y": 2.6,
+          "width": 3,
+          "height": 0.6
+        }
+      ],
+      "relics": [
+        {
+          "x": -8,
+          "y": 2.2
+        },
+        {
+          "x": -3,
+          "y": 3.8
+        },
+        {
+          "x": 2,
+          "y": 5.2
+        },
+        {
+          "x": 7,
+          "y": 3.8
+        }
+      ],
+      "hazards": [
+        {
+          "x": -4,
+          "y": -1.55,
+          "width": 2,
+          "height": 0.9
+        },
+        {
+          "x": 4,
+          "y": -1.55,
+          "width": 2,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "id": "Level3",
+      "displayName": "落石天井",
+      "relicTarget": 4,
+      "timeLimitSeconds": 120,
+      "startX": -10.0,
+      "startY": -0.8,
+      "platforms": [
+        {
+          "x": 0,
+          "y": -2.5,
+          "width": 28,
+          "height": 1
+        },
+        {
+          "x": -9,
+          "y": 0.8,
+          "width": 3,
+          "height": 0.6
+        },
+        {
+          "x": -4,
+          "y": 2.4,
+          "width": 3,
+          "height": 0.6
+        },
+        {
+          "x": 1,
+          "y": 3.8,
+          "width": 3,
+          "height": 0.6
+        },
+        {
+          "x": 6,
+          "y": 2.4,
+          "width": 3,
+          "height": 0.6
+        },
+        {
+          "x": 10,
+          "y": 0.8,
+          "width": 3,
+          "height": 0.6
+        }
+      ],
+      "relics": [
+        {
+          "x": -9,
+          "y": 2.0
+        },
+        {
+          "x": -4,
+          "y": 3.6
+        },
+        {
+          "x": 1,
+          "y": 5.0
+        },
+        {
+          "x": 10,
+          "y": 2.0
+        }
+      ],
+      "hazards": [
+        {
+          "x": -6,
+          "y": -1.55,
+          "width": 2.5,
+          "height": 0.9
+        },
+        {
+          "x": 3,
+          "y": -1.55,
+          "width": 2.5,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "id": "Level4",
+      "displayName": "沉没祭坛",
+      "relicTarget": 5,
+      "timeLimitSeconds": 135,
+      "startX": -10.0,
+      "startY": -0.8,
+      "platforms": [
+        {
+          "x": 0,
+          "y": -2.5,
+          "width": 28,
+          "height": 1
+        },
+        {
+          "x": -9,
+          "y": 1.2,
+          "width": 3,
+          "height": 0.6
+        },
+        {
+          "x": -4,
+          "y": 2.8,
+          "width": 3,
+          "height": 0.6
+        },
+        {
+          "x": 1,
+          "y": 4.2,
+          "width": 3,
+          "height": 0.6
+        },
+        {
+          "x": 6,
+          "y": 2.8,
+          "width": 3,
+          "height": 0.6
+        },
+        {
+          "x": 10,
+          "y": 1.2,
+          "width": 3,
+          "height": 0.6
+        }
+      ],
+      "relics": [
+        {
+          "x": -9,
+          "y": 2.4
+        },
+        {
+          "x": -4,
+          "y": 4.0
+        },
+        {
+          "x": 1,
+          "y": 5.4
+        },
+        {
+          "x": 6,
+          "y": 4.0
+        },
+        {
+          "x": 10,
+          "y": 2.4
+        }
+      ],
+      "hazards": [
+        {
+          "x": -6,
+          "y": -1.55,
+          "width": 2,
+          "height": 0.9
+        },
+        {
+          "x": 0,
+          "y": -1.55,
+          "width": 2,
+          "height": 0.9
+        },
+        {
+          "x": 6,
+          "y": -1.55,
+          "width": 2,
+          "height": 0.9
+        }
+      ]
+    },
+    {
+      "id": "Level5",
+      "displayName": "守卫者王座",
+      "relicTarget": 5,
+      "timeLimitSeconds": 150,
+      "startX": -10.0,
+      "startY": -0.8,
+      "platforms": [
+        {
+          "x": 0,
+          "y": -2.5,
+          "width": 30,
+          "height": 1
+        },
+        {
+          "x": -10,
+          "y": 1.4,
+          "width": 3,
+          "height": 0.6
+        },
+        {
+          "x": -5,
+          "y": 3.0,
+          "width": 3,
+          "height": 0.6
+        },
+        {
+          "x": 0,
+          "y": 4.4,
+          "width": 3.4,
+          "height": 0.6
+        },
+        {
+          "x": 5,
+          "y": 3.0,
+          "width": 3,
+          "height": 0.6
+        },
+        {
+          "x": 10,
+          "y": 1.4,
+          "width": 3,
+          "height": 0.6
+        }
+      ],
+      "relics": [
+        {
+          "x": -10,
+          "y": 2.6
+        },
+        {
+          "x": -5,
+          "y": 4.2
+        },
+        {
+          "x": 0,
+          "y": 5.6
+        },
+        {
+          "x": 5,
+          "y": 4.2
+        },
+        {
+          "x": 10,
+          "y": 2.6
+        }
+      ],
+      "hazards": [
+        {
+          "x": -7,
+          "y": -1.55,
+          "width": 2,
+          "height": 0.9
+        },
+        {
+          "x": 7,
+          "y": -1.55,
+          "width": 2,
+          "height": 0.9
+        }
+      ]
+    }
+  ],
+  "gameplay": {
+    "pickupRadius": 0.9,
+    "deathY": -6.0,
+    "cameraOrthographicSize": 6.0,
+    "cameraFollowLerp": 0.15
+  }
+}

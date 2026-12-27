@@ -1,0 +1,161 @@
+{
+  "required_paths": [
+    "Builds/build_notes.md",
+    "Design/draft.md",
+    "History/CHANGELOG.md",
+    "LICENSE",
+    "LICENSE.sources.md",
+    "README.md",
+    "Reviews/review_log.md",
+    "Trajectories/session_01.csv",
+    "Trajectories/session_02.csv",
+    "Trajectories/session_03.csv",
+    "UnityProject/Assets/Audio",
+    "UnityProject/Assets/Editor/BuildScript.cs",
+    "UnityProject/Assets/Editor/ValidateProject.cs",
+    "UnityProject/Assets/Resources/game_config.json",
+    "UnityProject/Assets/Scenes/Level1_5.unity",
+    "UnityProject/Assets/Scenes/Level1_5.unity.meta",
+    "UnityProject/Assets/Scripts/GameConfig.cs",
+    "UnityProject/Assets/Scripts/LevelManager.cs",
+    "UnityProject/Assets/Scripts/LevelManager.cs.meta",
+    "UnityProject/Assets/Scripts/PlayerController.cs",
+    "UnityProject/Assets/Scripts/TrajectoryRecorder.cs",
+    "UnityProject/Assets/Sprites",
+    "UnityProject/Packages/manifest.json",
+    "UnityProject/ProjectSettings/ProjectVersion.txt",
+    "config/validation.json",
+    "scripts/requirements.txt",
+    "tools/generate_assets.py",
+    "tools/generate_trajectories.py"
+  ],
+  "readme": {
+    "path": "README.md",
+    "required_markers": [
+      "目录结构与格式说明",
+      "启动步骤",
+      "格式说明",
+      "场景索引",
+      "可供量",
+      "参数与配置",
+      "验证"
+    ]
+  },
+  "unity": {
+    "project_settings_version": "UnityProject/ProjectSettings/ProjectVersion.txt",
+    "editor_version_prefix": "2022.3",
+    "manifest": "UnityProject/Packages/manifest.json",
+    "scene_file": "UnityProject/Assets/Scenes/Level1_5.unity",
+    "scene_names": [
+      "Level1",
+      "Level2",
+      "Level3",
+      "Level4",
+      "Level5"
+    ],
+    "script_classes": {
+      "UnityProject/Assets/Scripts/PlayerController.cs": "PlayerController",
+      "UnityProject/Assets/Scripts/LevelManager.cs": "LevelManager",
+      "UnityProject/Assets/Scripts/TrajectoryRecorder.cs": "TrajectoryRecorder",
+      "UnityProject/Assets/Scripts/GameConfig.cs": "GameConfig"
+    },
+    "config_file": "UnityProject/Assets/Resources/game_config.json",
+    "min_levels": 5,
+    "expected_player_defaults": {
+      "moveSpeed": 8.0,
+      "jumpForce": 14.0
+    },
+    "editor_scripts": [
+      "UnityProject/Assets/Editor/ValidateProject.cs",
+      "UnityProject/Assets/Editor/BuildScript.cs"
+    ],
+    "probe_timeout_seconds": 600
+  },
+  "trajectory": {
+    "dir": "Trajectories",
+    "min_sessions": 3,
+    "min_rows": 30,
+    "required_columns": [
+      "timestamp_ms",
+      "frame_no",
+      "input_key",
+      "result",
+      "version",
+      "scene"
+    ],
+    "allowed_results": [
+      "success",
+      "fail",
+      "retry"
+    ],
+    "allowed_inputs": [
+      "MoveLeft",
+      "MoveRight",
+      "Jump",
+      "Idle"
+    ],
+    "min_alignment_rate": 1.0
+  },
+  "reviews": {
+    "path": "Reviews/review_log.md",
+    "required_columns": [
+      "Bug 编号",
+      "评审者",
+      "版本",
+      "场景",
+      "问题描述",
+      "复现步骤",
+      "严重级别",
+      "状态"
+    ],
+    "min_rows": 5,
+    "required_scenes": [
+      "Level1",
+      "Level2",
+      "Level3",
+      "Level4",
+      "Level5"
+    ],
+    "min_distinct_versions": 2
+  },
+  "license": {
+    "path": "LICENSE.sources.md",
+    "required_columns": [
+      "文件",
+      "来源",
+      "许可证",
+      "允许训练",
+      "允许改写"
+    ],
+    "truthy_tokens": [
+      "是",
+      "yes",
+      "true",
+      "允许",
+      "allowed"
+    ]
+  },
+  "supply": {
+    "path": "README.md",
+    "patterns": [
+      "标品\\s*1\\s*套",
+      "3\\s*套",
+      "2\\s*天",
+      "1\\s*\\+\\s*3"
+    ]
+  },
+  "history": {
+    "path": "History/CHANGELOG.md",
+    "version_pattern": "##\\s+(v\\d+\\.\\d+\\.\\d+)",
+    "min_versions": 6
+  },
+  "design": {
+    "path": "Design/draft.md",
+    "required_markers": [
+      "玩法",
+      "关卡",
+      "范围边界"
+    ],
+    "min_chars": 200
+  }
+}
