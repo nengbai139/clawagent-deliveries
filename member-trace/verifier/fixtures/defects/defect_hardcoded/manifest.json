@@ -1,0 +1,5 @@
+{
+  "name": "defect_hardcoded",
+  "description": "故意缺陷 A：状态流转接口硬编码返回成功，不更新会籍表、不校验状态机、不写审计日志",
+  "expect_fail_categories": ["functional"]
+}

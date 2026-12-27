@@ -1,0 +1,5 @@
+{
+  "name": "alt_correct",
+  "description": "不同正确实现：后端改用 NamedParameterJdbcTemplate + 条件更新（仍保留行锁/幂等/状态机/同事务审计）；前端改用查找表与 URL 参数拼装；契约与行为不变，verifier 应全部通过",
+  "expect_pass_categories": ["functional", "concurrency", "migration", "frontend"]
+}
