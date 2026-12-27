@@ -1,0 +1,44 @@
+name: b4-clearing-settlement
+version: "1.0"
+title: "支付清结算·性能与容量工程"
+domain: payment-clearing-settlement
+category: performance-capacity
+difficulty: hard
+instruction: harbor/instruction.md
+timeout_minutes: 120
+resources:
+  cpus: 2
+  memory_mb: 2048
+environment:
+  compose_file: docker-compose.yml
+  python_version: "3.11"
+  postgres_version: "15"
+  ports:
+    - "55433:5432"
+  env:
+    DATABASE_URL: postgresql://clearing:clearing@127.0.0.1:55433/clearing
+    CLEARING_BATCH_SIZE: "200"
+    TXN_LOCK_TIMEOUT_MS: "5000"
+    TXN_MAX_RETRIES: "3"
+  healthcheck: pg_isready -h 127.0.0.1 -p 55433 -U clearing -d clearing
+  startup_commands:
+    - docker compose up -d
+    - sh migrations/up.sh
+grading:
+  command: sh grading/run.sh
+  pytest_command: pytest grading/grading_tests.py -q
+  expected_passed: 7
+  empty_submission_exit_code: 1
+  empty_submission_output: FAIL
+submission:
+  solution_dir: solution/src
+  self_tests_dir: solution/tests
+deliverables:
+  readme: README.md
+  migrations: migrations/
+  reference_solution: solution/
+  grading_tests: grading/grading_tests.py
+  mutation_report: mutation/report.md
+  milestone_plan: milestones/plan.md
+  model_trial_audit: audit/model_trial.md
+  license_assets: LICENSE.assets.md

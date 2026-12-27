@@ -1,0 +1,268 @@
+# 判分测试执行日志（mutation/run_mutation.py 生成）
+generated_at: 2026-12-27T01:40:28Z
+grading_test_file: grading/grading_tests.py
+
+=== BASELINE (unmutated solution/src) ===
+command: SUBMISSION_SRC=solution/src DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 0
+output:
+.......                                                                  [100%]
+7 passed in 1.30s
+
+=== M001 clearing_service.py:24 or -> and ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_clearing_creates_records_and_marks_orders_cleared
+output:
+F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_clearing_creates_records_and_marks_orders_cleared
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.07s
+
+=== M002 clearing_service.py:26 <= -> < ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_clearing_is_idempotent_and_respects_batch_limit
+output:
+.F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_clearing_is_idempotent_and_respects_batch_limit
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 1 passed in 0.14s
+
+=== M003 clearing_service.py:33 """... -> """... ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_clearing_creates_records_and_marks_orders_cleared
+output:
+F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_clearing_creates_records_and_marks_orders_cleared
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.07s
+
+=== M004 clearing_service.py:65 True -> False ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_clearing_creates_records_and_marks_orders_cleared
+output:
+F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_clearing_creates_records_and_marks_orders_cleared
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.07s
+
+=== M005 clearing_service.py:73 """... -> """... ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_clearing_creates_records_and_marks_orders_cleared
+output:
+F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_clearing_creates_records_and_marks_orders_cleared
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.08s
+
+=== M006 settlement_service.py:29 or -> and ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_duplicate_settlement_request_rejected
+output:
+...F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_duplicate_settlement_request_rejected
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 3 passed in 0.27s
+
+=== M007 settlement_service.py:29 <= -> < ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_duplicate_settlement_request_rejected
+output:
+...F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_duplicate_settlement_request_rejected
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 3 passed in 0.26s
+
+=== M008 settlement_service.py:31 or -> and ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_duplicate_settlement_request_rejected
+output:
+...F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_duplicate_settlement_request_rejected
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 3 passed in 0.27s
+
+=== M009 settlement_service.py:33 or -> and ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_concurrent_settlement_single_winner
+output:
+....F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_concurrent_settlement_single_winner - A...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 4 passed in 1.15s
+
+=== M010 settlement_service.py:54 != -> == ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_settlement_credits_balance_and_marks_clearing_settled
+output:
+..F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_settlement_credits_balance_and_marks_clearing_settled
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 0.19s
+
+=== M011 settlement_service.py:54 "pending" -> "settled" ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_settlement_credits_balance_and_marks_clearing_settled
+output:
+..F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_settlement_credits_balance_and_marks_clearing_settled
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 0.19s
+
+=== M012 settlement_service.py:87 "UPDATE clearing_records SET status = 'settled' WHERE c... -> "UPDATE clearing_records SET status = 'pending' WHERE c... ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_settlement_credits_balance_and_marks_clearing_settled
+output:
+..F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_settlement_credits_balance_and_marks_clearing_settled
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 0.20s
+
+=== M013 recon_service.py:25 or -> and ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 0
+result: survived killed_by=-
+output:
+.......                                                                  [100%]
+7 passed in 1.31s
+
+=== M014 recon_service.py:39 SELECT c.clearing_id, c.account_id, c.amount_cents... -> SELECT c.clearing_id, c.account_id, c.amount_cents... ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_reconciliation_reports_all_difference_kinds
+output:
+......F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_reconciliation_reports_all_difference_kinds
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 6 passed in 1.28s
+
+=== M015 recon_service.py:52 "missing_settlement" -> "amount_mismatch" ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_reconciliation_reports_all_difference_kinds
+output:
+......F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_reconciliation_reports_all_difference_kinds
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 6 passed in 1.30s
+
+=== M016 recon_service.py:80 "amount_mismatch" -> "missing_settlement" ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_reconciliation_reports_all_difference_kinds
+output:
+......F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_reconciliation_reports_all_difference_kinds
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 6 passed in 1.31s
+
+=== M017 recon_service.py:97 SELECT s.clearing_id, s.account_id, s.amount_cents... -> SELECT s.clearing_id, s.account_id, s.amount_cents... ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_reconciliation_reports_all_difference_kinds
+output:
+......F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_reconciliation_reports_all_difference_kinds
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 6 passed in 1.30s
+
+=== M018 recon_service.py:110 "orphan_settlement" -> "missing_settlement" ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_reconciliation_reports_all_difference_kinds
+output:
+......F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_reconciliation_reports_all_difference_kinds
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 6 passed in 1.29s
+
+=== M019 recon_service.py:140 "balance_mismatch" -> "amount_mismatch" ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_reconciliation_reports_all_difference_kinds
+output:
+......F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_reconciliation_reports_all_difference_kinds
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 6 passed in 1.31s
+
+=== M020 txn_lock.py:31 or -> and ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_duplicate_settlement_request_rejected
+output:
+...F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_duplicate_settlement_request_rejected
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 3 passed in 0.26s
+
+=== M021 txn_lock.py:33 False -> True ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 0
+result: survived killed_by=-
+output:
+.......                                                                  [100%]
+7 passed in 1.30s
+
+=== M022 txn_lock.py:61 != -> == ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_clearing_creates_records_and_marks_orders_cleared
+output:
+F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_clearing_creates_records_and_marks_orders_cleared
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.08s
+
+=== M023 txn_lock.py:63 - -> + ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_duplicate_settlement_request_rejected
+output:
+...F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_duplicate_settlement_request_rejected
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 3 passed in 0.28s
+
+=== M024 txn_lock.py:73 or -> and ===
+command: SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider
+returncode: 1
+result: killed killed_by=test_concurrent_settlement_single_winner
+output:
+....F
+=========================== short test summary info ============================
+FAILED grading/grading_tests.py::test_concurrent_settlement_single_winner - A...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 4 passed in 1.16s
