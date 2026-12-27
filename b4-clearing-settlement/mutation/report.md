@@ -1,7 +1,7 @@
 # 变异测试报告（支付清结算 · 判分测试有效性验证）
 
-- 生成时间（UTC）：`2026-12-27T01:26:24Z`
-- 执行命令：`python mutation/run_mutation.py`
+- 生成时间（UTC）：`2026-12-27T01:40:28Z`
+- 执行命令：`python3 mutation/run_mutation.py`
 - 运行环境：Python 3.12.3 / pytest 9.2.0 / Linux-6.8.0-124-generic-aarch64-with-glibc2.39
 - 变异目标：`solution/src/` 的 4 个核心模块（clearing_service.py, settlement_service.py, recon_service.py, txn_lock.py）
 - 变异操作：比较运算互换/边界调整、算术 `+`/`-` 互换、布尔 `and`/`or` 互换、`True`/`False` 互换、状态与告警枚举字符串替换
@@ -15,9 +15,9 @@
 ## 判分测试执行验证
 
 - 判分测试文件：`grading/grading_tests.py`，共 7 个用例：`test_clearing_creates_records_and_marks_orders_cleared`、`test_clearing_is_idempotent_and_respects_batch_limit`、`test_settlement_credits_balance_and_marks_clearing_settled`、`test_duplicate_settlement_request_rejected`、`test_concurrent_settlement_single_winner`、`test_concurrent_clearing_same_account_no_duplicates`、`test_reconciliation_reports_all_difference_kinds`。
-- 基准（未变异参考解）命令：`SUBMISSION_SRC=solution/src DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider`
+- 基准（未变异参考解）命令：`SUBMISSION_SRC=solution/src DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python3 -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider`
 - 基准原始结果：退出码 `0`，`.......                                                                  [100%]
-7 passed in 1.31s`
+7 passed in 1.30s`
 - 结论：基准在判分测试上全绿，说明判分套件本身可用；随后 24 个变异体逐一用同一判分文件执行，killed 的 `returncode` 均非 0 且 `killed_by` 均命中所列判分用例名，survived 的 `returncode` 均为 0 且输出 `7 passed`。
 - 逐次命令 / 返回码 / 原始输出：`mutation/run_log.txt`；机器可读记录：`mutation/results.json`（每条含 `grading_test_file`、`grading_command`、`returncode`、`killed_by`）。
 

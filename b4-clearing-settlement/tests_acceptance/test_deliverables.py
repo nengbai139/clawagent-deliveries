@@ -377,6 +377,15 @@ def test_ac4_delivery_doc_shows_dependency_graph_and_checkpoints():
     assert "grading/grading_tests.py" in doc
     assert "mutation/run_log.txt" in doc
 
+    # 公开可取的 GitHub 链接（仓库/分支/交付目录/PR 创建入口）必须在交付说明中
+    assert "https://github.com/nengbai139/clawagent-deliveries" in doc
+    for link_part in (
+        "/tree/order-17028",
+        "/tree/order-17028/b4-clearing-settlement",
+        "/compare/main...order-17028",
+    ):
+        assert link_part in doc, f"delivery doc missing public link part {link_part}"
+
 
 def test_ac5_model_trial_and_anticheat_audit_complete():
     """标准5：交付前完成模型试做与反作弊审计，记录时间戳/等待时长/token/通过率/失败点。"""
