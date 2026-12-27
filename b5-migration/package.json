@@ -1,0 +1,26 @@
+{
+  "name": "b5-migration-membership",
+  "version": "1.0.0",
+  "private": true,
+  "description": "B5 重构迁移题：React + Node 会籍模块迁移（任务说明 / 初始 workspace / 参考解 / verifier）",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "seed": "node seed/seed.js --db data/legacy.db && node seed/seed.js --db data/solution.db",
+    "migrate": "node solution/migrations/run.js up --db data/solution.db",
+    "migrate:down": "node solution/migrations/run.js down --db data/solution.db",
+    "migrate:status": "node solution/migrations/run.js status --db data/solution.db",
+    "start:workspace": "node workspace/server/index.js",
+    "start:solution": "node solution/server/index.js",
+    "verify": "node verifier/verify.js",
+    "test": "node verifier/verify.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "13.2.0",
+    "express": "4.22.3",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}
