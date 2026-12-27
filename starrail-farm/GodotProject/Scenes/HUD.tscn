@@ -1,0 +1,17 @@
+[gd_scene load_steps=1 format=3]
+
+[node name="HUD" type="CanvasLayer"]
+
+[node name="Panel" type="ColorRect" parent="."]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 212.0
+offset_bottom = 60.0
+color = Color(0.063, 0.102, 0.18, 0.82)
+
+[node name="StatusLabel" type="Label" parent="Panel"]
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 192.0
+offset_bottom = 36.0
+text = "金 50 | 星麦 x0"
