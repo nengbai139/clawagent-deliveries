@@ -6,9 +6,11 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -64,6 +66,7 @@ REQUIRED_FILES = [
     "mutation/run_mutation.py",
     "mutation/results.json",
     "mutation/report.md",
+    "mutation/run_log.txt",
     "milestones/plan.md",
     "audit/model_trial.md",
     "scripts/check_no_hardcode.py",
@@ -185,7 +188,7 @@ def test_ac2_reference_passes_and_empty_fails():
 
 
 def test_ac3_mutation_kill_rate_meets_threshold():
-    """标准3：变异测试已执行并附结果，杀死率 ≥ 80%，残留变异体逐条说明。"""
+    """标准3：变异测试已执行并附结果（经判分测试验证），杀死率 ≥ 80%，残留变异体逐条说明。"""
     results = json.loads((PKG / "mutation/results.json").read_text(encoding="utf-8"))
     report = (PKG / "mutation/report.md").read_text(encoding="utf-8")
 
@@ -199,21 +202,103 @@ def test_ac3_mutation_kill_rate_meets_threshold():
     assert rate >= 0.80, f"kill rate {rate:.4f} below 80%"
     assert abs(results["kill_rate"] - round(rate, 4)) < 1e-9
 
+    # 变异测试对判分测试执行验证的机器可读证据
+    grading_src = (PKG / "grading/grading_tests.py").read_text(encoding="utf-8")
+    grading_functions = re.findall(r"^def (test_\w+)\(", grading_src, re.M)
+    assert results["grading_test_file"] == "grading/grading_tests.py"
+    assert results["grading_test_functions"] == grading_functions
+    baseline = results["baseline"]
+    assert baseline["grading_test_file"] == "grading/grading_tests.py"
+    assert "grading/grading_tests.py" in baseline["command"]
+    assert baseline["returncode"] == 0, baseline
+    assert baseline["passed"] == len(grading_functions) == 7
+    assert "7 passed" in baseline["output"]
+
+    killed_by_names = {f for f in grading_functions}
+    for m in results["mutants"]:
+        assert m["grading_test_file"] == "grading/grading_tests.py"
+        assert "grading/grading_tests.py" in m["grading_command"]
+        assert "returncode" in m
+        if m["killed"]:
+            assert m["returncode"] != 0, f"{m['id']} killed but rc={m['returncode']}"
+            assert m["killed_by"] in killed_by_names, f"{m['id']} killed_by {m['killed_by']!r}"
+        else:
+            assert m["returncode"] == 0, f"{m['id']} survived but rc={m['returncode']}"
+            assert m["grading_passed"] == 7
+
+    run_log = (PKG / "mutation/run_log.txt").read_text(encoding="utf-8")
+    assert "=== BASELINE" in run_log
+    assert "grading/grading_tests.py" in run_log
+    for m in results["mutants"]:
+        assert f"=== {m['id']} " in run_log
+
     survivors = [m for m in results["mutants"] if not m["killed"]]
     assert len(survivors) == survived
     for m in survivors:
         assert m.get("note", "").strip(), f"survivor {m['id']} has no explanation"
         assert m["id"] in report
 
-    for key in ("生成时间", "执行命令", "变异体总数", f"{rate:.2%}", "阈值", "残留变异体说明"):
+    for key in ("生成时间", "执行命令", "变异体总数", f"{rate:.2%}", "阈值", "残留变异体说明",
+                "判分测试执行验证", "grading/grading_tests.py", "mutation/run_log.txt"):
         assert key in report, f"report missing {key!r}"
     assert "mutation/run_mutation.py" in report
+    assert "判分返回码" in report
 
     listed = _run([sys.executable, "mutation/run_mutation.py", "--list"], timeout=60)
     assert listed.returncode == 0, listed.stdout + listed.stderr
     assert f"total={total}" in listed.stdout
     for m in results["mutants"]:
         assert f"{m['id']} " in listed.stdout
+
+
+def test_ac3b_live_mutant_fails_grading_tests():
+    """标准3：现场重放一个 killed 变异体，证明判分测试 grading/grading_tests.py 实际判其失败。"""
+    results = json.loads((PKG / "mutation/results.json").read_text(encoding="utf-8"))
+    target = next(
+        m for m in results["mutants"]
+        if m["killed"] and m["killed_by"].startswith("test_")
+    )
+    env = os.environ.copy()
+    env["DATABASE_URL"] = _dsn()
+    env.pop("SUBMISSION_SRC", None)
+    base = _run(
+        [sys.executable, "-m", "pytest", "grading/grading_tests.py", "-q", "-x", "--tb=no"],
+        env=env,
+        timeout=120,
+    )
+    base_out = base.stdout + base.stderr
+    assert base.returncode == 0, base_out
+    assert "7 passed" in base_out
+
+    spec = importlib.util.spec_from_file_location(
+        "run_mutation_mod", PKG / "mutation/run_mutation.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mutant = next(m for m in mod.collect_mutants() if m["id"] == target["id"])
+
+    with tempfile.TemporaryDirectory(prefix="b4-live-mutant-") as tmp:
+        tmp_src = Path(tmp) / "src"
+        shutil.copytree(
+            PKG / "solution/src",
+            tmp_src,
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+        )
+        original = (PKG / "solution/src" / mutant["file"]).read_text(encoding="utf-8")
+        (tmp_src / mutant["file"]).write_text(
+            mod.apply_mutant(original, mutant), encoding="utf-8"
+        )
+        mut_env = env.copy()
+        mut_env["SUBMISSION_SRC"] = str(tmp_src)
+        mutated = _run(
+            [sys.executable, "-m", "pytest", "grading/grading_tests.py", "-q", "-x", "--tb=no"],
+            env=mut_env,
+            timeout=120,
+        )
+        out = mutated.stdout + mutated.stderr
+        assert mutated.returncode != 0, out
+        assert target["killed_by"] in out, out
+        assert "grading_tests.py" in out
 
 
 def test_ac4_milestones_plan_and_dependency_graph():
@@ -253,6 +338,44 @@ def test_ac4_milestones_plan_and_dependency_graph():
         assert topic in plan, f"milestone plan missing {topic}"
     rows = re.findall(r"^\|\s*(M[1-5])\s", plan, re.M)
     assert rows == ["M1", "M2", "M3", "M4", "M5"], rows
+
+
+def test_ac4_delivery_doc_shows_dependency_graph_and_checkpoints():
+    """标准4：交付说明 docs/orders/17028.md 中直接展示依赖图与各里程碑检查点内容。"""
+    doc_path = PKG.parent / "docs" / "orders" / "17028.md"
+    assert doc_path.is_file(), f"delivery doc missing: {doc_path}"
+    doc = doc_path.read_text(encoding="utf-8")
+
+    blocks = re.findall(r"```mermaid\n(.*?)```", doc, re.S)
+    assert len(blocks) >= 1, "delivery doc must embed the mermaid dependency graph"
+    graph = blocks[0]
+    assert re.search(r"(graph|flowchart)\s+TD", graph)
+    assert set(re.findall(r"(M[1-5])\[", graph)) == {"M1", "M2", "M3", "M4", "M5"}
+    edges = re.findall(r"(M[1-5])\s*-->\s*(M[1-5])", graph)
+    assert len(edges) >= 4
+
+    for milestone in (
+        "M1 环境与口径准备",
+        "M2 迁移链与种子数据",
+        "M3 参考解：清分/结算/对账",
+        "M4 判分测试与空提交验证",
+        "M5 变异测试与试做/合规审计",
+    ):
+        assert milestone in doc, f"delivery doc missing milestone {milestone}"
+    assert "检查点" in doc and "通过判据" in doc
+    for cmd in (
+        "docker compose",
+        "sh migrations/up.sh",
+        "pytest solution/tests/test_clearing.py",
+        "sh grading/run.sh",
+        "mutation/run_mutation.py",
+    ):
+        assert cmd in doc, f"delivery doc missing checkpoint command {cmd}"
+
+    # 标准3 的判分测试执行验证证据也必须出现在交付说明中
+    assert "判分测试执行验证" in doc
+    assert "grading/grading_tests.py" in doc
+    assert "mutation/run_log.txt" in doc
 
 
 def test_ac5_model_trial_and_anticheat_audit_complete():

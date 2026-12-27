@@ -1,10 +1,29 @@
 {
-  "generated_at": "2026-12-26T13:43:01Z",
+  "generated_at": "2026-12-27T01:26:24Z",
   "command": "python mutation/run_mutation.py",
   "python_version": "3.12.3",
   "pytest_version": "pytest 9.2.0",
   "platform": "Linux-6.8.0-124-generic-aarch64-with-glibc2.39",
   "threshold": 0.8,
+  "grading_test_file": "grading/grading_tests.py",
+  "grading_test_functions": [
+    "test_clearing_creates_records_and_marks_orders_cleared",
+    "test_clearing_is_idempotent_and_respects_batch_limit",
+    "test_settlement_credits_balance_and_marks_clearing_settled",
+    "test_duplicate_settlement_request_rejected",
+    "test_concurrent_settlement_single_winner",
+    "test_concurrent_clearing_same_account_no_duplicates",
+    "test_reconciliation_reports_all_difference_kinds"
+  ],
+  "baseline": {
+    "command": "SUBMISSION_SRC=solution/src DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+    "returncode": 0,
+    "output": ".......                                                                  [100%]\n7 passed in 1.31s",
+    "timed_out": false,
+    "passed": 7,
+    "grading_test_file": "grading/grading_tests.py",
+    "status": "passed"
+  },
   "total": 24,
   "killed": 22,
   "survived": 2,
@@ -24,7 +43,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_clearing_creates_records_and_marks_orders_cleared",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 0,
+      "grading_output": "F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_clearing_creates_records_and_marks_orders_cleared\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.07s"
     },
     {
       "id": "M002",
@@ -40,7 +64,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_clearing_is_idempotent_and_respects_batch_limit",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 1,
+      "grading_output": ".F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_clearing_is_idempotent_and_respects_batch_limit\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 1 passed in 0.15s"
     },
     {
       "id": "M003",
@@ -56,7 +85,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_clearing_creates_records_and_marks_orders_cleared",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 0,
+      "grading_output": "F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_clearing_creates_records_and_marks_orders_cleared\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.07s"
     },
     {
       "id": "M004",
@@ -72,7 +106,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_clearing_creates_records_and_marks_orders_cleared",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 0,
+      "grading_output": "F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_clearing_creates_records_and_marks_orders_cleared\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.07s"
     },
     {
       "id": "M005",
@@ -88,7 +127,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_clearing_creates_records_and_marks_orders_cleared",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 0,
+      "grading_output": "F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_clearing_creates_records_and_marks_orders_cleared\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.08s"
     },
     {
       "id": "M006",
@@ -104,7 +148,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_duplicate_settlement_request_rejected",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 3,
+      "grading_output": "...F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_duplicate_settlement_request_rejected\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 3 passed in 0.27s"
     },
     {
       "id": "M007",
@@ -120,7 +169,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_duplicate_settlement_request_rejected",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 3,
+      "grading_output": "...F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_duplicate_settlement_request_rejected\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 3 passed in 0.26s"
     },
     {
       "id": "M008",
@@ -136,7 +190,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_duplicate_settlement_request_rejected",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 3,
+      "grading_output": "...F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_duplicate_settlement_request_rejected\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 3 passed in 0.27s"
     },
     {
       "id": "M009",
@@ -152,7 +211,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_concurrent_settlement_single_winner",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 4,
+      "grading_output": "....F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_concurrent_settlement_single_winner - A...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 4 passed in 1.15s"
     },
     {
       "id": "M010",
@@ -168,7 +232,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_settlement_credits_balance_and_marks_clearing_settled",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 2,
+      "grading_output": "..F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_settlement_credits_balance_and_marks_clearing_settled\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 2 passed in 0.20s"
     },
     {
       "id": "M011",
@@ -184,7 +253,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_settlement_credits_balance_and_marks_clearing_settled",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 2,
+      "grading_output": "..F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_settlement_credits_balance_and_marks_clearing_settled\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 2 passed in 0.20s"
     },
     {
       "id": "M012",
@@ -200,7 +274,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_settlement_credits_balance_and_marks_clearing_settled",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 2,
+      "grading_output": "..F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_settlement_credits_balance_and_marks_clearing_settled\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 2 passed in 0.20s"
     },
     {
       "id": "M013",
@@ -216,7 +295,12 @@
       "status": "survived",
       "killed": false,
       "killed_by": "",
-      "note": "等效变异（判分环境）：settings 为 None 时下游 run_in_transaction 会再次 load_settings()；settings 非 None 时判分环境变量与传入 Settings 同源，重新加载得到相同连接串与参数，行为不可区分"
+      "note": "等效变异（判分环境）：settings 为 None 时下游 run_in_transaction 会再次 load_settings()；settings 非 None 时判分环境变量与传入 Settings 同源，重新加载得到相同连接串与参数，行为不可区分",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 0,
+      "grading_passed": 7,
+      "grading_output": ".......                                                                  [100%]\n7 passed in 1.31s"
     },
     {
       "id": "M014",
@@ -232,7 +316,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_reconciliation_reports_all_difference_kinds",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 6,
+      "grading_output": "......F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_reconciliation_reports_all_difference_kinds\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 6 passed in 1.30s"
     },
     {
       "id": "M015",
@@ -248,7 +337,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_reconciliation_reports_all_difference_kinds",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 6,
+      "grading_output": "......F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_reconciliation_reports_all_difference_kinds\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 6 passed in 1.32s"
     },
     {
       "id": "M016",
@@ -264,7 +358,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_reconciliation_reports_all_difference_kinds",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 6,
+      "grading_output": "......F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_reconciliation_reports_all_difference_kinds\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 6 passed in 1.32s"
     },
     {
       "id": "M017",
@@ -280,7 +379,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_reconciliation_reports_all_difference_kinds",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 6,
+      "grading_output": "......F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_reconciliation_reports_all_difference_kinds\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 6 passed in 1.30s"
     },
     {
       "id": "M018",
@@ -296,7 +400,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_reconciliation_reports_all_difference_kinds",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 6,
+      "grading_output": "......F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_reconciliation_reports_all_difference_kinds\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 6 passed in 1.30s"
     },
     {
       "id": "M019",
@@ -312,7 +421,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_reconciliation_reports_all_difference_kinds",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 6,
+      "grading_output": "......F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_reconciliation_reports_all_difference_kinds\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 6 passed in 1.33s"
     },
     {
       "id": "M020",
@@ -328,7 +442,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_duplicate_settlement_request_rejected",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 3,
+      "grading_output": "...F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_duplicate_settlement_request_rejected\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 3 passed in 0.26s"
     },
     {
       "id": "M021",
@@ -344,7 +463,12 @@
       "status": "survived",
       "killed": false,
       "killed_by": "",
-      "note": "等效变异：psycopg2 的 with conn 上下文在 autocommit=True 时仍会开启事务块（实测 with 块内 SHOW lock_timeout 保持 SET LOCAL 值、status=INTRANS），提交/回滚边界与 autocommit=False 相同"
+      "note": "等效变异：psycopg2 的 with conn 上下文在 autocommit=True 时仍会开启事务块（实测 with 块内 SHOW lock_timeout 保持 SET LOCAL 值、status=INTRANS），提交/回滚边界与 autocommit=False 相同",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 0,
+      "grading_passed": 7,
+      "grading_output": ".......                                                                  [100%]\n7 passed in 1.31s"
     },
     {
       "id": "M022",
@@ -360,7 +484,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_clearing_creates_records_and_marks_orders_cleared",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 0,
+      "grading_output": "F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_clearing_creates_records_and_marks_orders_cleared\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.07s"
     },
     {
       "id": "M023",
@@ -376,7 +505,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_duplicate_settlement_request_rejected",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 3,
+      "grading_output": "...F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_duplicate_settlement_request_rejected\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 3 passed in 0.27s"
     },
     {
       "id": "M024",
@@ -392,7 +526,12 @@
       "status": "killed",
       "killed": true,
       "killed_by": "test_concurrent_settlement_single_winner",
-      "note": ""
+      "note": "",
+      "grading_test_file": "grading/grading_tests.py",
+      "grading_command": "SUBMISSION_SRC=<tmp-mutant-src> DATABASE_URL=postgresql://clearing:clearing@127.0.0.1:55433/clearing python -m pytest grading/grading_tests.py -q -x --tb=no -p no:cacheprovider",
+      "returncode": 1,
+      "grading_passed": 4,
+      "grading_output": "....F\n=========================== short test summary info ============================\nFAILED grading/grading_tests.py::test_concurrent_settlement_single_winner - A...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 4 passed in 1.15s"
     }
   ]
 }

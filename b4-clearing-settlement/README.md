@@ -48,7 +48,7 @@ b4-clearing-settlement/
 ├── solution/src/{config,txn_lock,clearing_service,settlement_service,recon_service}.py
 ├── solution/tests/test_clearing.py      # 参考解自测
 ├── grading/{grading_tests.py,run_grading.py,run.sh}
-├── mutation/{run_mutation.py,results.json,report.md}
+├── mutation/{run_mutation.py,results.json,report.md,run_log.txt}
 ├── milestones/plan.md                   # Mermaid 依赖图 + 5 里程碑检查点
 ├── audit/model_trial.md                 # 模型试做记录 + 反作弊审计
 ├── scripts/{check_no_hardcode.py,bench_capacity.py}
@@ -95,7 +95,7 @@ EMPTY=$(mktemp -d)
 SUBMISSION_SRC="$EMPTY" sh grading/run.sh; echo "exit=$?"
 rm -rf "$EMPTY"
 
-# 4) 变异测试重跑（约 40s；结果写 mutation/results.json 与 report.md）
+# 4) 变异测试重跑（约 40s；结果写 mutation/results.json、report.md 与 run_log.txt）
 python3 mutation/run_mutation.py
 
 # 5) 验收标准自动化测试（会创建并删除临时空库，需数据库可连接）
@@ -111,8 +111,8 @@ python3 scripts/bench_capacity.py
 |---|---|
 | 标准 1：Harbor 任务环境（任务说明/环境/参考解/判分测试）齐全、可稳定复现 | `tests_acceptance/test_deliverables.py::test_ac1_task_environment_complete_and_reproducible` |
 | 标准 2：参考解通过判分，空提交不通过 | `tests_acceptance/test_deliverables.py::test_ac2_reference_passes_and_empty_fails` |
-| 标准 3：测试经变异测试验证并附结果（杀死率 ≥ 80%） | `tests_acceptance/test_deliverables.py::test_ac3_mutation_kill_rate_meets_threshold` |
-| 标准 4：里程碑拆解、依赖图、各里程碑检查点 | `tests_acceptance/test_deliverables.py::test_ac4_milestones_plan_and_dependency_graph` |
+| 标准 3：测试经变异测试验证并附结果（杀死率 ≥ 80%，逐变异体经 `grading/grading_tests.py` 验证） | `tests_acceptance/test_deliverables.py::test_ac3_mutation_kill_rate_meets_threshold`；`tests_acceptance/test_deliverables.py::test_ac3b_live_mutant_fails_grading_tests` |
+| 标准 4：里程碑拆解、依赖图、各里程碑检查点 | `tests_acceptance/test_deliverables.py::test_ac4_milestones_plan_and_dependency_graph`；`tests_acceptance/test_deliverables.py::test_ac4_delivery_doc_shows_dependency_graph_and_checkpoints` |
 | 标准 5：模型试做与反作弊审计记录 | `tests_acceptance/test_deliverables.py::test_ac5_model_trial_and_anticheat_audit_complete` |
 | 标准 6：来源与授权说明 | `tests_acceptance/test_deliverables.py::test_ac6_license_assets_complete_and_allows_training` |
 
@@ -122,7 +122,7 @@ python3 scripts/bench_capacity.py
 ## 实测数字摘要（本地复核环境见上）
 
 - 判分：参考解 `7 passed` / `SCORE: 7/7` / `PASS`（退出码 0）；空提交 `7 errors` / `SCORE: 0/7` / `FAIL`（退出码 1）。
-- 变异测试：24 个变异体，杀死 22，存活 2（均为等效变异并逐条说明），杀死率 `91.67%`（阈值 ≥ 80%）。
+- 变异测试：基准未变异参考解跑 `grading/grading_tests.py` 为 `7 passed`（返回码 0）；24 个变异体逐个用同一判分文件执行，杀死 22（返回码均非 0）、存活 2（均为等效变异并逐条说明），杀死率 `91.67%`（阈值 ≥ 80%）；逐次原始输出见 `mutation/run_log.txt`。
 - 性能与容量（7 轮中位数 / P95 / 错误率）：
   - A 批量清分 500 笔订单：median `26.41 ms`，P95 `27.78 ms`，错误率 `0.0`（7/7）；
   - B 20 并发重复结算同一清分记录：median `32.89 ms`，P95 `39.06 ms`，错误率 `0.0`（140 请求，每轮 1 成功 + 19 拒发）；

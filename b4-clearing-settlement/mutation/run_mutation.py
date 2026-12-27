@@ -40,6 +40,8 @@ TARGET_FILES = [
 DEFAULT_DSN = "postgresql://clearing:clearing@127.0.0.1:55433/clearing"
 KILL_THRESHOLD = 0.80
 PER_MUTANT_TIMEOUT = 120
+GRADING_TEST_FILE = "grading/grading_tests.py"
+GRADING_ARGS = ["-q", "-x", "--tb=no", "-p", "no:cacheprovider"]
 
 OP_MAP = {
     "==": "!=",
@@ -169,59 +171,86 @@ def apply_mutant(src: str, mutant: dict) -> str:
     return src[: mutant["start"]] + mutant["replacement"] + src[mutant["end"] :]
 
 
+def _extract_killed_by(output: str, killed: bool) -> str:
+    if not killed:
+        return ""
+    match = re.search(r"FAILED\s+\S*::(\w+)", output)
+    if match:
+        return match.group(1)
+    err = re.search(r"ERROR\s+\S*::(\w+)", output)
+    return err.group(1) if err else "collection/import error"
+
+
+def _run_grading(dsn: str, submission_src: Path, display_src: str | None = None) -> dict:
+    """以指定提交目录运行判分测试 grading/grading_tests.py，返回原始返回码与输出。"""
+    env = os.environ.copy()
+    env["SUBMISSION_SRC"] = str(submission_src)
+    env["DATABASE_URL"] = dsn
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    command = (
+        f"SUBMISSION_SRC={display_src or submission_src} DATABASE_URL={dsn} "
+        f"{Path(sys.executable).name} -m pytest {GRADING_TEST_FILE} "
+        + " ".join(GRADING_ARGS)
+    )
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-m", "pytest", GRADING_TEST_FILE, *GRADING_ARGS],
+            cwd=ROOT,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=PER_MUTANT_TIMEOUT,
+        )
+        return {
+            "command": command,
+            "returncode": proc.returncode,
+            "output": (proc.stdout + proc.stderr).strip(),
+            "timed_out": False,
+        }
+    except subprocess.TimeoutExpired:
+        return {
+            "command": command,
+            "returncode": None,
+            "output": f"TIMEOUT after {PER_MUTANT_TIMEOUT}s",
+            "timed_out": True,
+        }
+
+
+def run_baseline(dsn: str) -> dict:
+    """未变异参考解跑判分测试：必须先全绿，证明判分套件可作为变异 oracle。"""
+    res = _run_grading(dsn, SRC, display_src="solution/src")
+    match = re.search(r"(\d+) passed", res["output"])
+    res["passed"] = int(match.group(1)) if match else 0
+    res["grading_test_file"] = GRADING_TEST_FILE
+    res["status"] = "passed" if res["returncode"] == 0 else "failed"
+    return res
+
+
 def run_mutant(mutant: dict, dsn: str) -> dict:
     with tempfile.TemporaryDirectory(prefix="b4-mutant-") as tmp:
         tmp_src = Path(tmp) / "src"
-        shutil.copytree(SRC, tmp_src)
+        shutil.copytree(SRC, tmp_src, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         original = (SRC / mutant["file"]).read_text(encoding="utf-8")
         (tmp_src / mutant["file"]).write_text(
             apply_mutant(original, mutant), encoding="utf-8"
         )
-        env = os.environ.copy()
-        env["SUBMISSION_SRC"] = str(tmp_src)
-        env["DATABASE_URL"] = dsn
-        env["PYTHONDONTWRITEBYTECODE"] = "1"
-        cmd = [
-            sys.executable,
-            "-m",
-            "pytest",
-            "grading/grading_tests.py",
-            "-q",
-            "-x",
-            "--tb=no",
-            "-p",
-            "no:cacheprovider",
-        ]
-        try:
-            proc = subprocess.run(
-                cmd,
-                cwd=ROOT,
-                env=env,
-                capture_output=True,
-                text=True,
-                timeout=PER_MUTANT_TIMEOUT,
-            )
-            output = proc.stdout + proc.stderr
-            killed = proc.returncode != 0
-            status = "killed" if killed else "survived"
-            match = re.search(r"FAILED\s+\S*::(\w+)", output)
-            if match:
-                killed_by = match.group(1)
-            elif killed:
-                err = re.search(r"ERROR\s+\S*::(\w+)", output)
-                killed_by = err.group(1) if err else "collection/import error"
-            else:
-                killed_by = ""
-        except subprocess.TimeoutExpired:
-            killed = True
-            status = "killed"
-            killed_by = "timeout"
-    return {
-        "status": status,
-        "killed": killed,
-        "killed_by": killed_by,
-        "note": SURVIVOR_NOTES.get(mutant["fingerprint"], "") if not killed else "",
-    }
+        run = _run_grading(dsn, tmp_src, display_src="<tmp-mutant-src>")
+        killed = run["timed_out"] or run["returncode"] != 0
+        status = "killed" if killed else "survived"
+        output = run["output"]
+        killed_by = _extract_killed_by(output, killed)
+        passed_match = re.search(r"(\d+) passed", output)
+        return {
+            "status": status,
+            "killed": killed,
+            "killed_by": killed_by,
+            "note": SURVIVOR_NOTES.get(mutant["fingerprint"], "") if not killed else "",
+            "grading_test_file": GRADING_TEST_FILE,
+            "grading_command": run["command"],
+            "returncode": run["returncode"],
+            "grading_passed": int(passed_match.group(1)) if passed_match else 0,
+            "grading_output": output,
+        }
 
 
 def _python_version() -> str:
@@ -247,6 +276,32 @@ def write_outputs(results: dict, mutants: list[dict]) -> None:
         json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
+    # 原始执行日志：基准 + 每个变异体跑判分测试的完整命令、返回码与输出
+    log_lines: list[str] = []
+    log_lines.append("# 判分测试执行日志（mutation/run_mutation.py 生成）")
+    log_lines.append(f"generated_at: {results['generated_at']}")
+    log_lines.append(f"grading_test_file: {results['grading_test_file']}")
+    log_lines.append("")
+    baseline = results["baseline"]
+    log_lines.append("=== BASELINE (unmutated solution/src) ===")
+    log_lines.append(f"command: {baseline['command']}")
+    log_lines.append(f"returncode: {baseline['returncode']}")
+    log_lines.append("output:")
+    log_lines.append(baseline["output"])
+    log_lines.append("")
+    for item in results["mutants"]:
+        log_lines.append(
+            f"=== {item['id']} {item['file']}:{item['line']} "
+            f"{item['display_original']} -> {item['display_replacement']} ==="
+        )
+        log_lines.append(f"command: {item['grading_command']}")
+        log_lines.append(f"returncode: {item['returncode']}")
+        log_lines.append(f"result: {item['status']} killed_by={item['killed_by'] or '-'}")
+        log_lines.append("output:")
+        log_lines.append(item.get("grading_output", ""))
+        log_lines.append("")
+    (mutation_dir / "run_log.txt").write_text("\n".join(log_lines), encoding="utf-8")
+
     lines: list[str] = []
     lines.append("# 变异测试报告（支付清结算 · 判分测试有效性验证）")
     lines.append("")
@@ -266,19 +321,46 @@ def write_outputs(results: dict, mutants: list[dict]) -> None:
     lines.append("")
     lines.append("## 判定口径")
     lines.append("")
-    lines.append("每个变异体复制 `solution/src/` 到临时目录并在单点施加一处变异，"
-                 "以 `SUBMISSION_SRC=<临时目录>` 运行 `pytest grading/grading_tests.py -q -x`；"
-                 "判分返回非 0（失败/报错）或超时即记为 killed，判分通过记为 survived。")
+    lines.append(
+        f"变异对象是参考解 `solution/src/`；验证判分测试 `{GRADING_TEST_FILE}` 对每个变异体的判别力。"
+        "每个变异体复制 `solution/src/` 到临时目录并在单点施加一处变异，"
+        f"以 `SUBMISSION_SRC=<临时目录>` 运行 `pytest {GRADING_TEST_FILE} -q -x --tb=no -p no:cacheprovider`；"
+        "判分返回非 0（失败/报错）或超时即记为 killed，判分通过记为 survived。"
+    )
+    lines.append("")
+    lines.append("## 判分测试执行验证")
+    lines.append("")
+    lines.append(
+        f"- 判分测试文件：`{GRADING_TEST_FILE}`，共 {len(results['grading_test_functions'])} 个用例："
+        + "、".join(f"`{name}`" for name in results["grading_test_functions"])
+        + "。"
+    )
+    lines.append(
+        f"- 基准（未变异参考解）命令：`{baseline['command']}`"
+    )
+    lines.append(
+        f"- 基准原始结果：退出码 `{baseline['returncode']}`，`{baseline['output']}`"
+    )
+    lines.append(
+        "- 结论：基准在判分测试上全绿，说明判分套件本身可用；随后 24 个变异体逐一用同一判分文件执行，"
+        "killed 的 `returncode` 均非 0 且 `killed_by` 均命中所列判分用例名，"
+        "survived 的 `returncode` 均为 0 且输出 `7 passed`。"
+    )
+    lines.append(
+        "- 逐次命令 / 返回码 / 原始输出：`mutation/run_log.txt`；"
+        "机器可读记录：`mutation/results.json`（每条含 `grading_test_file`、`grading_command`、`returncode`、`killed_by`）。"
+    )
     lines.append("")
     lines.append("## 逐变异体结果")
     lines.append("")
-    lines.append("| ID | 文件:行 | 变异 | 结果 | 杀死用例 |")
-    lines.append("|---|---|---|---|---|")
+    lines.append("| ID | 文件:行 | 变异 | 结果 | 判分返回码 | 杀死用例 |")
+    lines.append("|---|---|---|---|---|---|")
     for item in results["mutants"]:
         outcome = "killed" if item["killed"] else "survived"
         lines.append(
             f"| {item['id']} | `{item['file']}:{item['line']}` | "
             f"`{item['display_original']}` → `{item['display_replacement']}` | {outcome} | "
+            f"`{item['returncode']}` | "
             f"{('`' + item['killed_by'] + '`') if item['killed_by'] else '-'} |"
         )
     lines.append("")
@@ -321,6 +403,21 @@ def main() -> int:
         print(f"total={len(mutants)}")
         return 0
 
+    grading_test_functions = re.findall(
+        r"^def (test_\w+)\(",
+        (ROOT / GRADING_TEST_FILE).read_text(encoding="utf-8"),
+        re.M,
+    )
+    baseline = run_baseline(args.dsn)
+    print(
+        f"BASELINE {GRADING_TEST_FILE} rc={baseline['returncode']} "
+        f"passed={baseline['passed']}/{len(grading_test_functions)}",
+        flush=True,
+    )
+    if baseline["returncode"] != 0 or baseline["passed"] != len(grading_test_functions):
+        print(f"baseline grading failed: {baseline['output']}", flush=True)
+        return 1
+
     results_mutants: list[dict] = []
     for item in mutants:
         outcome = run_mutant(item, args.dsn)
@@ -330,7 +427,7 @@ def main() -> int:
         print(
             f"{entry['id']} {entry['file']}:{entry['line']} "
             f"{entry['display_original']}->{entry['display_replacement']} : {entry['status']} "
-            f"{entry['killed_by']}",
+            f"rc={entry['returncode']} {entry['killed_by']}",
             flush=True,
         )
 
@@ -343,6 +440,9 @@ def main() -> int:
         "pytest_version": _pytest_version(),
         "platform": platform.platform(),
         "threshold": KILL_THRESHOLD,
+        "grading_test_file": GRADING_TEST_FILE,
+        "grading_test_functions": grading_test_functions,
+        "baseline": baseline,
         "total": total,
         "killed": killed,
         "survived": total - killed,

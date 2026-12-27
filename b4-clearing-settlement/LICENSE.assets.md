@@ -14,7 +14,7 @@
 | 参考解 | `solution/src/config.py`、`solution/src/txn_lock.py`、`solution/src/clearing_service.py`、`solution/src/settlement_service.py`、`solution/src/recon_service.py` | 本次交付自创 | MIT | 允许 | 允许 | 否 |
 | 参考解自测 | `solution/tests/test_clearing.py` | 本次交付自创；测试数据为虚构造数 | MIT | 允许 | 允许 | 否 |
 | 判分测试 | `grading/grading_tests.py`、`grading/run_grading.py`、`grading/run.sh` | 本次交付自创；测试数据为虚构造数 | MIT | 允许 | 允许 | 否 |
-| 变异测试工具与报告 | `mutation/run_mutation.py`、`mutation/results.json`、`mutation/report.md` | 本次交付自创；变异结果由本仓库脚本实测生成 | MIT | 允许 | 允许 | 否 |
+| 变异测试工具与报告 | `mutation/run_mutation.py`、`mutation/results.json`、`mutation/report.md`、`mutation/run_log.txt` | 本次交付自创；变异结果由本仓库脚本实测生成 | MIT | 允许 | 允许 | 否 |
 | 验收自检测试 | `tests_acceptance/test_deliverables.py` | 本次交付自创 | MIT | 允许 | 允许 | 否 |
 | 辅助脚本 | `scripts/check_no_hardcode.py` | 本次交付自创 | MIT | 允许 | 允许 | 否 |
 
