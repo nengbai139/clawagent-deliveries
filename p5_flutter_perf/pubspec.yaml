@@ -1,0 +1,7 @@
+name: p5_flutter_perf_harness
+description: Pure Dart verifier harness for the p5_flutter_perf exercise
+publish_to: "none"
+version: 1.0.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
