@@ -8,7 +8,8 @@
                             test_standalone_is_self_contained_and_index_redirects_file_protocol /
                             test_solution_interaction_contract_matches_brief /
                             test_standalone_smoke_runs_under_stub_dom /
-                            test_verify_delivery_script_reports_eight_passes
+                            test_verify_delivery_script_reports_eight_passes /
+                            test_verify_all_zero_install_script_runs_without_pip
   3 rubric 三维是/否     -> test_rubric_has_visual_functional_quantitative_yes_no_rows /
                             test_rubric_quantitative_thresholds_match_config_and_protocol /
                             test_performance_protocol_pure_functions_via_node /
@@ -383,6 +384,26 @@ def test_verify_delivery_script_reports_eight_passes():
     assert len(pass_lines) == 8, proc.stdout
     assert not any(" FAIL " in line for line in lines), proc.stdout
     assert f"RESULT: 8/8 assertions passed" in proc.stdout
+
+
+def test_verify_all_zero_install_script_runs_without_pip():
+    script = SCRIPTS / "verify_all.sh"
+    assert script.is_file(), "scripts/verify_all.sh missing"
+    source = script.read_text(encoding="utf-8")
+    assert re.search(r"^\s*(pip|npm)\s", source, flags=re.M) is None
+    port = _pick_port()
+    proc = subprocess.run(
+        ["sh", "scripts/verify_all.sh", "--port", str(port)],
+        cwd=PACKAGE,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "RESULT: 8/8 assertions passed" in proc.stdout
+    assert "OK: config is single source of truth" in proc.stdout
+    assert "ℹ pass 12" in proc.stdout and "ℹ fail 0" in proc.stdout
+    assert "standalone smoke OK" in proc.stdout
+    assert "ALL ZERO-INSTALL CHECKS PASSED" in proc.stdout
 
 
 # ---------------------------------------------------------------------------

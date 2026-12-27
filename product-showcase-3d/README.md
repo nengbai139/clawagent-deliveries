@@ -38,6 +38,7 @@ product-showcase-3d/
     ├── build_standalone.py        # 生成 solution/standalone.html（开发者用，需 npx esbuild）
     ├── check_config_single_source.py  # 单源配置数字字面量扫描
     ├── verify_delivery.py         # 交付自检：8 项断言（纯标准库）
+    ├── verify_all.sh              # 零安装一键自检（8 断言 + 单源扫描 + 12 单测 + smoke）
     ├── test_logic.mjs             # Node 纯函数单测（12 项）
     └── smoke_standalone.mjs       # standalone.html stub DOM 冒烟
 ```
@@ -73,7 +74,10 @@ npx --yes serve@14 product-showcase-3d -l 8138
 
 ## 验证命令（在 `product-showcase-3d/` 目录下执行）
 
+零安装（只需 `python3` 标准库与 `node`，不需要 `pip install` / `npm install`）：
+
 ```bash
+sh scripts/verify_all.sh                      # 一键跑完下面 4 项
 python3 scripts/verify_delivery.py            # 8 项交付断言，默认端口 8138
 python3 scripts/check_config_single_source.py # 参数单源扫描
 node --test scripts/test_logic.mjs            # 12 项纯函数单测
