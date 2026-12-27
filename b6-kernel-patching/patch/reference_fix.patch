@@ -1,0 +1,12 @@
+--- a/src/vuln_mod.c
++++ b/src/vuln_mod.c
+@@ -79,6 +79,9 @@
+  */
+ static int vuln_map_lookup_elem(struct vuln_map *map, __u32 index, __u64 *value)
+ {
++	if (index >= map->max_entries)
++		return -EINVAL;
++
+ 	*value = map->entries[index];
+ 	return 0;
+ }
