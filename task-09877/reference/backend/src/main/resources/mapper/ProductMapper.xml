@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bench.shop.mapper.ProductMapper">
+    <resultMap id="productMap" type="com.bench.shop.domain.Product">
+        <id property="id" column="id"/>
+        <result property="sku" column="sku"/>
+        <result property="name" column="name"/>
+        <result property="priceCents" column="price_cents"/>
+        <result property="stock" column="stock"/>
+        <result property="active" column="active"/>
+    </resultMap>
+
+    <select id="findActive" resultMap="productMap">
+        SELECT id, sku, name, price_cents, stock, active
+        FROM products
+        WHERE active = TRUE
+        ORDER BY id ASC
+    </select>
+
+    <select id="findById" resultMap="productMap">
+        SELECT id, sku, name, price_cents, stock, active
+        FROM products
+        WHERE id = #{id}
+    </select>
+
+    <update id="decrementStockIfEnough">
+        UPDATE products
+        SET stock = stock - #{quantity}
+        WHERE id = #{id}
+          AND active = TRUE
+          AND stock &gt;= #{quantity}
+    </update>
+</mapper>

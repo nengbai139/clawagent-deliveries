@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bench.shop.mapper.OrderMapper">
+    <resultMap id="orderWithItems" type="com.bench.shop.domain.Order">
+        <id property="id" column="order_id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="customerName" column="customer_name"/>
+        <result property="customerPhone" column="customer_phone"/>
+        <result property="totalCents" column="total_cents"/>
+        <result property="status" column="status"/>
+        <result property="createdAt" column="created_at"/>
+        <collection property="items" ofType="com.bench.shop.domain.OrderItem">
+            <id property="id" column="item_id"/>
+            <result property="orderId" column="order_id"/>
+            <result property="productId" column="product_id"/>
+            <result property="productName" column="product_name"/>
+            <result property="unitPriceCents" column="unit_price_cents"/>
+            <result property="quantity" column="quantity"/>
+            <result property="lineTotalCents" column="line_total_cents"/>
+        </collection>
+    </resultMap>
+
+    <sql id="orderWithItemsColumns">
+        o.id AS order_id,
+        o.order_no AS order_no,
+        o.customer_name AS customer_name,
+        o.customer_phone AS customer_phone,
+        o.total_cents AS total_cents,
+        o.status AS status,
+        o.created_at AS created_at,
+        i.id AS item_id,
+        i.product_id AS product_id,
+        i.product_name AS product_name,
+        i.unit_price_cents AS unit_price_cents,
+        i.quantity AS quantity,
+        i.line_total_cents AS line_total_cents
+    </sql>
+
+    <select id="findAll" resultMap="orderWithItems">
+        SELECT <include refid="orderWithItemsColumns"/>
+        FROM orders o
+        LEFT JOIN order_items i ON i.order_id = o.id
+        ORDER BY o.id ASC, i.id ASC
+    </select>
+
+    <select id="findByOrderNo" resultMap="orderWithItems">
+        SELECT <include refid="orderWithItemsColumns"/>
+        FROM orders o
+        LEFT JOIN order_items i ON i.order_id = o.id
+        WHERE o.order_no = #{orderNo}
+        ORDER BY i.id ASC
+    </select>
+
+    <insert id="insertOrder" parameterType="com.bench.shop.domain.Order"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO orders (order_no, customer_name, customer_phone, total_cents, status, created_at)
+        VALUES (#{orderNo}, #{customerName}, #{customerPhone}, #{totalCents}, #{status}, CURRENT_TIMESTAMP)
+    </insert>
+
+    <insert id="insertOrderItem" parameterType="com.bench.shop.domain.OrderItem"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO order_items (order_id, product_id, product_name, unit_price_cents, quantity, line_total_cents)
+        VALUES (#{orderId}, #{productId}, #{productName}, #{unitPriceCents}, #{quantity}, #{lineTotalCents})
+    </insert>
+</mapper>

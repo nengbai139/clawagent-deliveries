@@ -1,0 +1,8 @@
+workspace/backend/target/
+workspace/backend/data/
+workspace/frontend/node_modules/
+workspace/frontend/dist/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+verifier/.venv/
