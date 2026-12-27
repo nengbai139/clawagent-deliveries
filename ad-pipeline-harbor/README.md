@@ -80,7 +80,7 @@ AST 扫描命令（`python3 scoring/config_scan.py --solution solution`）实测
 |---|---|---|
 | 1. Harbor 任务环境齐全、环境可稳定复现 | `task/brief.md`、`environment/setup.sh`、`solution/`、`tests/`、`scoring/judge.py` | `tests/test_harbor_package.py::test_harbor_package_layout_and_stable_reproducibility` |
 | 2. 参考解通过判分，空提交不通过 | `scoring/judge.py`、`solution/`、`empty/` | `tests/test_harbor_package.py::test_judge_returns_yes_for_reference_solution_and_no_for_empty` |
-| 3. 变异测试验证并附结果 | `tests/mutation_report.md`、`tests/mutation_results.json`、`scoring/mutate.py` | `tests/test_harbor_package.py::test_mutation_report_has_at_least_10_points_and_80_percent_killed` |
+| 3. 变异测试验证并附结果（53 变异体 / 杀死 53 / 存活 0 / 100.0%） | `tests/mutation_report.md`、`tests/mutation_results.json`、`scoring/mutate.py` | `tests/test_harbor_package.py::test_mutation_report_has_at_least_10_points_and_80_percent_killed` |
 | 4. 里程碑拆解、依赖图、检查点 | `task/milestones.md`、`task/dependency-graph.md` | `tests/test_harbor_package.py::test_milestones_dependency_graph_and_checkpoints` |
 | 5. 模型试做与反作弊审计记录 | `audit/model_trial.md`、`audit/anti_cheat.md` | `tests/test_harbor_package.py::test_model_trial_and_anti_cheat_audit_records` |
 | 6. 来源与授权说明 | `licenses/SOURCES.md` | `tests/test_harbor_package.py::test_sources_and_licenses_cover_all_artifacts` |

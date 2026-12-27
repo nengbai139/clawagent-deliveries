@@ -11,7 +11,7 @@ token 记录取自会话 transcript JSONL 的 `message.usage` 实测值（按里
 | M3 | 判分测试与 judge | M2 | 迁移测试 6 个 + 管道测试 12 个 = 18 passed；`judge.py --solution solution/` 输出 YES；`--solution empty/` 输出 NO | 2026-12-26T14:07:21Z | 246s | turns=42 input=27,598 cache_read=4,215,808 output=84,248 |
 | M4 | 变异测试 | M3 | 53 个 AST 变异体；杀死 53；存活 0；杀死率 100.0%；首轮 62 变异体 74.19% 已修复 | 2026-12-26T14:08:14Z | 53s | turns=4 input=6,276 cache_read=482,304 output=1,924 |
 | M5 | 里程碑·审计·授权文档 | M2, M4 | 交付文档齐全：brief/milestones/dependency-graph/model_trial/anti_cheat/SOURCES 共 6 份；文档验收测试全绿 | 2026-12-26T14:11:00Z | 166s | turns=34 input=24,948 cache_read=4,705,280 output=34,102 |
-| M6 | 全量复跑与提交 | M3, M5 | `pytest tests/` 24 passed 0 failed；`judge` solution=YES / empty=NO；`git commit` 在 `order-17372` 成功 | 2026-12-26T14:13:00Z | 120s | turns=10 input=4,414 cache_read=1,535,488 output=14,858 |
+| M6 | 全量复跑与提交 | M3, M5 | `pytest tests/` 25 passed 0 failed；`judge` solution=YES / empty=NO；`git commit` 在 `order-17372` 成功 | 2026-12-26T14:13:00Z | 120s | turns=10 input=4,414 cache_read=1,535,488 output=14,858 |
 
 ## 检查点量化口径
 
