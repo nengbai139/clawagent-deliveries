@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "tile_size_px": 64,
+  "background": "#1b1f2a",
+  "tiles": [
+    {"id": 0, "name": "green_leaf", "color": "#5dbd6a"},
+    {"id": 1, "name": "blue_berry", "color": "#4f9de0"},
+    {"id": 2, "name": "yellow_sun", "color": "#f2c94c"},
+    {"id": 3, "name": "red_apple", "color": "#eb5757"},
+    {"id": 4, "name": "purple_plum", "color": "#9b6ede"}
+  ]
+}

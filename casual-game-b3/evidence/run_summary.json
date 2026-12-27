@@ -1,0 +1,62 @@
+{
+  "version": "1.0.0",
+  "settings": {
+    "board_size": 8,
+    "color_count": 5,
+    "base_seed": 20261227,
+    "frame_interval_ms": 100,
+    "evidence_dir": "evidence"
+  },
+  "starts": 3,
+  "errors": 0,
+  "error_rate": 0.0,
+  "frame_interval_ms": 100,
+  "frame_interval_p95_ms": 100.0,
+  "total_frames": 43,
+  "total_moves": 31,
+  "total_score": 2890,
+  "outcomes": {
+    "win": 2,
+    "lose": 1
+  },
+  "counts": {
+    "projects": 1,
+    "scenarios": 3,
+    "reviews": 6
+  },
+  "scenarios": [
+    {
+      "name": "level_01_sprout",
+      "title": "萌芽花园",
+      "outcome": "win",
+      "score": 660,
+      "target_score": 600,
+      "moves": 8,
+      "max_moves": 10,
+      "frame_count": 12,
+      "trajectory_file": "trajectory_level_01_sprout.json"
+    },
+    {
+      "name": "level_02_blossom",
+      "title": "繁花山谷",
+      "outcome": "win",
+      "score": 970,
+      "target_score": 900,
+      "moves": 8,
+      "max_moves": 12,
+      "frame_count": 12,
+      "trajectory_file": "trajectory_level_02_blossom.json"
+    },
+    {
+      "name": "level_03_harvest",
+      "title": "丰收果园",
+      "outcome": "lose",
+      "score": 1260,
+      "target_score": 1400,
+      "moves": 15,
+      "max_moves": 15,
+      "frame_count": 19,
+      "trajectory_file": "trajectory_level_03_harvest.json"
+    }
+  ]
+}
