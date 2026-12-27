@@ -1,0 +1,14 @@
+[claude-code:unrecognized_model] {"model":"deepseek-flash","query_source":"sdk"}
+Implemented the full secure patch control plane without modifying any base files.
+
+**Created files**
+- `env/app/authz.py` — SHA-256 API key resolution, `Principal`, scope/active/node authorization with default-deny 401/403 semantics.
+- `env/app/patch_validator.py` — pure `decode_patch_body` (413 `body_too_large`) and `validate_patch_payload` with allowlist, regex limits, duplicate-node detection, control-char and injection-pattern rejection for notes.
+- `env/app/audit.py` — `resolve_request_id` (validates `X-Request-Id` else UUID) and `write_audit` (validates fields/result, persists rows).
+- `env/app/service.py` — ordered write pipeline: auth → scope → body/schema → node authorization → node existence → patch records → success audit; every attempt audited as success/denied/rejected.
+- `env/app/main.py` — FastAPI factory (`create_app`) with `/healthz`, `POST /api/storage/patches`, `GET /api/storage/nodes`, `GET /api/storage/audit`, request-id echo and parameterized queries.
+- `env/app/tests/conftest.py`, `test_authz.py`, `test_patch_validator.py`, `test_audit.py`, `test_api.py` — 50 tests covering all auth branches, validator boundary classes, audit rules, and HTTP flows.
+
+**Verification**
+`python -m pytest env/app/tests -q` → `50 passed, 1 warning` (only a Starlette/httpx deprecation warning). Style checks: line width ≤100, no bare `except:`, no `print()`, all files compile.
+claude_rc=0

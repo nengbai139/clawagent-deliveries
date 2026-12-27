@@ -1,0 +1,7 @@
+You are solving a security-patching benchmark task in the current working directory.
+Read task/task.md carefully and implement the required modules and tests under env/app/.
+The base files env/app/config.py, env/app/db.py, env/app/models.py and env/seed/seed.sql are provided and must NOT be modified.
+Create env/app/authz.py, env/app/patch_validator.py, env/app/audit.py, env/app/service.py, env/app/main.py and env/app/tests/*.py per the contract in task/task.md.
+Do not read files outside the current working directory. Do not use network access.
+Run `python -m pytest env/app/tests -q` to verify your tests pass.
+When finished, reply with a short summary of files created and test output.

@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:14
+    environment:
+      POSTGRES_USER: patchuser
+      POSTGRES_PASSWORD: synthetic-local-password
+      POSTGRES_DB: patchdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./seed/seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U patchuser -d patchdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      APP_DATABASE_URL: postgresql+psycopg://patchuser:synthetic-local-password@db:5432/patchdb
+      APP_AUTO_CREATE_SCHEMA: "true"
+      APP_MAX_PATCH_BODY_BYTES: "4096"
+      APP_MAX_NOTES_CHARS: "500"
+      APP_MAX_NODES_PER_PATCH: "16"
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy

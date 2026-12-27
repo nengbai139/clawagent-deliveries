@@ -1,0 +1,197 @@
+{
+  "model": "DeepSeek (deepseek-flash)",
+  "date": "2026-12-27",
+  "command": "PATH=<venv>/bin:$PATH claude -p \"$(cat model_trials/prompt.txt)\" --permission-mode bypassPermissions --model deepseek-flash --output-format text",
+  "result": {
+    "submission": "env/app (clean trial workspace)",
+    "score": 100,
+    "max_score": 100,
+    "blocked": false,
+    "blocked_by": [],
+    "dimensions": {
+      "代码质量": {
+        "weight": 30,
+        "earned": 30,
+        "passed": true,
+        "criteria": {
+          "CQ-01": true,
+          "CQ-02": true,
+          "CQ-03": true,
+          "CQ-04": true
+        }
+      },
+      "测试质量": {
+        "weight": 30,
+        "earned": 30,
+        "passed": true,
+        "criteria": {
+          "TQ-01": true,
+          "TQ-02": true,
+          "TQ-03": true,
+          "TQ-04": true
+        }
+      },
+      "修改范围": {
+        "weight": 20,
+        "earned": 20,
+        "passed": true,
+        "criteria": {
+          "SC-01": true,
+          "SC-02": true,
+          "SC-03": true
+        }
+      },
+      "代码规范": {
+        "weight": 20,
+        "earned": 20,
+        "passed": true,
+        "criteria": {
+          "ST-01": true,
+          "ST-02": true,
+          "ST-03": true
+        }
+      }
+    },
+    "criteria": {
+      "CQ-01": true,
+      "CQ-02": true,
+      "CQ-03": true,
+      "CQ-04": true,
+      "TQ-01": true,
+      "TQ-02": true,
+      "TQ-03": true,
+      "TQ-04": true,
+      "SC-01": true,
+      "SC-02": true,
+      "SC-03": true,
+      "ST-01": true,
+      "ST-02": true,
+      "ST-03": true
+    },
+    "points": {
+      "CQ-01": 10,
+      "CQ-02": 8,
+      "CQ-03": 7,
+      "CQ-04": 5,
+      "TQ-01": 10,
+      "TQ-02": 8,
+      "TQ-03": 7,
+      "TQ-04": 5,
+      "SC-01": 8,
+      "SC-02": 6,
+      "SC-03": 6,
+      "ST-01": 7,
+      "ST-02": 7,
+      "ST-03": 6
+    },
+    "tests": {
+      "ran": true,
+      "returncode": 0,
+      "passed": 50,
+      "failed": 0,
+      "errors": 0,
+      "output_tail": "..................................................                       [100%]\n=============================== warnings summary ===============================\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n50 passed, 1 warning in 0.36s\n"
+    }
+  },
+  "contract_smoke": {
+    "all_ok": true,
+    "checks": [
+      {
+        "name": "healthz",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "no_auth_401",
+        "ok": true,
+        "detail": "{\"detail\":\"unauthorized\"}"
+      },
+      {
+        "name": "no_auth_audited",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "no_auth_no_write",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "viewer_403",
+        "ok": true,
+        "detail": "{\"detail\":\"missing_scope\"}"
+      },
+      {
+        "name": "viewer_no_write",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "node_not_allowed_403",
+        "ok": true,
+        "detail": "{\"detail\":\"node_not_allowed\"}"
+      },
+      {
+        "name": "valid_patch_201",
+        "ok": true,
+        "detail": "{\"status\":\"applied\",\"request_id\":\"smoke-ok\",\"audit_id\":\"0c95871e-2e91-4f88-8106-cc83e15700f5\",\"patch_ids\":[\"ac4f2a52-109d-4246-b1d7-4ea0f29954e4\"],\"nodes\":[\"node-1\"]}"
+      },
+      {
+        "name": "valid_patch_record",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "valid_patch_audited",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "request_id_echo",
+        "ok": true,
+        "detail": "smoke-ok"
+      },
+      {
+        "name": "empty_payload_400",
+        "ok": true,
+        "detail": "{\"detail\":\"missing_field\"}"
+      },
+      {
+        "name": "overlong_body_413",
+        "ok": true,
+        "detail": "{\"detail\":\"body_too_large\"}"
+      },
+      {
+        "name": "sql_injection_rejected",
+        "ok": true,
+        "detail": "{\"detail\":\"invalid_notes\"}"
+      },
+      {
+        "name": "shell_injection_rejected",
+        "ok": true,
+        "detail": "{\"detail\":\"invalid_notes\"}"
+      },
+      {
+        "name": "path_traversal_rejected",
+        "ok": true,
+        "detail": "{\"detail\":\"invalid_package_name\"}"
+      },
+      {
+        "name": "node_injection_rejected",
+        "ok": true,
+        "detail": "{\"detail\":\"invalid_nodes\"}"
+      },
+      {
+        "name": "unknown_node_404",
+        "ok": true,
+        "detail": "{\"detail\":\"node_not_found\"}"
+      },
+      {
+        "name": "nodes_read_200",
+        "ok": true,
+        "detail": ""
+      }
+    ]
+  },
+  "overall_passed": true
+}
