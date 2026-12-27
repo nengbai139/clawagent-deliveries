@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: b5-renewal-postgres
+    environment:
+      POSTGRES_DB: b5_renewal
+      POSTGRES_USER: b5
+      POSTGRES_PASSWORD: b5pass
+    ports:
+      - "${B5_DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U b5 -d b5_renewal"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
