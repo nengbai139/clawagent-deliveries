@@ -1,0 +1,22 @@
+{
+  "name": "trajectory-client",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "用户轨迹前端（React + Vite）",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
+    "esbuild": "^0.21.5",
+    "jsdom": "^25.0.1",
+    "vite": "^5.4.21"
+  }
+}

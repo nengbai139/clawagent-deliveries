@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "placeholders": ["{{runId}}"],
+  "performance": {
+    "rounds": 5,
+    "p95Requests": 100,
+    "medianMsMax": 100,
+    "p95MsMax": 300,
+    "maxErrorRate": 0
+  },
+  "seedEvents": [
+    { "eventId": "{{runId}}-p1", "userId": "{{runId}}-page", "eventType": "page_view", "timestamp": "2026-01-01T00:00:01.000Z" },
+    { "eventId": "{{runId}}-p2", "userId": "{{runId}}-page", "eventType": "page_view", "timestamp": "2026-01-01T00:00:02.000Z" },
+    { "eventId": "{{runId}}-p3", "userId": "{{runId}}-page", "eventType": "button_click", "timestamp": "2026-01-01T00:00:03.000Z" },
+    { "eventId": "{{runId}}-p4", "userId": "{{runId}}-page", "eventType": "button_click", "timestamp": "2026-01-01T00:00:04.000Z" },
+    { "eventId": "{{runId}}-p5", "userId": "{{runId}}-page", "eventType": "form_submit", "timestamp": "2026-01-01T00:00:05.000Z" }
+  ],
+  "cases": [
+    {
+      "id": "c01_health_ok",
+      "kind": "request",
+      "description": "GET /health 无需鉴权，返回 200 {status:ok}",
+      "request": { "method": "GET", "path": "/health", "auth": false },
+      "expect": { "status": 200, "json": { "status": "ok" } }
+    },
+    {
+      "id": "c02_post_event_requires_auth",
+      "kind": "request",
+      "description": "POST /api/events 无 Authorization 返回 401 unauthorized",
+      "request": {
+        "method": "POST",
+        "path": "/api/events",
+        "auth": false,
+        "body": {
+          "eventId": "{{runId}}-noauth",
+          "userId": "{{runId}}-noauth-user",
+          "eventType": "page_view",
+          "timestamp": "2026-01-01T00:00:00Z"
+        }
+      },
+      "expect": { "status": 401, "json": { "error": { "code": "unauthorized" } } }
+    },
+    {
+      "id": "c03_get_trajectory_requires_auth",
+      "kind": "request",
+      "description": "GET /api/trajectory/:userId 无 Authorization 返回 401 unauthorized",
+      "request": { "method": "GET", "path": "/api/trajectory/{{runId}}-noauth-user", "auth": false },
+      "expect": { "status": 401, "json": { "error": { "code": "unauthorized" } } }
+    },
+    {
+      "id": "c04_post_event_creates",
+      "kind": "request",
+      "description": "POST /api/events 合法载荷返回 201、idempotent=false 且 timestamp 归一化为 UTC ISO",
+      "request": {
+        "method": "POST",
+        "path": "/api/events",
+        "auth": true,
+        "body": {
+          "eventId": "{{runId}}-create-1",
+          "userId": "{{runId}}-create",
+          "eventType": "page_view",
+          "timestamp": "2026-01-01T00:00:01Z"
+        }
+      },
+      "expect": {
+        "status": 201,
+        "json": {
+          "idempotent": false,
+          "event": {
+            "eventId": "{{runId}}-create-1",
+            "userId": "{{runId}}-create",
+            "eventType": "page_view",
+            "timestamp": "2026-01-01T00:00:01.000Z"
+          }
+        },
+        "jsonPathsExist": ["event.receivedAt"]
+      }
+    },
+    {
+      "id": "c05_post_event_missing_userId",
+      "kind": "request",
+      "description": "POST /api/events 缺 userId 返回 400 validation_error，fields 含 userId",
+      "request": {
+        "method": "POST",
+        "path": "/api/events",
+        "auth": true,
+        "body": {
+          "eventId": "{{runId}}-missing-userid",
+          "eventType": "page_view",
+          "timestamp": "2026-01-01T00:00:01Z"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "json": { "error": { "code": "validation_error" } },
+        "fieldsIncludes": { "error.fields": ["userId"] }
+      }
+    },
+    {
+      "id": "c06_post_event_missing_eventType",
+      "kind": "request",
+      "description": "POST /api/events 缺 eventType 返回 400 validation_error，fields 含 eventType",
+      "request": {
+        "method": "POST",
+        "path": "/api/events",
+        "auth": true,
+        "body": {
+          "eventId": "{{runId}}-missing-type",
+          "userId": "{{runId}}-create",
+          "timestamp": "2026-01-01T00:00:01Z"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "json": { "error": { "code": "validation_error" } },
+        "fieldsIncludes": { "error.fields": ["eventType"] }
+      }
+    },
+    {
+      "id": "c07_post_event_missing_timestamp",
+      "kind": "request",
+      "description": "POST /api/events 缺 timestamp 返回 400 validation_error，fields 含 timestamp",
+      "request": {
+        "method": "POST",
+        "path": "/api/events",
+        "auth": true,
+        "body": {
+          "eventId": "{{runId}}-missing-ts",
+          "userId": "{{runId}}-create",
+          "eventType": "page_view"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "json": { "error": { "code": "validation_error" } },
+        "fieldsIncludes": { "error.fields": ["timestamp"] }
+      }
+    },
+    {
+      "id": "c08_post_event_invalid_timestamp",
+      "kind": "request",
+      "description": "POST /api/events 非法 timestamp 返回 400 validation_error，fields 含 timestamp",
+      "request": {
+        "method": "POST",
+        "path": "/api/events",
+        "auth": true,
+        "body": {
+          "eventId": "{{runId}}-bad-ts",
+          "userId": "{{runId}}-create",
+          "eventType": "page_view",
+          "timestamp": "not-a-timestamp"
+        }
+      },
+      "expect": {
+        "status": 400,
+        "json": { "error": { "code": "validation_error" } },
+        "fieldsIncludes": { "error.fields": ["timestamp"] }
+      }
+    },
+    {
+      "id": "c09_event_idempotent_duplicate",
+      "kind": "idempotent",
+      "description": "同一 eventId 重复上报：首次 201，重复 200 idempotent=true，且该用户记录总数仍为 1",
+      "first": {
+        "method": "POST",
+        "path": "/api/events",
+        "auth": true,
+        "body": {
+          "eventId": "{{runId}}-idem-1",
+          "userId": "{{runId}}-idem",
+          "eventType": "button_click",
+          "timestamp": "2026-01-02T03:04:05Z"
+        }
+      },
+      "second": {
+        "method": "POST",
+        "path": "/api/events",
+        "auth": true,
+        "body": {
+          "eventId": "{{runId}}-idem-1",
+          "userId": "{{runId}}-idem",
+          "eventType": "button_click",
+          "timestamp": "2026-01-02T03:04:05Z"
+        }
+      },
+      "followUp": { "method": "GET", "path": "/api/trajectory/{{runId}}-idem?page=1&pageSize=10", "auth": true },
+      "expect": {
+        "firstStatus": 201,
+        "secondStatus": 200,
+        "secondJson": {
+          "idempotent": true,
+          "event": {
+            "eventId": "{{runId}}-idem-1",
+            "userId": "{{runId}}-idem",
+            "eventType": "button_click",
+            "timestamp": "2026-01-02T03:04:05.000Z"
+          }
+        },
+        "followUpStatus": 200,
+        "followUpJson": { "pagination": { "total": 1 }, "items": [{ "eventId": "{{runId}}-idem-1" }] }
+      }
+    },
+    {
+      "id": "c10_trajectory_page1",
+      "kind": "pagination",
+      "description": "轨迹查询第 1 页 pageSize=2：按 timestamp 降序返回 2 条与分页元数据",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/trajectory/{{runId}}-page?page=1&pageSize=2",
+          "auth": true,
+          "expect": {
+            "status": 200,
+            "json": {
+              "userId": "{{runId}}-page",
+              "pagination": { "page": 1, "pageSize": 2, "total": 5, "totalPages": 3, "hasNext": true }
+            },
+            "itemIds": ["{{runId}}-p5", "{{runId}}-p4"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "c11_trajectory_page2_and_beyond_last",
+      "kind": "pagination",
+      "description": "轨迹查询第 2 页返回 p3/p2 且无重叠；超出末页 page=4 返回空列表与 hasNext=false",
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/trajectory/{{runId}}-page?page=2&pageSize=2",
+          "auth": true,
+          "expect": {
+            "status": 200,
+            "json": {
+              "pagination": { "page": 2, "pageSize": 2, "total": 5, "totalPages": 3, "hasNext": true }
+            },
+            "itemIds": ["{{runId}}-p3", "{{runId}}-p2"]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/api/trajectory/{{runId}}-page?page=4&pageSize=2",
+          "auth": true,
+          "expect": {
+            "status": 200,
+            "json": {
+              "pagination": { "page": 4, "pageSize": 2, "total": 5, "totalPages": 3, "hasNext": false }
+            },
+            "itemIds": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "c12_pageSize_zero_rejected",
+      "kind": "request",
+      "description": "分页边界 pageSize=0（下限 -1）返回 400 validation_error，fields 含 pageSize",
+      "request": { "method": "GET", "path": "/api/trajectory/{{runId}}-boundary0?page=1&pageSize=0", "auth": true },
+      "expect": {
+        "status": 400,
+        "json": { "error": { "code": "validation_error" } },
+        "fieldsIncludes": { "error.fields": ["pageSize"] }
+      }
+    },
+    {
+      "id": "c13_pageSize_101_rejected",
+      "kind": "request",
+      "description": "分页边界 pageSize=101（上限 +1）返回 400 validation_error，fields 含 pageSize",
+      "request": { "method": "GET", "path": "/api/trajectory/{{runId}}-boundary101?page=1&pageSize=101", "auth": true },
+      "expect": {
+        "status": 400,
+        "json": { "error": { "code": "validation_error" } },
+        "fieldsIncludes": { "error.fields": ["pageSize"] }
+      }
+    },
+    {
+      "id": "c14_trajectory_rate_limit_11th",
+      "kind": "rate_limit",
+      "description": "同一用户 1 分钟内前 10 次轨迹查询 200，第 11 次返回 429 rate_limited 且带 Retry-After",
+      "request": { "method": "GET", "path": "/api/trajectory/{{runId}}-rate?page=1&pageSize=20", "auth": true },
+      "allowedRequests": 10,
+      "expect": {
+        "allowedStatus": 200,
+        "blockedStatus": 429,
+        "blockedJson": { "error": { "code": "rate_limited" } },
+        "requireRetryAfter": true
+      }
+    },
+    {
+      "id": "c15_frontend_interaction",
+      "kind": "frontend",
+      "description": "React 页面交互：填写并提交事件表单触发 POST /api/events、成功后清空输入；查询轨迹触发 GET 并渲染结果；429/401 错误态展示状态码",
+      "expect": { "check": "event_submit_and_trajectory_query_and_errors" }
+    }
+  ]
+}

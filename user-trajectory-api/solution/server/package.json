@@ -1,0 +1,15 @@
+{
+  "name": "trajectory-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "用户轨迹 API 服务端（Express + SQLite/sql.js）",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "seed": "node seed.js"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "sql.js": "^1.17.0"
+  }
+}
