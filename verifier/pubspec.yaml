@@ -1,0 +1,7 @@
+name: trajectory_verifier
+description: Independent verifier runner for order 20936 Flutter cross-platform exercise
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'

@@ -1,0 +1,138 @@
+[
+  {
+    "id": "S-001",
+    "title": "手机端早高峰通勤轨迹",
+    "deviceType": "phone",
+    "viewportWidth": 390,
+    "startedAt": "2026-03-15T08:00:00Z",
+    "trajectory": [
+      {"x": 0.0, "y": 0.0, "t": 0.0},
+      {"x": 12.5, "y": 34.0, "t": 1.5},
+      {"x": 20.0, "y": 48.5, "t": 3.0}
+    ]
+  },
+  {
+    "id": "S-002",
+    "title": "手机端午间巡检轨迹",
+    "deviceType": "phone",
+    "viewportWidth": 414,
+    "startedAt": "2026-03-14T12:00:00Z",
+    "trajectory": [
+      {"x": 1.0, "y": 2.0, "t": 0.0},
+      {"x": 11.0, "y": 22.0, "t": 2.0}
+    ]
+  },
+  {
+    "id": "S-003",
+    "title": "平板端门店陈列采集",
+    "deviceType": "tablet",
+    "viewportWidth": 820,
+    "startedAt": "2026-03-13T10:00:00Z",
+    "trajectory": [
+      {"x": 0.0, "y": 0.0, "t": 0.0},
+      {"x": 30.0, "y": 12.0, "t": 1.0},
+      {"x": 55.0, "y": 18.0, "t": 2.5}
+    ]
+  },
+  {
+    "id": "S-004",
+    "title": "平板端仓库盘点轨迹",
+    "deviceType": "tablet",
+    "viewportWidth": 1024,
+    "startedAt": "2026-03-08T12:00:00Z",
+    "trajectory": [
+      {"x": 4.0, "y": 4.0, "t": 0.0},
+      {"x": 14.0, "y": 24.0, "t": 1.0}
+    ]
+  },
+  {
+    "id": "S-005",
+    "title": "桌面端调度台长轨迹",
+    "deviceType": "desktop",
+    "viewportWidth": 1440,
+    "startedAt": "2026-03-01T12:00:00Z",
+    "trajectory": [
+      {"x": 0.0, "y": 0.0, "t": 0.0},
+      {"x": 5.0, "y": 5.0, "t": 0.5},
+      {"x": 10.0, "y": 10.0, "t": 1.0},
+      {"x": 15.0, "y": 15.0, "t": 1.5}
+    ]
+  },
+  {
+    "id": "S-006",
+    "title": "桌面端慢速回放轨迹",
+    "deviceType": "desktop",
+    "viewportWidth": 1920,
+    "startedAt": "2026-02-13T12:00:00Z",
+    "trajectory": [
+      {"x": 2.0, "y": 3.0, "t": 0.0},
+      {"x": 9.0, "y": 8.0, "t": 3.0}
+    ]
+  },
+  {
+    "id": "S-007",
+    "title": "手机端历史归档轨迹",
+    "deviceType": "phone",
+    "viewportWidth": 360,
+    "startedAt": "2026-02-01T00:00:00Z",
+    "trajectory": [
+      {"x": 0.0, "y": 0.0, "t": 0.0}
+    ]
+  },
+  {
+    "id": "S-008",
+    "title": "平板端边界时间轨迹",
+    "deviceType": "tablet",
+    "viewportWidth": 768,
+    "startedAt": "2026-03-15T12:00:00Z",
+    "trajectory": [
+      {"x": 7.0, "y": 8.0, "t": 0.0},
+      {"x": 17.0, "y": 18.0, "t": 1.0}
+    ]
+  },
+  {
+    "id": "S-009",
+    "title": "桌面端夜间巡检轨迹",
+    "deviceType": "desktop",
+    "viewportWidth": 1366,
+    "startedAt": "2026-03-10T06:30:00Z",
+    "trajectory": [
+      {"x": 1.0, "y": 1.0, "t": 0.0},
+      {"x": 6.0, "y": 7.0, "t": 1.0},
+      {"x": 12.0, "y": 14.0, "t": 2.0}
+    ]
+  },
+  {
+    "id": "S-010",
+    "title": "手机端短途配送轨迹",
+    "deviceType": "phone",
+    "viewportWidth": 430,
+    "startedAt": "2026-03-15T09:30:00Z",
+    "trajectory": [
+      {"x": 0.0, "y": 0.0, "t": 0.0},
+      {"x": 8.0, "y": 16.0, "t": 1.0}
+    ]
+  },
+  {
+    "id": "S-011",
+    "title": "缺字段轨迹（设备与时间缺失）",
+    "viewportWidth": 412,
+    "trajectory": [
+      {"x": 1.0, "y": 2.0, "t": 0.0},
+      {"x": 3.0, "y": 4.0, "t": 1.0}
+    ]
+  },
+  {
+    "id": "S-012",
+    "title": "超界视口宽度轨迹",
+    "deviceType": "desktop",
+    "viewportWidth": 30000,
+    "startedAt": "2026-03-12T00:00:00Z",
+    "trajectory": [
+      {"x": 0.0, "y": 0.0, "t": 0.0},
+      {"x": 2.0, "y": 2.0, "t": 1.0},
+      {"x": 4.0, "y": 4.0, "t": 2.0},
+      {"x": 6.0, "y": 6.0, "t": 3.0}
+    ]
+  }
+]
