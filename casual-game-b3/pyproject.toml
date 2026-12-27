@@ -1,0 +1,15 @@
+[project]
+name = "casual-game-b3"
+version = "1.0.0"
+description = "B3 可运行休闲三消小品工程（源码/素材/版本历史/设计草案/轨迹/试玩评审）"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+interactive = ["pygame>=2.5.0"]
+test = ["pytest>=7.4"]
+
+[tool.pytest.ini_options]
+testpaths = ["src/tests"]
+pythonpath = ["."]
+addopts = "-ra"

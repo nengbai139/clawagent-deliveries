@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "levels": [
+    {
+      "name": "level_01_sprout",
+      "title": "萌芽花园",
+      "description": "教学向短局：熟悉交换与三连消除，目标分较低。",
+      "seed_offset": 0,
+      "max_moves": 10,
+      "target_score": 600
+    },
+    {
+      "name": "level_02_blossom",
+      "title": "繁花山谷",
+      "description": "中等节奏：鼓励连锁消除，步数与目标分同步提高。",
+      "seed_offset": 101,
+      "max_moves": 12,
+      "target_score": 900
+    },
+    {
+      "name": "level_03_harvest",
+      "title": "丰收果园",
+      "description": "专家向长局：在有限步数内追求高分连锁。",
+      "seed_offset": 202,
+      "max_moves": 15,
+      "target_score": 1400
+    }
+  ]
+}

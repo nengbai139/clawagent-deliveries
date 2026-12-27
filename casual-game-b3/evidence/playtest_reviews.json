@@ -1,0 +1,276 @@
+{
+  "version": "1.0.0",
+  "review_count": 6,
+  "reviews": [
+    {
+      "review_id": "rev-level_01_sprout-tester-01",
+      "tester": {
+        "id": "tester-01",
+        "display_name": "试玩员甲（合成测试玩家）",
+        "focus": "玩法与计分"
+      },
+      "version": "1.0.0",
+      "scenario": "level_01_sprout",
+      "reference_frame": {
+        "op_seq": 5,
+        "timestamp_ms": 500,
+        "action": {
+          "type": "swap",
+          "from": [
+            5,
+            1
+          ],
+          "to": [
+            5,
+            2
+          ],
+          "move_index": 4
+        }
+      },
+      "rating": 5,
+      "comment": "完成 8/10 步，得分 660/600（win）；参考帧 op_seq=5（500ms）连锁 2 轮、消除 9 块，交换判定与连锁计分符合设计。",
+      "issues": [],
+      "bug_repros": []
+    },
+    {
+      "review_id": "rev-level_01_sprout-tester-02",
+      "tester": {
+        "id": "tester-02",
+        "display_name": "试玩员乙（合成测试玩家）",
+        "focus": "交互与可复现性"
+      },
+      "version": "1.0.0",
+      "scenario": "level_01_sprout",
+      "reference_frame": {
+        "op_seq": 5,
+        "timestamp_ms": 500,
+        "action": {
+          "type": "swap",
+          "from": [
+            5,
+            1
+          ],
+          "to": [
+            5,
+            2
+          ],
+          "move_index": 4
+        }
+      },
+      "rating": 4,
+      "comment": "操作可复现，轨迹字段完整；参考帧 op_seq=5（500ms）的交换结果与画面一致；headless 模式下缺少消除动画中间帧，属已知呈现限制。",
+      "issues": [
+        {
+          "issue_id": "ISSUE-level_01_sprout-001",
+          "severity": "minor",
+          "summary": "headless 操作帧在单帧内完成消除与补块，无中间动画帧",
+          "version": "1.0.0",
+          "scenario": "level_01_sprout",
+          "op_seq": 5,
+          "timestamp_ms": 500,
+          "bug_id": "BUG-level_01_sprout-005"
+        }
+      ],
+      "bug_repros": [
+        {
+          "bug_id": "BUG-level_01_sprout-005",
+          "source": "合成测试玩家录制",
+          "severity": "minor",
+          "version": "1.0.0",
+          "scenario": "level_01_sprout",
+          "op_seq": 5,
+          "timestamp_ms": 500,
+          "title": "headless 模式操作帧缺少消除动画中间帧",
+          "steps": [
+            "cd casual-game-b3 && python3 main.py --headless --scenario level_01_sprout --evidence-out /tmp/b3-repro",
+            "打开 /tmp/b3-repro/trajectory_level_01_sprout.json",
+            "定位 op_seq=5（timestamp_ms=500）",
+            "对比 screen_before 与 screen：消除、下落与补块在同一帧完成"
+          ],
+          "expected": "消除后先呈现空位帧，再呈现下落补块帧",
+          "actual": "同一操作帧直接呈现补块后的最终棋盘"
+        }
+      ]
+    },
+    {
+      "review_id": "rev-level_02_blossom-tester-01",
+      "tester": {
+        "id": "tester-01",
+        "display_name": "试玩员甲（合成测试玩家）",
+        "focus": "玩法与计分"
+      },
+      "version": "1.0.0",
+      "scenario": "level_02_blossom",
+      "reference_frame": {
+        "op_seq": 7,
+        "timestamp_ms": 700,
+        "action": {
+          "type": "swap",
+          "from": [
+            1,
+            1
+          ],
+          "to": [
+            1,
+            2
+          ],
+          "move_index": 6
+        }
+      },
+      "rating": 5,
+      "comment": "完成 8/12 步，得分 970/900（win）；参考帧 op_seq=7（700ms）连锁 3 轮、消除 17 块，交换判定与连锁计分符合设计。",
+      "issues": [],
+      "bug_repros": []
+    },
+    {
+      "review_id": "rev-level_02_blossom-tester-02",
+      "tester": {
+        "id": "tester-02",
+        "display_name": "试玩员乙（合成测试玩家）",
+        "focus": "交互与可复现性"
+      },
+      "version": "1.0.0",
+      "scenario": "level_02_blossom",
+      "reference_frame": {
+        "op_seq": 3,
+        "timestamp_ms": 300,
+        "action": {
+          "type": "swap",
+          "from": [
+            1,
+            2
+          ],
+          "to": [
+            2,
+            2
+          ],
+          "move_index": 2
+        }
+      },
+      "rating": 4,
+      "comment": "操作可复现，轨迹字段完整；参考帧 op_seq=3（300ms）的交换结果与画面一致；headless 模式下缺少消除动画中间帧，属已知呈现限制。",
+      "issues": [
+        {
+          "issue_id": "ISSUE-level_02_blossom-001",
+          "severity": "minor",
+          "summary": "headless 操作帧在单帧内完成消除与补块，无中间动画帧",
+          "version": "1.0.0",
+          "scenario": "level_02_blossom",
+          "op_seq": 3,
+          "timestamp_ms": 300,
+          "bug_id": "BUG-level_02_blossom-003"
+        }
+      ],
+      "bug_repros": [
+        {
+          "bug_id": "BUG-level_02_blossom-003",
+          "source": "合成测试玩家录制",
+          "severity": "minor",
+          "version": "1.0.0",
+          "scenario": "level_02_blossom",
+          "op_seq": 3,
+          "timestamp_ms": 300,
+          "title": "headless 模式操作帧缺少消除动画中间帧",
+          "steps": [
+            "cd casual-game-b3 && python3 main.py --headless --scenario level_02_blossom --evidence-out /tmp/b3-repro",
+            "打开 /tmp/b3-repro/trajectory_level_02_blossom.json",
+            "定位 op_seq=3（timestamp_ms=300）",
+            "对比 screen_before 与 screen：消除、下落与补块在同一帧完成"
+          ],
+          "expected": "消除后先呈现空位帧，再呈现下落补块帧",
+          "actual": "同一操作帧直接呈现补块后的最终棋盘"
+        }
+      ]
+    },
+    {
+      "review_id": "rev-level_03_harvest-tester-01",
+      "tester": {
+        "id": "tester-01",
+        "display_name": "试玩员甲（合成测试玩家）",
+        "focus": "玩法与计分"
+      },
+      "version": "1.0.0",
+      "scenario": "level_03_harvest",
+      "reference_frame": {
+        "op_seq": 15,
+        "timestamp_ms": 1500,
+        "action": {
+          "type": "swap",
+          "from": [
+            0,
+            2
+          ],
+          "to": [
+            0,
+            3
+          ],
+          "move_index": 14
+        }
+      },
+      "rating": 4,
+      "comment": "完成 15/15 步，得分 1260/1400（lose）；参考帧 op_seq=15（1500ms）连锁 4 轮、消除 16 块，交换判定与连锁计分符合设计。",
+      "issues": [],
+      "bug_repros": []
+    },
+    {
+      "review_id": "rev-level_03_harvest-tester-02",
+      "tester": {
+        "id": "tester-02",
+        "display_name": "试玩员乙（合成测试玩家）",
+        "focus": "交互与可复现性"
+      },
+      "version": "1.0.0",
+      "scenario": "level_03_harvest",
+      "reference_frame": {
+        "op_seq": 3,
+        "timestamp_ms": 300,
+        "action": {
+          "type": "swap",
+          "from": [
+            4,
+            1
+          ],
+          "to": [
+            5,
+            1
+          ],
+          "move_index": 2
+        }
+      },
+      "rating": 3,
+      "comment": "操作可复现，轨迹字段完整；参考帧 op_seq=3（300ms）的交换结果与画面一致；headless 模式下缺少消除动画中间帧，属已知呈现限制。",
+      "issues": [
+        {
+          "issue_id": "ISSUE-level_03_harvest-001",
+          "severity": "minor",
+          "summary": "headless 操作帧在单帧内完成消除与补块，无中间动画帧",
+          "version": "1.0.0",
+          "scenario": "level_03_harvest",
+          "op_seq": 3,
+          "timestamp_ms": 300,
+          "bug_id": "BUG-level_03_harvest-003"
+        }
+      ],
+      "bug_repros": [
+        {
+          "bug_id": "BUG-level_03_harvest-003",
+          "source": "合成测试玩家录制",
+          "severity": "minor",
+          "version": "1.0.0",
+          "scenario": "level_03_harvest",
+          "op_seq": 3,
+          "timestamp_ms": 300,
+          "title": "headless 模式操作帧缺少消除动画中间帧",
+          "steps": [
+            "cd casual-game-b3 && python3 main.py --headless --scenario level_03_harvest --evidence-out /tmp/b3-repro",
+            "打开 /tmp/b3-repro/trajectory_level_03_harvest.json",
+            "定位 op_seq=3（timestamp_ms=300）",
+            "对比 screen_before 与 screen：消除、下落与补块在同一帧完成"
+          ],
+          "expected": "消除后先呈现空位帧，再呈现下落补块帧",
+          "actual": "同一操作帧直接呈现补块后的最终棋盘"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# 核心 headless 运行仅依赖 Python 3.10+ 标准库；交互窗口模式需要 Pygame
+pygame>=2.5.0
+
+# 测试
+pytest>=7.4
