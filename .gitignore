@@ -18,3 +18,7 @@ htmlcov/
 # 本地 SQLite 数据库（本地复核用，不入库）
 local_roles.db
 *.db
+
+# Godot 4 运行/导入缓存（校验脚本跑真引擎时会自动生成，不入库）
+starrail-farm/GodotProject/.godot/
+starrail-farm/**/*.import

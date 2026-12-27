@@ -1,0 +1,16 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Scripts/PlayerController.gd" id="1_player"]
+[ext_resource type="Script" path="res://Scripts/CropSystem.gd" id="2_crop"]
+[ext_resource type="Script" path="res://Scripts/TrajectoryRecorder.gd" id="3_recorder"]
+
+[node name="Farm" type="Node2D"]
+
+[node name="Player" type="CharacterBody2D" parent="."]
+script = ExtResource("1_player")
+
+[node name="CropSystem" type="Node" parent="."]
+script = ExtResource("2_crop")
+
+[node name="TrajectoryRecorder" type="Node" parent="."]
+script = ExtResource("3_recorder")
