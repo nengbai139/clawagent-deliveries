@@ -1,0 +1,93 @@
+MIT License
+
+Copyright (c) 2026 B5 Renewal Task Package Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+=====================================================================
+来源、授权与数据声明（本任务包 / task package provenance）
+=====================================================================
+
+授权范围：本任务包（任务说明、初始 workspace、参考解、verifier、种子数据与测试数据）
+均由作者自建，按 MIT License 授权；允许用于 AI 模型训练/评测、改写加工、题目发布、
+评审运行与后续维护使用。第三方依赖仅通过 Maven Central / npm registry 以坐标引用，
+未复制其源码；许可证以各依赖包声明为准（Spring Boot / Spring Framework: Apache-2.0；
+H2: MPL-2.0 或 EPL-1.0；PostgreSQL JDBC: BSD-2-Clause；Flyway Community: Apache-2.0；
+Vue: MIT；Vite: MIT；Playwright: Apache-2.0；pytest: MIT）。
+
+虚构数据声明：
+- 所有会员姓名（林晓舟（虚构）、周明远（虚构）、陈静怡（虚构））、订单号
+  （RN-SEED-0001/0002）与续费记录均为虚构测试数据，由 V2__seed.sql 生成；
+- `b5` / `b5pass` 仅为 docker-compose 本地演示用虚构口令，不是任何生产凭证；
+- 无真实生产数据、有效凭证、个人隐私或无权对外交付的第三方内容。
+
+逐文件来源表（路径相对于本任务包根目录；全部「作者自建 / MIT / 可训练改写」）：
+
+| 路径 | 来源 | 许可证 | 训练/改写 |
+|---|---|---|---|
+| `README.md` | 作者自建 | MIT | 允许 |
+| `LICENSE` | 作者自建 | MIT | 允许 |
+| `docker-compose.yml` | 作者自建 | MIT | 允许 |
+| `task/brief.md` | 作者自建 | MIT | 允许 |
+| `initial/backend/pom.xml` | 作者自建 | MIT | 允许 |
+| `initial/backend/src/main/java/com/b5/renewal/RenewalApplication.java` | 作者自建 | MIT | 允许 |
+| `initial/backend/src/main/java/com/b5/renewal/config/ApiExceptionHandler.java` | 作者自建 | MIT | 允许 |
+| `initial/backend/src/main/java/com/b5/renewal/controller/HealthController.java` | 作者自建 | MIT | 允许 |
+| `initial/backend/src/main/java/com/b5/renewal/controller/MemberController.java` | 作者自建 | MIT | 允许 |
+| `initial/backend/src/main/java/com/b5/renewal/controller/RenewalController.java` | 作者自建 | MIT | 允许 |
+| `initial/backend/src/main/java/com/b5/renewal/dto/*.java`（6 个文件） | 作者自建 | MIT | 允许 |
+| `initial/backend/src/main/java/com/b5/renewal/exception/ApiException.java` | 作者自建 | MIT | 允许 |
+| `initial/backend/src/main/java/com/b5/renewal/model/*.java`（3 个文件） | 作者自建 | MIT | 允许 |
+| `initial/backend/src/main/java/com/b5/renewal/repository/*.java`（3 个文件） | 作者自建 | MIT | 允许 |
+| `initial/backend/src/main/java/com/b5/renewal/service/MemberService.java` | 作者自建 | MIT | 允许 |
+| `initial/backend/src/main/java/com/b5/renewal/service/RenewalService.java` | 作者自建 | MIT | 允许 |
+| `initial/backend/src/main/resources/application.yml` | 作者自建 | MIT | 允许 |
+| `initial/backend/src/main/resources/application-h2.yml` | 作者自建 | MIT | 允许 |
+| `initial/backend/src/main/resources/db/migration/V1__init.sql` | 作者自建 | MIT | 允许 |
+| `initial/backend/src/main/resources/db/migration/V2__seed.sql` | 作者自建（虚构数据） | MIT | 允许 |
+| `initial/backend/src/main/resources/db/rollback/V1__init__down.sql` | 作者自建 | MIT | 允许 |
+| `initial/backend/src/main/resources/db/rollback/V2__seed__down.sql` | 作者自建 | MIT | 允许 |
+| `initial/backend/src/test/java/com/b5/renewal/RenewalSmokeTest.java` | 作者自建 | MIT | 允许 |
+| `initial/backend/src/test/java/com/b5/renewal/MigrationRollbackTest.java` | 作者自建 | MIT | 允许 |
+| `initial/frontend/package.json` | 作者自建 | MIT | 允许 |
+| `initial/frontend/package-lock.json` | npm 解析生成（依赖声明见上） | MIT | 允许 |
+| `initial/frontend/vite.config.js` | 作者自建 | MIT | 允许 |
+| `initial/frontend/index.html` | 作者自建 | MIT | 允许 |
+| `initial/frontend/src/main.js` | 作者自建 | MIT | 允许 |
+| `initial/frontend/src/App.vue` | 作者自建 | MIT | 允许 |
+| `initial/frontend/src/styles.css` | 作者自建 | MIT | 允许 |
+| `initial/frontend/src/views/RenewalPage.vue` | 作者自建 | MIT | 允许 |
+| `reference/backend/**`（与 initial 同构，修改 `RenewalService.java`） | 作者自建 | MIT | 允许 |
+| `reference/frontend/**`（与 initial 同构，修改 `RenewalPage.vue`；含同一 `package-lock.json`） | 作者自建 | MIT | 允许 |
+| `verifier/requirements.txt` | 作者自建 | MIT | 允许 |
+| `verifier/conftest.py` | 作者自建 | MIT | 允许 |
+| `verifier/harness.py` | 作者自建 | MIT | 允许 |
+| `verifier/helpers.py` | 作者自建 | MIT | 允许 |
+| `verifier/test_renewal_functional.py` | 作者自建 | MIT | 允许 |
+| `verifier/test_renewal_concurrency.py` | 作者自建 | MIT | 允许 |
+| `verifier/test_migrations.py` | 作者自建 | MIT | 允许 |
+| `verifier/test_no_bypass.py` | 作者自建 | MIT | 允许 |
+| `verifier/test_reference_parity.py` | 作者自建 | MIT | 允许 |
+| `verifier/audit_no_hardcode.py` | 作者自建 | MIT | 允许 |
+| `verifier/REVIEW.md` | 作者自建 | MIT | 允许 |
+| `verifier/CASES.md` | 作者自建 | MIT | 允许 |
+| `verifier/mutants/lock_no_tx/RenewalService.java` | 作者自建 | MIT | 允许 |
+| `verifier/mutants/stub/RenewalService.java` | 作者自建 | MIT | 允许 |
+| `verifier/alt_impl/backend/RenewalService.java` | 作者自建 | MIT | 允许 |
+| `verifier/alt_impl/frontend/RenewalPage.vue` | 作者自建 | MIT | 允许 |
