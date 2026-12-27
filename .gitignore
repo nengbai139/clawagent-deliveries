@@ -18,3 +18,12 @@ htmlcov/
 # 本地 SQLite 数据库（本地复核用，不入库）
 local_roles.db
 *.db
+
+# Flutter / Dart 构建产物（2026-12-27 订单 20211）
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# 交付包内的题目说明必须入库（根目录 TASK.md 仍由 .git/info/exclude 排除）
+!p5_flutter_perf/TASK.md
