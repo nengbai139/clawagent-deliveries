@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:14-alpine
+    container_name: pipeline-17387-postgres
+    environment:
+      POSTGRES_USER: pipeline
+      POSTGRES_PASSWORD: pipeline
+      POSTGRES_DB: pipeline_test
+    ports:
+      - "55432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pipeline -d pipeline_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20

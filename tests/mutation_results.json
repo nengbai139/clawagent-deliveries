@@ -1,0 +1,2052 @@
+{
+  "tool": "mutmut 2.5.1",
+  "target": "solution/migrate_and_backfill.py",
+  "command": "python3 -B -m mutmut run --no-progress --CI  # [tool.mutmut] paths_to_mutate=solution/migrate_and_backfill.py runner='bash scripts/run_mutation_tests.sh'",
+  "threshold": 2,
+  "total": 204,
+  "killed": 204,
+  "survived": 0,
+  "other": 0,
+  "mutants": [
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_1",
+      "pk": 1,
+      "location": "solution/migrate_and_backfill.py:26",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"INSERT INTO tenants (id, name, status, created_at) \"",
+      "mutated": "\"XXINSERT INTO tenants (id, name, status, created_at) XX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_2",
+      "pk": 2,
+      "location": "solution/migrate_and_backfill.py:27",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"VALUES (%s, %s, %s, %s) ON CONFLICT (id) DO NOTHING\"",
+      "mutated": "\"XXVALUES (%s, %s, %s, %s) ON CONFLICT (id) DO NOTHINGXX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_3",
+      "pk": 3,
+      "location": "solution/migrate_and_backfill.py:28",
+      "function": "<module>",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "INSERT_TENANT_SQL = (",
+      "mutated": "INSERT_TENANT_SQL = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_4",
+      "pk": 4,
+      "location": "solution/migrate_and_backfill.py:30",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"INSERT INTO plans (id, tenant_id, code, unit_price, currency, created_at) \"",
+      "mutated": "\"XXINSERT INTO plans (id, tenant_id, code, unit_price, currency, created_at) XX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_5",
+      "pk": 5,
+      "location": "solution/migrate_and_backfill.py:31",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING\"",
+      "mutated": "\"XXVALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHINGXX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_6",
+      "pk": 6,
+      "location": "solution/migrate_and_backfill.py:32",
+      "function": "<module>",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "INSERT_PLAN_SQL = (",
+      "mutated": "INSERT_PLAN_SQL = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_7",
+      "pk": 7,
+      "location": "solution/migrate_and_backfill.py:34",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"INSERT INTO users (id, tenant_id, email, created_at) \"",
+      "mutated": "\"XXINSERT INTO users (id, tenant_id, email, created_at) XX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_8",
+      "pk": 8,
+      "location": "solution/migrate_and_backfill.py:35",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING\"",
+      "mutated": "\"XXVALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHINGXX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_9",
+      "pk": 9,
+      "location": "solution/migrate_and_backfill.py:36",
+      "function": "<module>",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "INSERT_USER_SQL = (",
+      "mutated": "INSERT_USER_SQL = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_10",
+      "pk": 10,
+      "location": "solution/migrate_and_backfill.py:38",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"INSERT INTO usage_events \"",
+      "mutated": "\"XXINSERT INTO usage_events XX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_11",
+      "pk": 11,
+      "location": "solution/migrate_and_backfill.py:39",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"(id, tenant_id, event_id, user_id, plan_code, quantity, amount, currency, occurred_at, created_at) \"",
+      "mutated": "\"XX(id, tenant_id, event_id, user_id, plan_code, quantity, amount, currency, occurred_at, created_at) XX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_12",
+      "pk": 12,
+      "location": "solution/migrate_and_backfill.py:40",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) \"",
+      "mutated": "\"XXVALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) XX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_13",
+      "pk": 13,
+      "location": "solution/migrate_and_backfill.py:41",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"ON CONFLICT (tenant_id, event_id) DO NOTHING\"",
+      "mutated": "\"XXON CONFLICT (tenant_id, event_id) DO NOTHINGXX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_14",
+      "pk": 14,
+      "location": "solution/migrate_and_backfill.py:42",
+      "function": "<module>",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "INSERT_EVENT_SQL = (",
+      "mutated": "INSERT_EVENT_SQL = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_15",
+      "pk": 15,
+      "location": "solution/migrate_and_backfill.py:43",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "LOCK_TENANT_SQL = \"SELECT id FROM tenants WHERE id = %s FOR UPDATE\"",
+      "mutated": "LOCK_TENANT_SQL = \"XXSELECT id FROM tenants WHERE id = %s FOR UPDATEXX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_16",
+      "pk": 16,
+      "location": "solution/migrate_and_backfill.py:43",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "LOCK_TENANT_SQL = \"SELECT id FROM tenants WHERE id = %s FOR UPDATE\"",
+      "mutated": "LOCK_TENANT_SQL = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_17",
+      "pk": 17,
+      "location": "solution/migrate_and_backfill.py:45",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"SELECT DISTINCT tenant_id FROM usage_events ORDER BY tenant_id\"",
+      "mutated": "\"XXSELECT DISTINCT tenant_id FROM usage_events ORDER BY tenant_idXX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_18",
+      "pk": 18,
+      "location": "solution/migrate_and_backfill.py:46",
+      "function": "<module>",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "SELECT_TENANTS_WITH_EVENTS_SQL = (",
+      "mutated": "SELECT_TENANTS_WITH_EVENTS_SQL = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_19",
+      "pk": 19,
+      "location": "solution/migrate_and_backfill.py:48",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"SELECT amount, currency FROM usage_events WHERE tenant_id = %s ORDER BY event_id\"",
+      "mutated": "\"XXSELECT amount, currency FROM usage_events WHERE tenant_id = %s ORDER BY event_idXX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_20",
+      "pk": 20,
+      "location": "solution/migrate_and_backfill.py:49",
+      "function": "<module>",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "SELECT_TENANT_EVENTS_SQL = (",
+      "mutated": "SELECT_TENANT_EVENTS_SQL = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_21",
+      "pk": 21,
+      "location": "solution/migrate_and_backfill.py:51",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"INSERT INTO billing_runs \"",
+      "mutated": "\"XXINSERT INTO billing_runs XX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_22",
+      "pk": 22,
+      "location": "solution/migrate_and_backfill.py:52",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"(id, tenant_id, period_start, period_end, event_count, total_amount, currency, status, created_at) \"",
+      "mutated": "\"XX(id, tenant_id, period_start, period_end, event_count, total_amount, currency, status, created_at) XX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_23",
+      "pk": 23,
+      "location": "solution/migrate_and_backfill.py:53",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) \"",
+      "mutated": "\"XXVALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) XX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_24",
+      "pk": 24,
+      "location": "solution/migrate_and_backfill.py:54",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"ON CONFLICT (tenant_id, period_start, period_end) DO UPDATE SET \"",
+      "mutated": "\"XXON CONFLICT (tenant_id, period_start, period_end) DO UPDATE SET XX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_25",
+      "pk": 25,
+      "location": "solution/migrate_and_backfill.py:55",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"event_count = EXCLUDED.event_count, \"",
+      "mutated": "\"XXevent_count = EXCLUDED.event_count, XX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_26",
+      "pk": 26,
+      "location": "solution/migrate_and_backfill.py:56",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"total_amount = EXCLUDED.total_amount, \"",
+      "mutated": "\"XXtotal_amount = EXCLUDED.total_amount, XX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_27",
+      "pk": 27,
+      "location": "solution/migrate_and_backfill.py:57",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"currency = EXCLUDED.currency, \"",
+      "mutated": "\"XXcurrency = EXCLUDED.currency, XX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_28",
+      "pk": 28,
+      "location": "solution/migrate_and_backfill.py:58",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"status = EXCLUDED.status\"",
+      "mutated": "\"XXstatus = EXCLUDED.statusXX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_29",
+      "pk": 29,
+      "location": "solution/migrate_and_backfill.py:59",
+      "function": "<module>",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "UPSERT_BILLING_SQL = (",
+      "mutated": "UPSERT_BILLING_SQL = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.quantize_amount__mutmut_30",
+      "pk": 30,
+      "location": "solution/migrate_and_backfill.py:64",
+      "function": "quantize_amount",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "quantum = Decimal(10) ** (-scale)",
+      "mutated": "quantum = Decimal(11) ** (-scale)"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.quantize_amount__mutmut_31",
+      "pk": 31,
+      "location": "solution/migrate_and_backfill.py:64",
+      "function": "quantize_amount",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "quantum = Decimal(10) ** (-scale)",
+      "mutated": "quantum = Decimal(10) * (-scale)"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.quantize_amount__mutmut_32",
+      "pk": 32,
+      "location": "solution/migrate_and_backfill.py:64",
+      "function": "quantize_amount",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "quantum = Decimal(10) ** (-scale)",
+      "mutated": "quantum = Decimal(10) ** (+scale)"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.quantize_amount__mutmut_33",
+      "pk": 33,
+      "location": "solution/migrate_and_backfill.py:64",
+      "function": "quantize_amount",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "quantum = Decimal(10) ** (-scale)",
+      "mutated": "quantum = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.compute_amount__mutmut_34",
+      "pk": 34,
+      "location": "solution/migrate_and_backfill.py:70",
+      "function": "compute_amount",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "raw = Decimal(str(quantity)) * Decimal(str(unit_price))",
+      "mutated": "raw = Decimal(str(quantity)) / Decimal(str(unit_price))"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.compute_amount__mutmut_35",
+      "pk": 35,
+      "location": "solution/migrate_and_backfill.py:70",
+      "function": "compute_amount",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "raw = Decimal(str(quantity)) * Decimal(str(unit_price))",
+      "mutated": "raw = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.load_seed__mutmut_36",
+      "pk": 36,
+      "location": "solution/migrate_and_backfill.py:75",
+      "function": "load_seed",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "with open(path, encoding=\"utf-8\") as handle:",
+      "mutated": "with open(path, encoding=\"XXutf-8XX\") as handle:"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.load_seed__mutmut_37",
+      "pk": 37,
+      "location": "solution/migrate_and_backfill.py:76",
+      "function": "load_seed",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "data = json.load(handle)",
+      "mutated": "data = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.load_seed__mutmut_38",
+      "pk": 38,
+      "location": "solution/migrate_and_backfill.py:77",
+      "function": "load_seed",
+      "operator": "逻辑运算",
+      "status": "killed",
+      "original": "if not isinstance(data, dict):",
+      "mutated": "if  isinstance(data, dict):"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.load_seed__mutmut_39",
+      "pk": 39,
+      "location": "solution/migrate_and_backfill.py:78",
+      "function": "load_seed",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "raise ValueError(\"seed 文件顶层必须是 JSON object\")",
+      "mutated": "raise ValueError(\"XXseed 文件顶层必须是 JSON objectXX\")"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.build_plan_index__mutmut_40",
+      "pk": 40,
+      "location": "solution/migrate_and_backfill.py:86",
+      "function": "build_plan_index",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "index: dict[tuple[str, str], tuple[Decimal, str]] = {}",
+      "mutated": "index: dict[tuple[str, str], tuple[Decimal, str]] = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.build_plan_index__mutmut_41",
+      "pk": 41,
+      "location": "solution/migrate_and_backfill.py:88",
+      "function": "build_plan_index",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "price = quantize_amount(plan[\"unit_price\"], scale)",
+      "mutated": "price = quantize_amount(plan[\"XXunit_priceXX\"], scale)"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.build_plan_index__mutmut_42",
+      "pk": 42,
+      "location": "solution/migrate_and_backfill.py:88",
+      "function": "build_plan_index",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "price = quantize_amount(plan[\"unit_price\"], scale)",
+      "mutated": "price = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.build_plan_index__mutmut_43",
+      "pk": 43,
+      "location": "solution/migrate_and_backfill.py:89",
+      "function": "build_plan_index",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "index[(str(plan[\"tenant_id\"]), str(plan[\"code\"]))] = (price, str(plan[\"currency\"]))",
+      "mutated": "index[(str(plan[\"XXtenant_idXX\"]), str(plan[\"code\"]))] = (price, str(plan[\"currency\"]))"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.build_plan_index__mutmut_44",
+      "pk": 44,
+      "location": "solution/migrate_and_backfill.py:89",
+      "function": "build_plan_index",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "index[(str(plan[\"tenant_id\"]), str(plan[\"code\"]))] = (price, str(plan[\"currency\"]))",
+      "mutated": "index[(str(plan[\"tenant_id\"]), str(plan[\"XXcodeXX\"]))] = (price, str(plan[\"currency\"]))"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.build_plan_index__mutmut_45",
+      "pk": 45,
+      "location": "solution/migrate_and_backfill.py:89",
+      "function": "build_plan_index",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "index[(str(plan[\"tenant_id\"]), str(plan[\"code\"]))] = (price, str(plan[\"currency\"]))",
+      "mutated": "index[(str(plan[\"tenant_id\"]), str(plan[\"code\"]))] = (price, str(plan[\"XXcurrencyXX\"]))"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.build_plan_index__mutmut_46",
+      "pk": 46,
+      "location": "solution/migrate_and_backfill.py:89",
+      "function": "build_plan_index",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "index[(str(plan[\"tenant_id\"]), str(plan[\"code\"]))] = (price, str(plan[\"currency\"]))",
+      "mutated": "index[(str(plan[\"tenant_id\"]), str(plan[\"code\"]))] = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_47",
+      "pk": 47,
+      "location": "solution/migrate_and_backfill.py:99",
+      "function": "prepare_events",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "seen: set[tuple[str, str]] = set()",
+      "mutated": "seen: set[tuple[str, str]] = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_48",
+      "pk": 48,
+      "location": "solution/migrate_and_backfill.py:100",
+      "function": "prepare_events",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "prepared: list[dict[str, Any]] = []",
+      "mutated": "prepared: list[dict[str, Any]] = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_49",
+      "pk": 49,
+      "location": "solution/migrate_and_backfill.py:101",
+      "function": "prepare_events",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "duplicates = 0",
+      "mutated": "duplicates = 1"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_50",
+      "pk": 50,
+      "location": "solution/migrate_and_backfill.py:101",
+      "function": "prepare_events",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "duplicates = 0",
+      "mutated": "duplicates = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_51",
+      "pk": 51,
+      "location": "solution/migrate_and_backfill.py:102",
+      "function": "prepare_events",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "errors = 0",
+      "mutated": "errors = 1"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_52",
+      "pk": 52,
+      "location": "solution/migrate_and_backfill.py:102",
+      "function": "prepare_events",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "errors = 0",
+      "mutated": "errors = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_53",
+      "pk": 53,
+      "location": "solution/migrate_and_backfill.py:105",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "tenant_id = str(raw[\"tenant_id\"])",
+      "mutated": "tenant_id = str(raw[\"XXtenant_idXX\"])"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_54",
+      "pk": 54,
+      "location": "solution/migrate_and_backfill.py:105",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "tenant_id = str(raw[\"tenant_id\"])",
+      "mutated": "tenant_id = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_55",
+      "pk": 55,
+      "location": "solution/migrate_and_backfill.py:106",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "event_id = str(raw[\"event_id\"])",
+      "mutated": "event_id = str(raw[\"XXevent_idXX\"])"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_56",
+      "pk": 56,
+      "location": "solution/migrate_and_backfill.py:106",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "event_id = str(raw[\"event_id\"])",
+      "mutated": "event_id = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_57",
+      "pk": 57,
+      "location": "solution/migrate_and_backfill.py:107",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "plan_code = str(raw[\"plan_code\"])",
+      "mutated": "plan_code = str(raw[\"XXplan_codeXX\"])"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_58",
+      "pk": 58,
+      "location": "solution/migrate_and_backfill.py:107",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "plan_code = str(raw[\"plan_code\"])",
+      "mutated": "plan_code = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_59",
+      "pk": 59,
+      "location": "solution/migrate_and_backfill.py:108",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "quantity = Decimal(str(raw[\"quantity\"]))",
+      "mutated": "quantity = Decimal(str(raw[\"XXquantityXX\"]))"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_60",
+      "pk": 60,
+      "location": "solution/migrate_and_backfill.py:108",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "quantity = Decimal(str(raw[\"quantity\"]))",
+      "mutated": "quantity = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_61",
+      "pk": 61,
+      "location": "solution/migrate_and_backfill.py:109",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "occurred_at = str(raw[\"occurred_at\"])",
+      "mutated": "occurred_at = str(raw[\"XXoccurred_atXX\"])"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_62",
+      "pk": 62,
+      "location": "solution/migrate_and_backfill.py:109",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "occurred_at = str(raw[\"occurred_at\"])",
+      "mutated": "occurred_at = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_63",
+      "pk": 63,
+      "location": "solution/migrate_and_backfill.py:110",
+      "function": "prepare_events",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "if quantity <= 0:",
+      "mutated": "if quantity < 0:"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_64",
+      "pk": 64,
+      "location": "solution/migrate_and_backfill.py:110",
+      "function": "prepare_events",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "if quantity <= 0:",
+      "mutated": "if quantity <= 1:"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_65",
+      "pk": 65,
+      "location": "solution/migrate_and_backfill.py:112",
+      "function": "prepare_events",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "unit_price, currency = plan_index[(tenant_id, plan_code)]",
+      "mutated": "unit_price, currency = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_66",
+      "pk": 66,
+      "location": "solution/migrate_and_backfill.py:114",
+      "function": "prepare_events",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "errors += 1",
+      "mutated": "errors = 1"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_67",
+      "pk": 67,
+      "location": "solution/migrate_and_backfill.py:114",
+      "function": "prepare_events",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "errors += 1",
+      "mutated": "errors -= 1"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_68",
+      "pk": 68,
+      "location": "solution/migrate_and_backfill.py:114",
+      "function": "prepare_events",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "errors += 1",
+      "mutated": "errors += 2"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_69",
+      "pk": 69,
+      "location": "solution/migrate_and_backfill.py:115",
+      "function": "prepare_events",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "continue",
+      "mutated": "break"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_70",
+      "pk": 70,
+      "location": "solution/migrate_and_backfill.py:116",
+      "function": "prepare_events",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "key = (tenant_id, event_id)",
+      "mutated": "key = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_71",
+      "pk": 71,
+      "location": "solution/migrate_and_backfill.py:117",
+      "function": "prepare_events",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "if key in seen:",
+      "mutated": "if key not in seen:"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_72",
+      "pk": 72,
+      "location": "solution/migrate_and_backfill.py:118",
+      "function": "prepare_events",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "duplicates += 1",
+      "mutated": "duplicates = 1"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_73",
+      "pk": 73,
+      "location": "solution/migrate_and_backfill.py:118",
+      "function": "prepare_events",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "duplicates += 1",
+      "mutated": "duplicates -= 1"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_74",
+      "pk": 74,
+      "location": "solution/migrate_and_backfill.py:118",
+      "function": "prepare_events",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "duplicates += 1",
+      "mutated": "duplicates += 2"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_75",
+      "pk": 75,
+      "location": "solution/migrate_and_backfill.py:119",
+      "function": "prepare_events",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "continue",
+      "mutated": "break"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_76",
+      "pk": 76,
+      "location": "solution/migrate_and_backfill.py:121",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "user_id = raw.get(\"user_id\")",
+      "mutated": "user_id = raw.get(\"XXuser_idXX\")"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_77",
+      "pk": 77,
+      "location": "solution/migrate_and_backfill.py:121",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "user_id = raw.get(\"user_id\")",
+      "mutated": "user_id = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_78",
+      "pk": 78,
+      "location": "solution/migrate_and_backfill.py:124",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"id\": f\"evt:{tenant_id}:{event_id}\",",
+      "mutated": "\"XXidXX\": f\"evt:{tenant_id}:{event_id}\","
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_79",
+      "pk": 79,
+      "location": "solution/migrate_and_backfill.py:124",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"id\": f\"evt:{tenant_id}:{event_id}\",",
+      "mutated": "\"id\": f\"XXevt:{tenant_id}:{event_id}XX\","
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_80",
+      "pk": 80,
+      "location": "solution/migrate_and_backfill.py:125",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"tenant_id\": tenant_id,",
+      "mutated": "\"XXtenant_idXX\": tenant_id,"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_81",
+      "pk": 81,
+      "location": "solution/migrate_and_backfill.py:126",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"event_id\": event_id,",
+      "mutated": "\"XXevent_idXX\": event_id,"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_82",
+      "pk": 82,
+      "location": "solution/migrate_and_backfill.py:127",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"user_id\": None if user_id is None else str(user_id),",
+      "mutated": "\"XXuser_idXX\": None if user_id is None else str(user_id),"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_83",
+      "pk": 83,
+      "location": "solution/migrate_and_backfill.py:127",
+      "function": "prepare_events",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "\"user_id\": None if user_id is None else str(user_id),",
+      "mutated": "\"user_id\": None if user_id is not None else str(user_id),"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_84",
+      "pk": 84,
+      "location": "solution/migrate_and_backfill.py:128",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"plan_code\": plan_code,",
+      "mutated": "\"XXplan_codeXX\": plan_code,"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_85",
+      "pk": 85,
+      "location": "solution/migrate_and_backfill.py:129",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"quantity\": quantity,",
+      "mutated": "\"XXquantityXX\": quantity,"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_86",
+      "pk": 86,
+      "location": "solution/migrate_and_backfill.py:130",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"amount\": compute_amount(quantity, unit_price, scale),",
+      "mutated": "\"XXamountXX\": compute_amount(quantity, unit_price, scale),"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_87",
+      "pk": 87,
+      "location": "solution/migrate_and_backfill.py:131",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"currency\": currency,",
+      "mutated": "\"XXcurrencyXX\": currency,"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.prepare_events__mutmut_88",
+      "pk": 88,
+      "location": "solution/migrate_and_backfill.py:132",
+      "function": "prepare_events",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"occurred_at\": occurred_at,",
+      "mutated": "\"XXoccurred_atXX\": occurred_at,"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_89",
+      "pk": 89,
+      "location": "solution/migrate_and_backfill.py:142",
+      "function": "upsert_dimensions",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "created_at = settings.period_start",
+      "mutated": "created_at = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_90",
+      "pk": 90,
+      "location": "solution/migrate_and_backfill.py:143",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "counts = {\"tenants\": 0, \"plans\": 0, \"users\": 0}",
+      "mutated": "counts = {\"XXtenantsXX\": 0, \"plans\": 0, \"users\": 0}"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_91",
+      "pk": 91,
+      "location": "solution/migrate_and_backfill.py:143",
+      "function": "upsert_dimensions",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "counts = {\"tenants\": 0, \"plans\": 0, \"users\": 0}",
+      "mutated": "counts = {\"tenants\": 1, \"plans\": 0, \"users\": 0}"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_92",
+      "pk": 92,
+      "location": "solution/migrate_and_backfill.py:143",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "counts = {\"tenants\": 0, \"plans\": 0, \"users\": 0}",
+      "mutated": "counts = {\"tenants\": 0, \"XXplansXX\": 0, \"users\": 0}"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_93",
+      "pk": 93,
+      "location": "solution/migrate_and_backfill.py:143",
+      "function": "upsert_dimensions",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "counts = {\"tenants\": 0, \"plans\": 0, \"users\": 0}",
+      "mutated": "counts = {\"tenants\": 0, \"plans\": 1, \"users\": 0}"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_94",
+      "pk": 94,
+      "location": "solution/migrate_and_backfill.py:143",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "counts = {\"tenants\": 0, \"plans\": 0, \"users\": 0}",
+      "mutated": "counts = {\"tenants\": 0, \"plans\": 0, \"XXusersXX\": 0}"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_95",
+      "pk": 95,
+      "location": "solution/migrate_and_backfill.py:143",
+      "function": "upsert_dimensions",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "counts = {\"tenants\": 0, \"plans\": 0, \"users\": 0}",
+      "mutated": "counts = {\"tenants\": 0, \"plans\": 0, \"users\": 1}"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_96",
+      "pk": 96,
+      "location": "solution/migrate_and_backfill.py:143",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "counts = {\"tenants\": 0, \"plans\": 0, \"users\": 0}",
+      "mutated": "counts = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_97",
+      "pk": 97,
+      "location": "solution/migrate_and_backfill.py:144",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "for tenant in seed.get(\"tenants\", []):",
+      "mutated": "for tenant in seed.get(\"XXtenantsXX\", []):"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_98",
+      "pk": 98,
+      "location": "solution/migrate_and_backfill.py:145",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "counts[\"tenants\"] += db.execute(",
+      "mutated": "counts[\"XXtenantsXX\"] += db.execute("
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_99",
+      "pk": 99,
+      "location": "solution/migrate_and_backfill.py:145",
+      "function": "upsert_dimensions",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "counts[\"tenants\"] += db.execute(",
+      "mutated": "counts[\"tenants\"] = db.execute("
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_100",
+      "pk": 100,
+      "location": "solution/migrate_and_backfill.py:145",
+      "function": "upsert_dimensions",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "counts[\"tenants\"] += db.execute(",
+      "mutated": "counts[\"tenants\"] -= db.execute("
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_101",
+      "pk": 101,
+      "location": "solution/migrate_and_backfill.py:147",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "(str(tenant[\"id\"]), str(tenant[\"name\"]), str(tenant[\"status\"]), created_at),",
+      "mutated": "(str(tenant[\"XXidXX\"]), str(tenant[\"name\"]), str(tenant[\"status\"]), created_at),"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_102",
+      "pk": 102,
+      "location": "solution/migrate_and_backfill.py:147",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "(str(tenant[\"id\"]), str(tenant[\"name\"]), str(tenant[\"status\"]), created_at),",
+      "mutated": "(str(tenant[\"id\"]), str(tenant[\"XXnameXX\"]), str(tenant[\"status\"]), created_at),"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_103",
+      "pk": 103,
+      "location": "solution/migrate_and_backfill.py:147",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "(str(tenant[\"id\"]), str(tenant[\"name\"]), str(tenant[\"status\"]), created_at),",
+      "mutated": "(str(tenant[\"id\"]), str(tenant[\"name\"]), str(tenant[\"XXstatusXX\"]), created_at),"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_104",
+      "pk": 104,
+      "location": "solution/migrate_and_backfill.py:149",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "for plan in seed.get(\"plans\", []):",
+      "mutated": "for plan in seed.get(\"XXplansXX\", []):"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_105",
+      "pk": 105,
+      "location": "solution/migrate_and_backfill.py:150",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "counts[\"plans\"] += db.execute(",
+      "mutated": "counts[\"XXplansXX\"] += db.execute("
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_106",
+      "pk": 106,
+      "location": "solution/migrate_and_backfill.py:150",
+      "function": "upsert_dimensions",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "counts[\"plans\"] += db.execute(",
+      "mutated": "counts[\"plans\"] = db.execute("
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_107",
+      "pk": 107,
+      "location": "solution/migrate_and_backfill.py:150",
+      "function": "upsert_dimensions",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "counts[\"plans\"] += db.execute(",
+      "mutated": "counts[\"plans\"] -= db.execute("
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_108",
+      "pk": 108,
+      "location": "solution/migrate_and_backfill.py:153",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "str(plan[\"id\"]),",
+      "mutated": "str(plan[\"XXidXX\"]),"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_109",
+      "pk": 109,
+      "location": "solution/migrate_and_backfill.py:154",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "str(plan[\"tenant_id\"]),",
+      "mutated": "str(plan[\"XXtenant_idXX\"]),"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_110",
+      "pk": 110,
+      "location": "solution/migrate_and_backfill.py:155",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "str(plan[\"code\"]),",
+      "mutated": "str(plan[\"XXcodeXX\"]),"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_111",
+      "pk": 111,
+      "location": "solution/migrate_and_backfill.py:156",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "quantize_amount(plan[\"unit_price\"], settings.amount_scale),",
+      "mutated": "quantize_amount(plan[\"XXunit_priceXX\"], settings.amount_scale),"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_112",
+      "pk": 112,
+      "location": "solution/migrate_and_backfill.py:157",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "str(plan[\"currency\"]),",
+      "mutated": "str(plan[\"XXcurrencyXX\"]),"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_113",
+      "pk": 113,
+      "location": "solution/migrate_and_backfill.py:161",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "for user in seed.get(\"users\", []):",
+      "mutated": "for user in seed.get(\"XXusersXX\", []):"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_114",
+      "pk": 114,
+      "location": "solution/migrate_and_backfill.py:162",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "counts[\"users\"] += db.execute(",
+      "mutated": "counts[\"XXusersXX\"] += db.execute("
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_115",
+      "pk": 115,
+      "location": "solution/migrate_and_backfill.py:162",
+      "function": "upsert_dimensions",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "counts[\"users\"] += db.execute(",
+      "mutated": "counts[\"users\"] = db.execute("
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_116",
+      "pk": 116,
+      "location": "solution/migrate_and_backfill.py:162",
+      "function": "upsert_dimensions",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "counts[\"users\"] += db.execute(",
+      "mutated": "counts[\"users\"] -= db.execute("
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_117",
+      "pk": 117,
+      "location": "solution/migrate_and_backfill.py:164",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "(str(user[\"id\"]), str(user[\"tenant_id\"]), str(user[\"email\"]), created_at),",
+      "mutated": "(str(user[\"XXidXX\"]), str(user[\"tenant_id\"]), str(user[\"email\"]), created_at),"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_118",
+      "pk": 118,
+      "location": "solution/migrate_and_backfill.py:164",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "(str(user[\"id\"]), str(user[\"tenant_id\"]), str(user[\"email\"]), created_at),",
+      "mutated": "(str(user[\"id\"]), str(user[\"XXtenant_idXX\"]), str(user[\"email\"]), created_at),"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.upsert_dimensions__mutmut_119",
+      "pk": 119,
+      "location": "solution/migrate_and_backfill.py:164",
+      "function": "upsert_dimensions",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "(str(user[\"id\"]), str(user[\"tenant_id\"]), str(user[\"email\"]), created_at),",
+      "mutated": "(str(user[\"id\"]), str(user[\"tenant_id\"]), str(user[\"XXemailXX\"]), created_at),"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.migrate_up__mutmut_120",
+      "pk": 120,
+      "location": "solution/migrate_and_backfill.py:171",
+      "function": "migrate_up",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "script = settings.up_sql_path.read_text(encoding=\"utf-8\")",
+      "mutated": "script = settings.up_sql_path.read_text(encoding=\"XXutf-8XX\")"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.migrate_up__mutmut_121",
+      "pk": 121,
+      "location": "solution/migrate_and_backfill.py:171",
+      "function": "migrate_up",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "script = settings.up_sql_path.read_text(encoding=\"utf-8\")",
+      "mutated": "script = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.migrate_down__mutmut_122",
+      "pk": 122,
+      "location": "solution/migrate_and_backfill.py:179",
+      "function": "migrate_down",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "script = settings.down_sql_path.read_text(encoding=\"utf-8\")",
+      "mutated": "script = settings.down_sql_path.read_text(encoding=\"XXutf-8XX\")"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.migrate_down__mutmut_123",
+      "pk": 123,
+      "location": "solution/migrate_and_backfill.py:179",
+      "function": "migrate_down",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "script = settings.down_sql_path.read_text(encoding=\"utf-8\")",
+      "mutated": "script = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py._upsert_billing_runs__mutmut_124",
+      "pk": 124,
+      "location": "solution/migrate_and_backfill.py:187",
+      "function": "_upsert_billing_runs",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "tenant_rows = db.fetchall(SELECT_TENANTS_WITH_EVENTS_SQL)",
+      "mutated": "tenant_rows = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py._upsert_billing_runs__mutmut_125",
+      "pk": 125,
+      "location": "solution/migrate_and_backfill.py:189",
+      "function": "_upsert_billing_runs",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "locked = db.fetchone(LOCK_TENANT_SQL, (tenant_id,))",
+      "mutated": "locked = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py._upsert_billing_runs__mutmut_126",
+      "pk": 126,
+      "location": "solution/migrate_and_backfill.py:190",
+      "function": "_upsert_billing_runs",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "if locked is None:",
+      "mutated": "if locked is not None:"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py._upsert_billing_runs__mutmut_127",
+      "pk": 127,
+      "location": "solution/migrate_and_backfill.py:192",
+      "function": "_upsert_billing_runs",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "event_rows = db.fetchall(SELECT_TENANT_EVENTS_SQL, (tenant_id,))",
+      "mutated": "event_rows = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py._upsert_billing_runs__mutmut_128",
+      "pk": 128,
+      "location": "solution/migrate_and_backfill.py:193",
+      "function": "_upsert_billing_runs",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "total = Decimal(0)",
+      "mutated": "total = Decimal(1)"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py._upsert_billing_runs__mutmut_129",
+      "pk": 129,
+      "location": "solution/migrate_and_backfill.py:193",
+      "function": "_upsert_billing_runs",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "total = Decimal(0)",
+      "mutated": "total = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py._upsert_billing_runs__mutmut_130",
+      "pk": 130,
+      "location": "solution/migrate_and_backfill.py:194",
+      "function": "_upsert_billing_runs",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "currency = str(event_rows[0][1]).strip()",
+      "mutated": "currency = str(event_rows[1][1]).strip()"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py._upsert_billing_runs__mutmut_131",
+      "pk": 131,
+      "location": "solution/migrate_and_backfill.py:194",
+      "function": "_upsert_billing_runs",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "currency = str(event_rows[0][1]).strip()",
+      "mutated": "currency = str(event_rows[0][2]).strip()"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py._upsert_billing_runs__mutmut_132",
+      "pk": 132,
+      "location": "solution/migrate_and_backfill.py:194",
+      "function": "_upsert_billing_runs",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "currency = str(event_rows[0][1]).strip()",
+      "mutated": "currency = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py._upsert_billing_runs__mutmut_133",
+      "pk": 133,
+      "location": "solution/migrate_and_backfill.py:196",
+      "function": "_upsert_billing_runs",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "total += quantize_amount(amount, settings.amount_scale)",
+      "mutated": "total = quantize_amount(amount, settings.amount_scale)"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py._upsert_billing_runs__mutmut_134",
+      "pk": 134,
+      "location": "solution/migrate_and_backfill.py:196",
+      "function": "_upsert_billing_runs",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "total += quantize_amount(amount, settings.amount_scale)",
+      "mutated": "total -= quantize_amount(amount, settings.amount_scale)"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py._upsert_billing_runs__mutmut_135",
+      "pk": 135,
+      "location": "solution/migrate_and_backfill.py:197",
+      "function": "_upsert_billing_runs",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "total = quantize_amount(total, settings.amount_scale)",
+      "mutated": "total = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py._upsert_billing_runs__mutmut_136",
+      "pk": 136,
+      "location": "solution/migrate_and_backfill.py:198",
+      "function": "_upsert_billing_runs",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "run_id = f\"br:{tenant_id}:{settings.period_start}\"",
+      "mutated": "run_id = f\"XXbr:{tenant_id}:{settings.period_start}XX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py._upsert_billing_runs__mutmut_137",
+      "pk": 137,
+      "location": "solution/migrate_and_backfill.py:198",
+      "function": "_upsert_billing_runs",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "run_id = f\"br:{tenant_id}:{settings.period_start}\"",
+      "mutated": "run_id = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py._upsert_billing_runs__mutmut_138",
+      "pk": 138,
+      "location": "solution/migrate_and_backfill.py:209",
+      "function": "_upsert_billing_runs",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"completed\",",
+      "mutated": "\"XXcompletedXX\","
+    },
+    {
+      "id": "solution.migrate_and_backfill.py._upsert_billing_runs__mutmut_139",
+      "pk": 139,
+      "location": "solution/migrate_and_backfill.py:213",
+      "function": "_upsert_billing_runs",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "return db.count_rows(\"billing_runs\")",
+      "mutated": "return db.count_rows(\"XXbilling_runsXX\")"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_140",
+      "pk": 140,
+      "location": "solution/migrate_and_backfill.py:222",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "plan_index = build_plan_index(seed.get(\"plans\", []), settings.amount_scale)",
+      "mutated": "plan_index = build_plan_index(seed.get(\"XXplansXX\", []), settings.amount_scale)"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_141",
+      "pk": 141,
+      "location": "solution/migrate_and_backfill.py:222",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "plan_index = build_plan_index(seed.get(\"plans\", []), settings.amount_scale)",
+      "mutated": "plan_index = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_142",
+      "pk": 142,
+      "location": "solution/migrate_and_backfill.py:224",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "seed.get(\"usage_events\", []), plan_index, settings.amount_scale",
+      "mutated": "seed.get(\"XXusage_eventsXX\", []), plan_index, settings.amount_scale"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_143",
+      "pk": 143,
+      "location": "solution/migrate_and_backfill.py:225",
+      "function": "backfill",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "prepared, input_duplicates, errors = prepare_events(",
+      "mutated": "prepared, input_duplicates, errors = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_144",
+      "pk": 144,
+      "location": "solution/migrate_and_backfill.py:226",
+      "function": "backfill",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "dimensions = upsert_dimensions(db, seed, settings)",
+      "mutated": "dimensions = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_145",
+      "pk": 145,
+      "location": "solution/migrate_and_backfill.py:228",
+      "function": "backfill",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "inserted = 0",
+      "mutated": "inserted = 1"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_146",
+      "pk": 146,
+      "location": "solution/migrate_and_backfill.py:228",
+      "function": "backfill",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "inserted = 0",
+      "mutated": "inserted = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_147",
+      "pk": 147,
+      "location": "solution/migrate_and_backfill.py:229",
+      "function": "backfill",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "db_duplicates = 0",
+      "mutated": "db_duplicates = 1"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_148",
+      "pk": 148,
+      "location": "solution/migrate_and_backfill.py:229",
+      "function": "backfill",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "db_duplicates = 0",
+      "mutated": "db_duplicates = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_149",
+      "pk": 149,
+      "location": "solution/migrate_and_backfill.py:230",
+      "function": "backfill",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "batches = 0",
+      "mutated": "batches = 1"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_150",
+      "pk": 150,
+      "location": "solution/migrate_and_backfill.py:230",
+      "function": "backfill",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "batches = 0",
+      "mutated": "batches = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_151",
+      "pk": 151,
+      "location": "solution/migrate_and_backfill.py:231",
+      "function": "backfill",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "for start in range(0, len(prepared), settings.batch_size):",
+      "mutated": "for start in range(1, len(prepared), settings.batch_size):"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_152",
+      "pk": 152,
+      "location": "solution/migrate_and_backfill.py:232",
+      "function": "backfill",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "chunk = prepared[start : start + settings.batch_size]",
+      "mutated": "chunk = prepared[start : start - settings.batch_size]"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_153",
+      "pk": 153,
+      "location": "solution/migrate_and_backfill.py:232",
+      "function": "backfill",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "chunk = prepared[start : start + settings.batch_size]",
+      "mutated": "chunk = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_154",
+      "pk": 154,
+      "location": "solution/migrate_and_backfill.py:233",
+      "function": "backfill",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "batches += 1",
+      "mutated": "batches = 1"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_155",
+      "pk": 155,
+      "location": "solution/migrate_and_backfill.py:233",
+      "function": "backfill",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "batches += 1",
+      "mutated": "batches -= 1"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_156",
+      "pk": 156,
+      "location": "solution/migrate_and_backfill.py:233",
+      "function": "backfill",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "batches += 1",
+      "mutated": "batches += 2"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_157",
+      "pk": 157,
+      "location": "solution/migrate_and_backfill.py:238",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "event[\"id\"],",
+      "mutated": "event[\"XXidXX\"],"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_158",
+      "pk": 158,
+      "location": "solution/migrate_and_backfill.py:239",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "event[\"tenant_id\"],",
+      "mutated": "event[\"XXtenant_idXX\"],"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_159",
+      "pk": 159,
+      "location": "solution/migrate_and_backfill.py:240",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "event[\"event_id\"],",
+      "mutated": "event[\"XXevent_idXX\"],"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_160",
+      "pk": 160,
+      "location": "solution/migrate_and_backfill.py:241",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "event[\"user_id\"],",
+      "mutated": "event[\"XXuser_idXX\"],"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_161",
+      "pk": 161,
+      "location": "solution/migrate_and_backfill.py:242",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "event[\"plan_code\"],",
+      "mutated": "event[\"XXplan_codeXX\"],"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_162",
+      "pk": 162,
+      "location": "solution/migrate_and_backfill.py:243",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "event[\"quantity\"],",
+      "mutated": "event[\"XXquantityXX\"],"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_163",
+      "pk": 163,
+      "location": "solution/migrate_and_backfill.py:244",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "event[\"amount\"],",
+      "mutated": "event[\"XXamountXX\"],"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_164",
+      "pk": 164,
+      "location": "solution/migrate_and_backfill.py:245",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "event[\"currency\"],",
+      "mutated": "event[\"XXcurrencyXX\"],"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_165",
+      "pk": 165,
+      "location": "solution/migrate_and_backfill.py:246",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "event[\"occurred_at\"],",
+      "mutated": "event[\"XXoccurred_atXX\"],"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_166",
+      "pk": 166,
+      "location": "solution/migrate_and_backfill.py:247",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "event[\"occurred_at\"],",
+      "mutated": "event[\"XXoccurred_atXX\"],"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_167",
+      "pk": 167,
+      "location": "solution/migrate_and_backfill.py:249",
+      "function": "backfill",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "affected = db.execute(",
+      "mutated": "affected = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_168",
+      "pk": 168,
+      "location": "solution/migrate_and_backfill.py:251",
+      "function": "backfill",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "inserted += 1",
+      "mutated": "inserted = 1"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_169",
+      "pk": 169,
+      "location": "solution/migrate_and_backfill.py:251",
+      "function": "backfill",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "inserted += 1",
+      "mutated": "inserted -= 1"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_170",
+      "pk": 170,
+      "location": "solution/migrate_and_backfill.py:251",
+      "function": "backfill",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "inserted += 1",
+      "mutated": "inserted += 2"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_171",
+      "pk": 171,
+      "location": "solution/migrate_and_backfill.py:253",
+      "function": "backfill",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "db_duplicates += 1",
+      "mutated": "db_duplicates = 1"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_172",
+      "pk": 172,
+      "location": "solution/migrate_and_backfill.py:253",
+      "function": "backfill",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "db_duplicates += 1",
+      "mutated": "db_duplicates -= 1"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_173",
+      "pk": 173,
+      "location": "solution/migrate_and_backfill.py:253",
+      "function": "backfill",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "db_duplicates += 1",
+      "mutated": "db_duplicates += 2"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_174",
+      "pk": 174,
+      "location": "solution/migrate_and_backfill.py:255",
+      "function": "backfill",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "billing_runs = _upsert_billing_runs(db, settings)",
+      "mutated": "billing_runs = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_175",
+      "pk": 175,
+      "location": "solution/migrate_and_backfill.py:262",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"backend\": db.backend_name,",
+      "mutated": "\"XXbackendXX\": db.backend_name,"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_176",
+      "pk": 176,
+      "location": "solution/migrate_and_backfill.py:263",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"inserted\": inserted,",
+      "mutated": "\"XXinsertedXX\": inserted,"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_177",
+      "pk": 177,
+      "location": "solution/migrate_and_backfill.py:264",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"duplicates_skipped\": input_duplicates + db_duplicates,",
+      "mutated": "\"XXduplicates_skippedXX\": input_duplicates + db_duplicates,"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_178",
+      "pk": 178,
+      "location": "solution/migrate_and_backfill.py:264",
+      "function": "backfill",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "\"duplicates_skipped\": input_duplicates + db_duplicates,",
+      "mutated": "\"duplicates_skipped\": input_duplicates - db_duplicates,"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_179",
+      "pk": 179,
+      "location": "solution/migrate_and_backfill.py:265",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"errors\": errors,",
+      "mutated": "\"XXerrorsXX\": errors,"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_180",
+      "pk": 180,
+      "location": "solution/migrate_and_backfill.py:266",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"batches\": batches,",
+      "mutated": "\"XXbatchesXX\": batches,"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_181",
+      "pk": 181,
+      "location": "solution/migrate_and_backfill.py:267",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"billing_runs\": billing_runs,",
+      "mutated": "\"XXbilling_runsXX\": billing_runs,"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.backfill__mutmut_182",
+      "pk": 182,
+      "location": "solution/migrate_and_backfill.py:268",
+      "function": "backfill",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "\"dimensions_inserted\": dimensions,",
+      "mutated": "\"XXdimensions_insertedXX\": dimensions,"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.run__mutmut_183",
+      "pk": 183,
+      "location": "solution/migrate_and_backfill.py:278",
+      "function": "run",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "own_connection = db is None",
+      "mutated": "own_connection = db is not None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.run__mutmut_184",
+      "pk": 184,
+      "location": "solution/migrate_and_backfill.py:278",
+      "function": "run",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "own_connection = db is None",
+      "mutated": "own_connection = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.run__mutmut_185",
+      "pk": 185,
+      "location": "solution/migrate_and_backfill.py:279",
+      "function": "run",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "connection = connect(settings) if own_connection else db",
+      "mutated": "connection = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.run__mutmut_186",
+      "pk": 186,
+      "location": "solution/migrate_and_backfill.py:281",
+      "function": "run",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "tables = migrate_up(connection, settings)",
+      "mutated": "tables = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.run__mutmut_187",
+      "pk": 187,
+      "location": "solution/migrate_and_backfill.py:282",
+      "function": "run",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "payload = load_seed(settings.seed_path) if seed is None else dict(seed)",
+      "mutated": "payload = load_seed(settings.seed_path) if seed is not None else dict(seed)"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.run__mutmut_188",
+      "pk": 188,
+      "location": "solution/migrate_and_backfill.py:282",
+      "function": "run",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "payload = load_seed(settings.seed_path) if seed is None else dict(seed)",
+      "mutated": "payload = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.run__mutmut_189",
+      "pk": 189,
+      "location": "solution/migrate_and_backfill.py:283",
+      "function": "run",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "result = backfill(connection, payload, settings)",
+      "mutated": "result = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.run__mutmut_190",
+      "pk": 190,
+      "location": "solution/migrate_and_backfill.py:284",
+      "function": "run",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "result[\"tables\"] = tables",
+      "mutated": "result[\"XXtablesXX\"] = tables"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.run__mutmut_191",
+      "pk": 191,
+      "location": "solution/migrate_and_backfill.py:284",
+      "function": "run",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "result[\"tables\"] = tables",
+      "mutated": "result[\"tables\"] = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.main__mutmut_192",
+      "pk": 192,
+      "location": "solution/migrate_and_backfill.py:292",
+      "function": "main",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "settings = PipelineSettings.from_env()",
+      "mutated": "settings = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.main__mutmut_193",
+      "pk": 193,
+      "location": "solution/migrate_and_backfill.py:293",
+      "function": "main",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "result = run(settings)",
+      "mutated": "result = None"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.main__mutmut_194",
+      "pk": 194,
+      "location": "solution/migrate_and_backfill.py:294",
+      "function": "main",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "print(f\"migrate: {result['tables']} tables created\")",
+      "mutated": "print(f\"migrate: {result['XXtablesXX']} tables created\")"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.main__mutmut_195",
+      "pk": 195,
+      "location": "solution/migrate_and_backfill.py:294",
+      "function": "main",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "print(f\"migrate: {result['tables']} tables created\")",
+      "mutated": "print(f\"XXmigrate: {result['tables']} tables createdXX\")"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.main__mutmut_196",
+      "pk": 196,
+      "location": "solution/migrate_and_backfill.py:296",
+      "function": "main",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "f\"backfill: {result['inserted']} rows inserted, \"",
+      "mutated": "f\"backfill: {result['XXinsertedXX']} rows inserted, \""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.main__mutmut_197",
+      "pk": 197,
+      "location": "solution/migrate_and_backfill.py:296",
+      "function": "main",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "f\"backfill: {result['inserted']} rows inserted, \"",
+      "mutated": "f\"XXbackfill: {result['inserted']} rows inserted, XX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.main__mutmut_198",
+      "pk": 198,
+      "location": "solution/migrate_and_backfill.py:297",
+      "function": "main",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "f\"{result['duplicates_skipped']} duplicates skipped, \"",
+      "mutated": "f\"{result['XXduplicates_skippedXX']} duplicates skipped, \""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.main__mutmut_199",
+      "pk": 199,
+      "location": "solution/migrate_and_backfill.py:297",
+      "function": "main",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "f\"{result['duplicates_skipped']} duplicates skipped, \"",
+      "mutated": "f\"XX{result['duplicates_skipped']} duplicates skipped, XX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.main__mutmut_200",
+      "pk": 200,
+      "location": "solution/migrate_and_backfill.py:298",
+      "function": "main",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "f\"{result['errors']} errors\"",
+      "mutated": "f\"{result['XXerrorsXX']} errors\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.main__mutmut_201",
+      "pk": 201,
+      "location": "solution/migrate_and_backfill.py:298",
+      "function": "main",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "f\"{result['errors']} errors\"",
+      "mutated": "f\"XX{result['errors']} errorsXX\""
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.main__mutmut_202",
+      "pk": 202,
+      "location": "solution/migrate_and_backfill.py:300",
+      "function": "main",
+      "operator": "数值常量",
+      "status": "killed",
+      "original": "return 0",
+      "mutated": "return 1"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_203",
+      "pk": 203,
+      "location": "solution/migrate_and_backfill.py:303",
+      "function": "<module>",
+      "operator": "布尔/取反",
+      "status": "killed",
+      "original": "if __name__ == \"__main__\":",
+      "mutated": "if __name__ != \"__main__\":"
+    },
+    {
+      "id": "solution.migrate_and_backfill.py.<module>__mutmut_204",
+      "pk": 204,
+      "location": "solution/migrate_and_backfill.py:303",
+      "function": "<module>",
+      "operator": "字符串常量",
+      "status": "killed",
+      "original": "if __name__ == \"__main__\":",
+      "mutated": "if __name__ == \"XX__main__XX\":"
+    }
+  ]
+}
