@@ -17,10 +17,12 @@ import argparse
 import concurrent.futures
 import json
 import os
+import platform
 import re
 import shlex
 import shutil
 import socket
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -37,6 +39,7 @@ TASK_ROOT = VERIFIER_DIR.parent
 SOLUTION_DIR = TASK_ROOT / "solution"
 DEFAULT_EXPECTED = VERIFIER_DIR / "expected_schema.json"
 DEFECTS_DIR = VERIFIER_DIR / "fixtures" / "defects"
+VARIANTS_DIR = VERIFIER_DIR / "fixtures" / "variants"
 SCHEMA_PROBE_SRC = VERIFIER_DIR / "java" / "SchemaProbe.java"
 FRONTEND_PROBE_SRC = VERIFIER_DIR / "frontend_probe.mjs"
 
@@ -693,6 +696,8 @@ def run_functional_category(app, frontend_dir, node, npm, mvn):
     total_requests = PERF_ROUNDS * PERF_REQUESTS
     error_rate = errors / total_requests
     metrics["p95_ms"] = p95_list
+    metrics["p95_median_ms"] = round(statistics.median(p95_list), 2)
+    metrics["p95_max_ms"] = max(p95_list)
     metrics["perf_requests"] = total_requests
     metrics["error_rate"] = round(error_rate, 6)
     if errors:
@@ -873,7 +878,7 @@ def run_migration_category(sql_path, expected, db_cfg, probe_h2, probe_mysql, wo
     return failures, metrics
 
 
-def run_regression_category(mvn, expected, probe_h2, workdir):
+def run_regression_category(mvn, expected, probe_h2, workdir, node, npm):
     failures = []
     metrics = {}
     expected_norm = normalize_schema(expected)
@@ -936,7 +941,9 @@ def run_regression_category(mvn, expected, probe_h2, workdir):
             metrics[name] = {
                 "expected_fail_categories": sorted(expect_fail),
                 "actual_fail_categories": failed_categories,
-                "failure_samples": {k: v[:2] for k, v in details.items()},
+                "failure_counts": {k: len(v) for k, v in details.items()},
+                "failure_samples": {k: v[:3] for k, v in details.items()},
+                "all_failures": details,
             }
             if not failed_categories:
                 failures.append(f"{name}: verifier 未能拒绝该缺陷样例（所有检查均通过）")
@@ -944,7 +951,174 @@ def run_regression_category(mvn, expected, probe_h2, workdir):
                 failures.append(
                     f"{name}: 期望在 {sorted(expect_fail)} 失败，实际只在 {failed_categories} 失败"
                 )
+
+    variant_failures, variant_metrics = run_variant_category(
+        mvn, expected, probe_h2, workdir, node, npm
+    )
+    if variant_metrics:
+        metrics["variants"] = variant_metrics
+    failures.extend(variant_failures)
     return failures, metrics
+
+
+def run_variant_category(mvn, expected, probe_h2, workdir, node, npm):
+    """不同正确实现回归：用另一套等价实现覆盖参考解后，功能/并发/迁移/前端探针仍须全部通过。"""
+    failures = []
+    metrics = {}
+    expected_norm = normalize_schema(expected)
+    if not VARIANTS_DIR.is_dir():
+        return ["未找到 fixtures/variants 目录（不同正确实现样例）"], metrics
+    variants = sorted(p for p in VARIANTS_DIR.iterdir() if (p / "manifest.json").is_file())
+    if not variants:
+        return ["未找到任何不同正确实现 variant"], metrics
+
+    for variant in variants:
+        manifest = json.loads((variant / "manifest.json").read_text(encoding="utf-8"))
+        name = manifest.get("name", variant.name)
+        expect_pass = manifest.get(
+            "expect_pass_categories", ["functional", "concurrency", "migration", "frontend"]
+        )
+        info = {
+            "expected_pass_categories": sorted(expect_pass),
+            "failed_categories": [],
+            "failure_samples": {},
+            "ok": False,
+        }
+        with tempfile.TemporaryDirectory(prefix=f"member_trace_variant_{variant.name}_") as td:
+            td_path = Path(td)
+            variant_backend = td_path / "backend"
+            shutil.copytree(
+                SOLUTION_DIR / "backend", variant_backend,
+                ignore=shutil.ignore_patterns("target", "*.log"),
+            )
+            if (variant / "backend").is_dir():
+                shutil.copytree(variant / "backend", variant_backend, dirs_exist_ok=True)
+            try:
+                jar = build_backend(variant_backend, mvn, f"正确实现变体 {name}")
+            except Exception as exc:
+                info["failed_categories"].append("build")
+                info["failure_samples"]["build"] = [str(exc)]
+                metrics[name] = info
+                failures.append(f"{name}: 不同正确实现应可编译：{exc}")
+                continue
+
+            if "migration" in expect_pass:
+                migration_sql = variant_backend / "src/main/resources/db/migration/V1__init.sql"
+                try:
+                    h2_url = f"jdbc:h2:file:{td_path / 'mig'};{H2_OPTS}"
+                    raw = probe_h2.run("probe", h2_url, "sa", "", str(migration_sql))
+                    diffs = compare_schema(normalize_schema(raw), expected_norm)
+                    info["migration"] = {
+                        "tables": len(raw.get("tables", {})),
+                        "seedCounts": raw.get("seedCounts", {}),
+                        "diffs": diffs,
+                    }
+                    if diffs:
+                        info["failed_categories"].append("migration")
+                        info["failure_samples"]["migration"] = diffs
+                except Exception as exc:
+                    info["failed_categories"].append("migration")
+                    info["failure_samples"]["migration"] = [f"probe error: {exc}"]
+
+            if "functional" in expect_pass:
+                port = pick_free_port()
+                app_url = f"jdbc:h2:mem:mt_variant_func_{variant.name}_{os.getpid()};{H2_OPTS_MEM}"
+                app = BackendApp(jar, app_url, "sa", "", port, td_path / "app_functional.log")
+                try:
+                    app.start()
+                    func_failures = run_backend_functional(app.base_url)
+                    p95_list, errors = run_performance(app.base_url)
+                    total_requests = PERF_ROUNDS * PERF_REQUESTS
+                    info["p95_ms"] = p95_list
+                    info["p95_median_ms"] = round(statistics.median(p95_list), 2)
+                    info["p95_max_ms"] = max(p95_list)
+                    info["perf_requests"] = total_requests
+                    info["error_rate"] = round(errors / total_requests, 6)
+                    if errors:
+                        func_failures.append(
+                            f"性能轮次出现非 200 响应：errors={errors}/{total_requests}"
+                        )
+                    for idx, p95 in enumerate(p95_list, start=1):
+                        if p95 > P95_THRESHOLD_MS:
+                            func_failures.append(
+                                f"第 {idx} 轮 GET /api/membership/records P95={p95}ms "
+                                f"超过阈值 {P95_THRESHOLD_MS}ms"
+                            )
+                    if func_failures:
+                        info["failed_categories"].append("functional")
+                        info["failure_samples"]["functional"] = func_failures
+                except Exception as exc:
+                    info["failed_categories"].append("functional")
+                    info["failure_samples"]["functional"] = [f"app error: {exc}"]
+                finally:
+                    app.stop()
+
+            if "frontend" in expect_pass:
+                variant_frontend = td_path / "frontend"
+                shutil.copytree(
+                    SOLUTION_DIR / "frontend", variant_frontend,
+                    ignore=shutil.ignore_patterns("node_modules", "dist", "*.log"),
+                )
+                if (variant / "frontend").is_dir():
+                    shutil.copytree(variant / "frontend", variant_frontend, dirs_exist_ok=True)
+                node_modules = SOLUTION_DIR / "frontend" / "node_modules"
+                if node_modules.is_dir():
+                    os.symlink(node_modules, variant_frontend / "node_modules")
+                fe_failures, fe_info = run_frontend(variant_frontend, node, npm)
+                info["frontend"] = fe_info
+                if fe_failures:
+                    info["failed_categories"].append("frontend")
+                    info["failure_samples"]["frontend"] = fe_failures
+
+            if "concurrency" in expect_pass:
+                port = pick_free_port()
+                app_url = f"jdbc:h2:mem:mt_variant_conc_{variant.name}_{os.getpid()};{H2_OPTS_MEM}"
+                app = BackendApp(jar, app_url, "sa", "", port, td_path / "app_concurrency.log")
+                try:
+                    app.start()
+                    conc_failures, conc_metrics = run_concurrency_category(app.base_url)
+                    info["concurrency"] = conc_metrics
+                    if conc_failures:
+                        info["failed_categories"].append("concurrency")
+                        info["failure_samples"]["concurrency"] = conc_failures
+                except Exception as exc:
+                    info["failed_categories"].append("concurrency")
+                    info["failure_samples"]["concurrency"] = [f"app error: {exc}"]
+                finally:
+                    app.stop()
+
+        failed_set = set(info["failed_categories"])
+        missing_pass = [c for c in expect_pass if c in failed_set]
+        info["ok"] = not missing_pass and not info["failed_categories"]
+        metrics[name] = info
+        for cat in missing_pass:
+            samples = info["failure_samples"].get(cat) or ["<no detail>"]
+            failures.append(
+                f"{name}: 不同正确实现在 {cat} 应通过但失败：{samples[0]}"
+            )
+    return failures, metrics
+
+
+def collect_environment():
+    env = {
+        "python": sys.version.split()[0],
+        "platform": sys.platform,
+        "machine": platform.machine() if "platform" in globals() else os.uname().machine,
+    }
+    for key, env_var, default, flag in (
+        ("java", "MEMBER_TRACE_JAVA", "java", "-version"),
+        ("node", "MEMBER_TRACE_NODE", "node", "--version"),
+        ("npm", "MEMBER_TRACE_NPM", "npm", "--version"),
+        ("mvn", "MEMBER_TRACE_MVN", "mvn", "-version"),
+    ):
+        try:
+            cmd = resolve_tool(env_var, default) + [flag]
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+            text = (proc.stdout + proc.stderr).strip().splitlines()
+            env[key] = text[0] if text else None
+        except Exception:
+            env[key] = None
+    return env
 
 
 def main():
@@ -956,6 +1130,8 @@ def main():
     parser.add_argument("--only", default="", help="只跑指定类别，逗号分隔：functional,concurrency,migration,regression")
     parser.add_argument("--h2-jar", default=None)
     parser.add_argument("--mysql-jar", default=None)
+    parser.add_argument("--report", default=None,
+                        help="将完整结果（含所有检查明细与环境版本）写入 JSON 文件")
     args = parser.parse_args()
 
     started_all = time.time()
@@ -1067,7 +1243,9 @@ def main():
             if "regression" in categories:
                 t0 = time.time()
                 try:
-                    failures, metrics = run_regression_category(mvn, expected, probe_h2, workdir_path)
+                    failures, metrics = run_regression_category(
+                        mvn, expected, probe_h2, workdir_path, node, npm
+                    )
                 except Exception as exc:
                     failures, metrics = [str(exc)], {}
                 results["regression"] = {"failures": failures, "metrics": metrics, "seconds": time.time() - t0}
@@ -1089,7 +1267,9 @@ def main():
         if category == "functional" and metrics:
             if "p95_ms" in metrics:
                 log(
-                    f"    - 接口性能: 3 轮 x 50 请求，P95(第48位)={metrics['p95_ms']}ms，"
+                    f"    - 接口性能: {PERF_ROUNDS} 轮 x {PERF_REQUESTS} 请求，"
+                    f"P95(第48位)={metrics['p95_ms']}ms，"
+                    f"median={metrics.get('p95_median_ms')}ms，max={metrics.get('p95_max_ms')}ms，"
                     f"阈值={P95_THRESHOLD_MS}ms，error_rate={metrics.get('error_rate')}"
                 )
             if metrics.get("frontend"):
@@ -1115,19 +1295,58 @@ def main():
                 log(f"    - mysql: tables={metrics['mysql']['tables']} seedCounts={metrics['mysql']['seedCounts']} diffs={len(metrics['mysql']['diffs'])}")
         if category == "regression" and metrics:
             for name, info in metrics.items():
+                if name == "variants":
+                    continue
+                counts = info.get("failure_counts") or {}
                 log(
                     f"    - {name}: expected_fail={info.get('expected_fail_categories')} "
-                    f"actual_fail={info.get('actual_fail_categories')}"
+                    f"actual_fail={info.get('actual_fail_categories')} "
+                    f"failure_counts={counts}"
                 )
                 for fail_cat, samples in (info.get("failure_samples") or {}).items():
+                    count = counts.get(fail_cat, len(samples))
                     if samples:
-                        log(f"      · {fail_cat}: {str(samples[0])[:220]}")
+                        log(f"      · {fail_cat}（共 {count} 项）: {str(samples[0])[:220]}")
+                        for extra in samples[1:3]:
+                            log(f"        - {str(extra)[:220]}")
+            for vname, vinfo in (metrics.get("variants") or {}).items():
+                log(
+                    f"    - {vname}: expected_pass={vinfo.get('expected_pass_categories')} "
+                    f"ok={vinfo.get('ok')} failed={vinfo.get('failed_categories')} "
+                    f"p95_ms={vinfo.get('p95_ms')} error_rate={vinfo.get('error_rate')}"
+                )
+                fe = vinfo.get("frontend") or {}
+                if fe:
+                    log(f"      · frontend: {'; '.join(f'{k}={v}' for k, v in fe.items())}")
+                for fail_cat, samples in (vinfo.get("failure_samples") or {}).items():
+                    for sample in samples[:2]:
+                        log(f"      · {fail_cat}: {str(sample)[:220]}")
         for failure in item["failures"]:
             for line in str(failure).splitlines():
                 log(f"    ! {line}")
     total = passed + failed
+    elapsed = round(time.time() - started_all, 1)
     log("")
-    log(f"{passed} passed, {failed} failed  (score={passed}/{total}, elapsed={time.time() - started_all:.1f}s)")
+    log(f"{passed} passed, {failed} failed  (score={passed}/{total}, elapsed={elapsed}s)")
+    if args.report:
+        report = {
+            "db": db_arg,
+            "categories": categories,
+            "summary": {
+                "passed": passed,
+                "failed": failed,
+                "total": total,
+                "score": f"{passed}/{total}",
+                "elapsed_seconds": elapsed,
+            },
+            "environment": collect_environment(),
+            "results": results,
+        }
+        report_path = Path(args.report)
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(
+            json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
     return 0 if failed == 0 else 1
 
 

@@ -23,7 +23,9 @@ member-trace/
     ├── java/SchemaProbe.java       # 独立迁移探针（JDBC 元数据，不依赖参考解代码）
     ├── frontend_probe.mjs          # 前端状态机工具与 API 绑定探针
     ├── expected_schema.json        # 期望表结构
-    └── fixtures/defects/           # 两套故意缺陷样例（硬编码 / 漏审计+去唯一约束）
+    ├── fixtures/defects/           # 两套故意缺陷样例（硬编码 / 漏审计+去唯一约束）
+    ├── fixtures/variants/          # 不同正确实现变体（alt_correct，覆盖参考解后必须全通过）
+    └── results/                    # 实测原始输出（workspace 启动、verifier 两次全量运行、缺陷明细、报告 JSON）
 ```
 
 需求细节与字段口径见 [`requirements/brief.md`](requirements/brief.md)。
@@ -39,7 +41,7 @@ member-trace/
 | Node / npm | Node 26.13.1 / npm 11.20.0 | Node 18+ |
 | Vue / Vite / axios | Vue 3.4.x / Vite 5.4.x / axios 1.7.x | 由 package-lock 锁定 |
 | Python | 3.12.3 | Python 3.11+（verifier 仅用标准库） |
-| 平台 | Linux x86_64 | 任意可跑上述工具链的系统 |
+| 平台 | Linux aarch64 | 任意可跑上述工具链的系统 |
 
 ## 3. 快速开始（参考解）
 
@@ -105,7 +107,8 @@ python3 scripts/run_all.py --db mysql://root@localhost:3306/member_trace
 - MySQL 模式下 verifier 会**重置目标库**（`DROP/CREATE DATABASE member_trace`）并另建
   `member_trace_migration_check` 做空库迁移检查；请求用户具备建库删库权限（如 root）。
 - 可选参数：`--only functional,concurrency,migration,regression`、`--skip-build`、
-  `--port <N>`（默认 0 = 自动空闲端口；应用默认端口仍为 8080）、`--h2-jar`、`--mysql-jar`。
+  `--port <N>`（默认 0 = 自动空闲端口；应用默认端口仍为 8080）、`--h2-jar`、`--mysql-jar`、
+  `--report <file.json>`（写出完整检查明细、失败列表与环境版本）。
 - JDBC 驱动 jar 默认从 `~/.m2/repository` 查找（先构建一次即可下载），也可用
   `H2_JAR` / `MYSQL_JDBC_JAR` / `M2_REPO` 指定。
 
@@ -116,7 +119,10 @@ python3 scripts/run_all.py --db mysql://root@localhost:3306/member_trace
 | 1 | `functional` | 启动参考解 → 真实 HTTP 调 `/api/health`、列表/过滤、日志、合法流转、幂等重放、状态不匹配、非法流转、入参校验、404、二次流转与日志升序；对两表做断言 | 全量断言通过；`GET /records` 3 轮×50 请求，P95（升序第48位）≤ 300ms，错误率 0；前端 `npm run build` 成功且联动探针通过 |
 | 2 | `concurrency` | 同一会籍并发冲突流转：轮 A 2 路（ACTIVE→FROZEN vs CANCELLED），轮 B 8 路争抢 FROZEN | 恰好 1 个 200、其余 409、无 5xx；最终状态=成功请求目标；日志仅新增 1 条 |
 | 3 | `migration` | 空库执行 `V1__init.sql`，独立 JDBC 探针读取元数据 | 表/列/类型/可空/主键/唯一约束/外键/种子行数与 `expected_schema.json` 完全一致；H2 必跑，MySQL 模式额外跑 MySQL 空库 |
-| 4 | `regression` | 注入两套缺陷样例并重建重跑（`defect_hardcoded`：硬编码返回；`defect_no_audit_no_unique`：漏写审计日志+去唯一约束） | 两套缺陷均被 verifier 判失败，且失败类别符合 manifest 预期 |
+| 4 | `regression` | 注入两套缺陷样例并重建重跑（`defect_hardcoded`：硬编码返回；`defect_no_audit_no_unique`：漏写审计日志+去唯一约束）；再注入不同正确实现变体 `alt_correct`（后端 `NamedParameterJdbcTemplate` + 条件更新、前端查找表/URL 拼装）覆盖参考解重跑 | 两套缺陷均被 verifier 判失败且失败类别符合 manifest 预期；`alt_correct` 的功能/并发/迁移/前端探针全部通过 |
+
+实测原始输出保存在 `verifier/results/`（`verifier_h2_run1.log`、`verifier_h2_run2.log`、
+`workspace_startup.log`、`solution_unit_tests.log`、`regression_details.txt` 与两份 JSON 报告）。
 
 ## 5. 来源与授权
 

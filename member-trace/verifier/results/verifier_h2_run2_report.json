@@ -1,0 +1,236 @@
+{
+  "db": "h2",
+  "categories": [
+    "functional",
+    "concurrency",
+    "migration",
+    "regression"
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "score": "4/4",
+    "elapsed_seconds": 42.9
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "linux",
+    "machine": "aarch64",
+    "java": "openjdk version \"21.0.7\" 2025-04-15 LTS",
+    "node": "v26.13.1",
+    "npm": "11.20.0",
+    "mvn": "Apache Maven 3.9.9 (8e8579a9e76f7d015ee5ec7bfcdc97d260186937)"
+  },
+  "results": {
+    "functional": {
+      "failures": [],
+      "metrics": {
+        "p95_ms": [
+          3.76,
+          4.0,
+          2.79
+        ],
+        "p95_median_ms": 3.76,
+        "p95_max_ms": 4.0,
+        "perf_requests": 150,
+        "error_rate": 0.0,
+        "frontend": {
+          "build": "dist/index.html + 1 个 JS 资产",
+          "probe": "21/21 项通过"
+        },
+        "deliverables": {
+          "required_files": "15/15",
+          "workspace_build": "ok"
+        }
+      },
+      "seconds": 7.654851198196411
+    },
+    "concurrency": {
+      "failures": [],
+      "metrics": {
+        "round_a": {
+          "requests": 2,
+          "statuses": [
+            200,
+            409
+          ],
+          "winner_request": "conc-a-freeze",
+          "final_status": "FROZEN"
+        },
+        "round_b": {
+          "requests": 8,
+          "statuses": [
+            409,
+            409,
+            200,
+            409,
+            409,
+            409,
+            409,
+            409
+          ],
+          "winner_request": "conc-b-activate-2",
+          "final_status": "ACTIVE"
+        },
+        "rounds": 2
+      },
+      "seconds": 4.016978979110718
+    },
+    "migration": {
+      "failures": [],
+      "metrics": {
+        "h2": {
+          "tables": 2,
+          "seedCounts": {
+            "membership_records": 3,
+            "membership_op_logs": 1
+          },
+          "diffs": []
+        }
+      },
+      "seconds": 0.4167799949645996
+    },
+    "regression": {
+      "failures": [],
+      "metrics": {
+        "defect_hardcoded": {
+          "expected_fail_categories": [
+            "functional"
+          ],
+          "actual_fail_categories": [
+            "functional"
+          ],
+          "failure_counts": {
+            "functional": 11
+          },
+          "failure_samples": {
+            "functional": [
+              "流转后查表会籍 1 状态应为 FROZEN，实际 {'id': 1, 'memberNo': 'M-1001', 'memberName': '林晓（虚构）', 'level': 'GOLD', 'status': 'ACTIVE', 'createdAt': '2026-12-27T02:00:40.237014Z', 'updatedAt': '2026-12-27T02:00:40.237014Z'}",
+              "流转后会籍 1 应有 1 条审计日志，实际 []",
+              "幂等重放 idempotent 应为 true：{\"code\":\"ok\",\"message\":\"success\",\"data\":{\"membershipId\":1,\"memberNo\":\"HARDCODED\",\"status\":\"FROZEN\",\"fromStatus\":\"ACTIVE\",\"toStatus\":\"FROZEN\",\"logId\":1,\"idempotent\":false}}"
+            ]
+          },
+          "all_failures": {
+            "functional": [
+              "流转后查表会籍 1 状态应为 FROZEN，实际 {'id': 1, 'memberNo': 'M-1001', 'memberName': '林晓（虚构）', 'level': 'GOLD', 'status': 'ACTIVE', 'createdAt': '2026-12-27T02:00:40.237014Z', 'updatedAt': '2026-12-27T02:00:40.237014Z'}",
+              "流转后会籍 1 应有 1 条审计日志，实际 []",
+              "幂等重放 idempotent 应为 true：{\"code\":\"ok\",\"message\":\"success\",\"data\":{\"membershipId\":1,\"memberNo\":\"HARDCODED\",\"status\":\"FROZEN\",\"fromStatus\":\"ACTIVE\",\"toStatus\":\"FROZEN\",\"logId\":1,\"idempotent\":false}}",
+              "幂等重放不应新增日志，实际 []",
+              "前置状态不一致应 409 status_mismatch，实际 200 code=ok {\"code\":\"ok\",\"message\":\"success\",\"data\":{\"membershipId\":1,\"memberNo\":\"HARDCODED\",\"status\":\"CANCELLED\",\"fromStatus\":\"ACTIVE\",\"toStatus\":\"CANCELLED\",\"logId\":1,\"idempotent\":false}}",
+              "status_mismatch 后不应新增日志",
+              "status_mismatch 后状态不应变化",
+              "终态非法流转应 409 invalid_transition，实际 200 code=ok {\"code\":\"ok\",\"message\":\"success\",\"data\":{\"membershipId\":3,\"memberNo\":\"HARDCODED\",\"status\":\"ACTIVE\",\"fromStatus\":\"CANCELLED\",\"toStatus\":\"ACTIVE\",\"logId\":1,\"idempotent\":false}}",
+              "不存在的会籍应 404 membership_not_found，实际 200 code=ok {\"code\":\"ok\",\"message\":\"success\",\"data\":{\"membershipId\":9999,\"memberNo\":\"HARDCODED\",\"status\":\"FROZEN\",\"fromStatus\":\"ACTIVE\",\"toStatus\":\"FROZEN\",\"logId\":1,\"idempotent\":false}}",
+              "会籍 2 状态应变为 ACTIVE，实际 {'id': 2, 'memberNo': 'M-1002', 'memberName': '周远（虚构）', 'level': 'SILVER', 'status': 'FROZEN', 'createdAt': '2026-12-27T02:00:40.237014Z', 'updatedAt': '2026-12-27T02:00:40.237014Z'}",
+              "会籍 2 应有 2 条日志，实际 [{'id': 1, 'membershipId': 2, 'fromStatus': 'ACTIVE', 'toStatus': 'FROZEN', 'operator': 'system-seed', 'remark': '初始数据：会籍冻结', 'requestId': 'seed-log-0002', 'createdAt': '2026-12-27T02:00:40.238375Z'}]"
+            ]
+          }
+        },
+        "defect_no_audit_no_unique": {
+          "expected_fail_categories": [
+            "functional",
+            "migration"
+          ],
+          "actual_fail_categories": [
+            "migration",
+            "functional"
+          ],
+          "failure_counts": {
+            "migration": 2,
+            "functional": 8
+          },
+          "failure_samples": {
+            "migration": [
+              "membership_op_logs: 缺少唯一约束 ['membership_id', 'request_id']",
+              "membership_records: 缺少唯一约束 ['member_no']"
+            ],
+            "functional": [
+              "合法流转应返回正整数 logId，实际 0",
+              "流转后会籍 1 应有 1 条审计日志，实际 []",
+              "幂等重放应 200/code=ok，实际 409 {\"code\":\"status_mismatch\",\"message\":\"当前状态为 FROZEN，与请求 fromStatus=ACTIVE 不一致\",\"data\":null}"
+            ]
+          },
+          "all_failures": {
+            "migration": [
+              "membership_op_logs: 缺少唯一约束 ['membership_id', 'request_id']",
+              "membership_records: 缺少唯一约束 ['member_no']"
+            ],
+            "functional": [
+              "合法流转应返回正整数 logId，实际 0",
+              "流转后会籍 1 应有 1 条审计日志，实际 []",
+              "幂等重放应 200/code=ok，实际 409 {\"code\":\"status_mismatch\",\"message\":\"当前状态为 FROZEN，与请求 fromStatus=ACTIVE 不一致\",\"data\":null}",
+              "幂等重放 idempotent 应为 true：{\"code\":\"status_mismatch\",\"message\":\"当前状态为 FROZEN，与请求 fromStatus=ACTIVE 不一致\",\"data\":null}",
+              "幂等重放应返回原 logId=0，实际 None",
+              "幂等重放不应新增日志，实际 []",
+              "status_mismatch 后不应新增日志",
+              "会籍 2 应有 2 条日志，实际 [{'id': 1, 'membershipId': 2, 'fromStatus': 'ACTIVE', 'toStatus': 'FROZEN', 'operator': 'system-seed', 'remark': '初始数据：会籍冻结', 'requestId': 'seed-log-0002', 'createdAt': '2026-12-27T02:00:47.660074Z'}]"
+            ]
+          }
+        },
+        "variants": {
+          "alt_correct": {
+            "expected_pass_categories": [
+              "concurrency",
+              "frontend",
+              "functional",
+              "migration"
+            ],
+            "failed_categories": [],
+            "failure_samples": {},
+            "ok": true,
+            "migration": {
+              "tables": 2,
+              "seedCounts": {
+                "membership_records": 3,
+                "membership_op_logs": 1
+              },
+              "diffs": []
+            },
+            "p95_ms": [
+              3.2,
+              3.66,
+              3.02
+            ],
+            "p95_median_ms": 3.2,
+            "p95_max_ms": 3.66,
+            "perf_requests": 150,
+            "error_rate": 0.0,
+            "frontend": {
+              "build": "dist/index.html + 1 个 JS 资产",
+              "probe": "21/21 项通过"
+            },
+            "concurrency": {
+              "round_a": {
+                "requests": 2,
+                "statuses": [
+                  200,
+                  409
+                ],
+                "winner_request": "conc-a-freeze",
+                "final_status": "FROZEN"
+              },
+              "round_b": {
+                "requests": 8,
+                "statuses": [
+                  409,
+                  200,
+                  409,
+                  409,
+                  409,
+                  409,
+                  409,
+                  409
+                ],
+                "winner_request": "conc-b-activate-1",
+                "final_status": "ACTIVE"
+              },
+              "rounds": 2
+            }
+          }
+        }
+      },
+      "seconds": 27.601744413375854
+    }
+  }
+}
