@@ -1,0 +1,36 @@
+{
+  "order": 12811,
+  "item_code": "#03800",
+  "title": "产品展示 · Visual Coding 3D 场景 · 中等",
+  "scene": "产品展示",
+  "task_type": "Visual Coding 3D 场景",
+  "difficulty": "中等",
+  "slug": "product-showcase-3d",
+  "product": "KERN 01 手摇咖啡磨豆机（虚构）",
+  "brand": "Fieldnote Supply（虚构）",
+  "tech_stack": ["Three.js 0.160.0", "WebGL", "ES Modules", "GLB", "CSS"],
+  "interactions": ["拖拽旋转", "滚轮/双指缩放", "材质切换", "研磨档位旋钮", "自动旋转", "重置视角", "响应式", "减少动态"],
+  "fictional_data": true,
+  "license": "CC0-1.0",
+  "entry": "solution/index.html",
+  "standalone": "solution/standalone.html",
+  "documented_port": 8138,
+  "model": {
+    "file": "assets/model.glb",
+    "nodes": ["Base", "GripRing", "Body", "Collar", "Hopper", "Lid", "Dial", "CrankArm", "CrankKnob"],
+    "materials": ["body", "accent", "metal"],
+    "sha256": "4377dd42c59e09701efe2f9bb1129a833eec1b016fa01acbb06704556d521c59"
+  },
+  "assets": {
+    "reference.png": "2bab5f88978ae1694bccd5f859e8da3802f4760730366ee1cd83ca84e3496edf",
+    "model.glb": "4377dd42c59e09701efe2f9bb1129a833eec1b016fa01acbb06704556d521c59",
+    "textures/ceramic-mist.png": "a6750088378e153d3667dc82c5b4c2cde0859e4f230c106d10ebabd6f59e7c44",
+    "textures/walnut-grain.png": "49243bbb98c7ee54b5be7883e8d4547089b3bef1569d3897573f60fc5aee42b4",
+    "textures/brushed-steel.png": "a0534b09635d693438c4b24c00915467374f60d42fdaddb2d247ecca31de0224"
+  },
+  "three": {
+    "version": "0.160.0",
+    "license": "MIT",
+    "vendored": ["solution/vendor/three.module.min.js", "solution/vendor/addons/loaders/GLTFLoader.js", "solution/vendor/addons/utils/BufferGeometryUtils.js"]
+  }
+}
