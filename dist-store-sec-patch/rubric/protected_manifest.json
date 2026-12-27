@@ -1,0 +1,13 @@
+{
+  "env/Dockerfile": "3c876cfe996d17cdd3cb6dca611bc8c47c26aa2744d47f5a6cdf0b32cdd784f8",
+  "env/app/config.py": "d59e5b0b36b09c1ac3f050bd9f2955f9495bfbf2941f8487952a450231357bdb",
+  "env/app/db.py": "b0bfc42d73452666d8a6cbee534b4f3fcd94aacdbbbd48796051aef15cc1b5be",
+  "env/app/models.py": "6db62f12df0c42193a8e9b9f172d5a5b61270bab01c84d9ea0722a72fe56bb87",
+  "env/docker-compose.yml": "6aab5ab686ec27958a4dda9492883d7e66dcc687f9cbf1af55f6ac64e757cdc6",
+  "env/requirements.txt": "8d10fa0ff87803070848a9b8cfb0d4f1260666285e5fe9febcf17ba723dab09a",
+  "env/seed/seed.sql": "ab293aacd3ec3828aaca6e3cbb1d26296e91ba090283231412639e6d83c7c2b0",
+  "rubric/check_rubric.py": "6c604d991ebe32268b2b42c67b9ce2f7b4eeea944d162da129c99d40d0d55f19",
+  "rubric/evaluate.py": "194a6f41d9a783533d5108db9c4583957d8cb3a589755ac1a6ed35cf339758fc",
+  "rubric/rubric.md": "def5bedfadc87913362bdde27ebb1727d855c72c08f44e9b3b67ac8fb54cecab",
+  "task/task.md": "f8609600aa12c79c33f148077ba5b9d06c3f6fe633e9e3749f8929ca9865f2a0"
+}
