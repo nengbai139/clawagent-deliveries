@@ -7,7 +7,12 @@ ARG DEBIAN_FRONTEND=noninteractive
 ARG KERNEL_VERSION=6.6.30
 ARG KERNEL_SRC=/usr/src/linux-6.6
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# Ubuntu 22.04 官方源只带 clang-14；clang-16 从 LLVM 官方 apt 仓库安装。
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+    && curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key -o /usr/share/keyrings/llvm.asc \
+    && echo "deb [signed-by=/usr/share/keyrings/llvm.asc] https://apt.llvm.org/jammy/ llvm-toolchain-jammy-16 main" \
+       > /etc/apt/sources.list.d/llvm16.list \
+    && apt-get update && apt-get install -y --no-install-recommends \
         bc \
         bison \
         busybox-static \

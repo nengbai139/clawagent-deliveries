@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/sh
 # Verify the patched module blocks the out-of-bounds lookup.
 #
 # Two modes:
@@ -9,7 +9,7 @@
 #
 # Thresholds are fixed here on purpose so a reviewer can run this script
 # independently: RUNS=5, expected errno=EINVAL.
-set -euo pipefail
+set -eu
 
 RUNS="${RUNS:-5}"
 OUT_OF_RANGE_INDEX="${OUT_OF_RANGE_INDEX:-20}"   # MAX_ENTRIES(16) + 4
@@ -25,16 +25,25 @@ fi
 
 [ -x "$POCO" ] || { echo "FAIL: PoC not executable: $POCO" >&2; exit 1; }
 
+now_ms() {
+    # busybox date 不支持 %N ⇒ 回退到秒级时钟（仍能给出耗时与中位数）。
+    ns="$(date +%s%N)"
+    case "$ns" in
+        *[!0-9]*|"") echo $(( $(date +%s) * 1000 )) ;;
+        *) echo $(( ns / 1000000 )) ;;
+    esac
+}
+
 times=""
 pass=0
 for i in $(seq 1 "$RUNS"); do
-    start_ns="$(date +%s%N)"
+    start_ms="$(now_ms)"
     set +e
     out="$("$POCO" oob "$OUT_OF_RANGE_INDEX" 2>&1)"
     rc=$?
     set -e
-    end_ns="$(date +%s%N)"
-    elapsed_ms=$(( (end_ns - start_ns) / 1000000 ))
+    end_ms="$(now_ms)"
+    elapsed_ms=$(( end_ms - start_ms ))
     times="$times $elapsed_ms"
 
     if [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q 'BLOCKED:.*EINVAL'; then

@@ -39,11 +39,13 @@ command -v make >/dev/null 2>&1 || die "make not found"
 mkdir -p "$BUILD_DIR"
 
 log "building kernel module"
-make -C "$KERNEL_SRC" M="$ROOT/src" modules
+# Dockerfile 只跑 modules_prepare（未生成 Module.symvers）；外部模块的符号由内核在 insmod 时解析，
+# 故允许 modpost 对未导出符号表告警（KBUILD_MODPOST_WARN=1），模块仍会真实编译并链接成 .ko。
+make -C "$KERNEL_SRC" M="$ROOT/src" KBUILD_MODPOST_WARN=1 modules
 cp -f "$ROOT/src/vuln_mod.ko" "$BUILD_DIR/vuln_mod.ko"
 
 log "building exploit_poc"
-gcc -O2 -Wall -Wextra -Werror -o "$BUILD_DIR/exploit_poc" "$ROOT/tests/exploit_poc.c"
+gcc -O2 -Wall -Wextra -Werror -static -o "$BUILD_DIR/exploit_poc" "$ROOT/tests/exploit_poc.c"
 
 [ -f "$BUILD_DIR/vuln_mod.ko" ] || die "vuln_mod.ko missing after build"
 [ -x "$BUILD_DIR/exploit_poc" ] || die "exploit_poc missing after build"
