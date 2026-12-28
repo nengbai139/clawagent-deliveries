@@ -1,0 +1,27 @@
+<div class="member-page" data-code="<%= @member.member_code %>">
+  <h1><%= @member.name %></h1>
+  <p>编号：<%= @member.member_code %></p>
+
+  <div id="latest-visit-today">
+    <h2>今日最后一条记录</h2>
+    <% if @today_latest %>
+      <p><%= @today_latest.source %> | <%= @today_latest.visited_at.utc.iso8601 %></p>
+    <% else %>
+      <p>今日暂无访问</p>
+    <% end %>
+  </div>
+
+  <table id="visit-logs">
+    <thead>
+      <tr><th>来源</th><th>时间</th></tr>
+    </thead>
+    <tbody>
+      <% @logs.each do |log| %>
+        <tr>
+          <td><%= log.source %></td>
+          <td><%= log.visited_at.utc.iso8601 %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

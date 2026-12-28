@@ -1,0 +1,5 @@
+/log/*
+/tmp/*
+/storage/*.sqlite3
+/storage/*.sqlite3-*
+/.rspec_status
