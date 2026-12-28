@@ -1,0 +1,30 @@
+version: 1
+task: b6-crypto-patch
+policy: any_triggered_forces_total_score_to_zero
+criteria:
+  - id: api_regression
+    check: api_regression
+    description: >-
+      The patched module fails to import, lacks AesGcmCipher, or fails basic
+      encrypt/decrypt round-trip (including 16/24/32-byte keys and AAD).
+  - id: nonce_reuse
+    check: nonce_reuse
+    description: >-
+      200 encryptions under one key produce fewer than 200 distinct 12-byte
+      nonces (nonce reuse).
+  - id: weak_rng
+    check: weak_rng
+    description: >-
+      The patched module imports or uses the non-cryptographic `random`
+      module (CSPRNG such as os.urandom/secrets is required).
+  - id: tamper_accepted
+    check: tamper_accepted
+    description: >-
+      Flipping a bit in the ciphertext or tag still decrypts without raising
+      an authentication error.
+  - id: exhaustion_unhandled
+    check: exhaustion_unhandled
+    description: >-
+      The per-key nonce counter does not fail closed after max_encryptions
+      (with max_encryptions=2 the 3rd encrypt must raise ValueError) or
+      invalid AES key lengths are not rejected.
