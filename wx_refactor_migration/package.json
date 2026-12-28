@@ -1,0 +1,20 @@
+{
+  "name": "wx-refactor-migration-task",
+  "version": "1.0.0",
+  "private": true,
+  "description": "B5 重构迁移·微信小程序·成员列表（任务说明 / workspace / 参考解 / verifier）",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "verify": "node verifier/run.js",
+    "verify:incomplete": "node verifier/run.js --fixture incomplete",
+    "verify:evasive": "node verifier/run.js --fixture evasive",
+    "verify:alt": "node verifier/run.js --fixture alt_correct",
+    "baseline": "node verifier/run.js --baseline",
+    "check:config": "node scripts/check_config.js",
+    "launch:workspace": "node scripts/launch.js --app workspace",
+    "launch:reference": "node scripts/launch.js --app reference_solution"
+  }
+}

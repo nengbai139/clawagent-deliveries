@@ -1,0 +1,18 @@
+{
+  "description": "B5 重构迁移·微信小程序·成员列表（参考解）",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.5.0",
+  "appid": "touristappid",
+  "projectname": "wx-refactor-migration-reference",
+  "condition": {}
+}

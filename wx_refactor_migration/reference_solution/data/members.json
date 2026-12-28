@@ -1,0 +1,98 @@
+[
+  {
+    "memberCode": "M2026001",
+    "name": "样例成员01（虚构）",
+    "level": "bronze",
+    "status": "active",
+    "createdAt": "2026-01-05T08:00:00.000Z",
+    "updatedAt": "2026-01-05T08:00:00.000Z"
+  },
+  {
+    "memberCode": "M2026002",
+    "name": "样例成员02（虚构）",
+    "level": "bronze",
+    "status": "active",
+    "createdAt": "2026-01-06T08:00:00.000Z",
+    "updatedAt": "2026-01-06T08:00:00.000Z"
+  },
+  {
+    "memberCode": "M2026003",
+    "name": "样例成员03（虚构）",
+    "level": "silver",
+    "status": "active",
+    "createdAt": "2026-01-07T08:00:00.000Z",
+    "updatedAt": "2026-01-07T08:00:00.000Z"
+  },
+  {
+    "memberCode": "M2026004",
+    "name": "样例成员04（虚构）",
+    "level": "silver",
+    "status": "active",
+    "createdAt": "2026-01-08T08:00:00.000Z",
+    "updatedAt": "2026-01-08T08:00:00.000Z"
+  },
+  {
+    "memberCode": "M2026005",
+    "name": "样例成员05（虚构）",
+    "level": "silver",
+    "status": "active",
+    "createdAt": "2026-01-09T08:00:00.000Z",
+    "updatedAt": "2026-01-09T08:00:00.000Z"
+  },
+  {
+    "memberCode": "M2026006",
+    "name": "样例成员06（虚构）",
+    "level": "gold",
+    "status": "active",
+    "createdAt": "2026-01-10T08:00:00.000Z",
+    "updatedAt": "2026-01-10T08:00:00.000Z"
+  },
+  {
+    "memberCode": "M2026007",
+    "name": "样例成员07（虚构）",
+    "level": "gold",
+    "status": "active",
+    "createdAt": "2026-01-11T08:00:00.000Z",
+    "updatedAt": "2026-01-11T08:00:00.000Z"
+  },
+  {
+    "memberCode": "M2026008",
+    "name": "样例成员08（虚构）",
+    "level": "gold",
+    "status": "active",
+    "createdAt": "2026-01-12T08:00:00.000Z",
+    "updatedAt": "2026-01-12T08:00:00.000Z"
+  },
+  {
+    "memberCode": "M2026009",
+    "name": "样例成员09（虚构）",
+    "level": "gold",
+    "status": "active",
+    "createdAt": "2026-01-13T08:00:00.000Z",
+    "updatedAt": "2026-01-13T08:00:00.000Z"
+  },
+  {
+    "memberCode": "M2026010",
+    "name": "样例成员10（虚构）",
+    "level": "platinum",
+    "status": "active",
+    "createdAt": "2026-01-14T08:00:00.000Z",
+    "updatedAt": "2026-01-14T08:00:00.000Z"
+  },
+  {
+    "memberCode": "M2026011",
+    "name": "样例成员11（虚构）",
+    "level": "platinum",
+    "status": "active",
+    "createdAt": "2026-01-15T08:00:00.000Z",
+    "updatedAt": "2026-01-15T08:00:00.000Z"
+  },
+  {
+    "memberCode": "M2026012",
+    "name": "样例成员12（虚构）",
+    "level": "platinum",
+    "status": "active",
+    "createdAt": "2026-01-16T08:00:00.000Z",
+    "updatedAt": "2026-01-16T08:00:00.000Z"
+  }
+]
