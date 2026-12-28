@@ -1,0 +1,19 @@
+{
+  "style": "v2",
+  "window": {
+    "navigationBarTitleText": "订单工作台",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black"
+  },
+  "subpackages": [
+    {
+      "pages": [
+        "order"
+      ],
+      "root": "pages/order/"
+    }
+  ],
+  "pages": [
+    "pages/index/index"
+  ]
+}
