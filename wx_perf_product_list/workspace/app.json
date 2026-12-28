@@ -1,0 +1,10 @@
+{
+  "pages": [
+    "pages/productList/productList",
+    "pages/productDetail/productDetail"
+  ],
+  "window": {
+    "navigationBarTitleText": "商品列表",
+    "backgroundTextStyle": "light"
+  }
+}
