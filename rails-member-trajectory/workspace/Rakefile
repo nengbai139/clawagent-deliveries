@@ -1,0 +1,15 @@
+require_relative "config/application"
+
+Rails.application.load_tasks
+
+# 本交付使用 RSpec 作为 verifier：bin/rails test:all 转交 ../spec 执行。
+if Rake::Task.task_defined?("test:all")
+  Rake::Task["test:all"].clear_actions
+end
+
+task "test:all" do
+  sh "bin/rails db:test:prepare"
+  spec_dir = File.expand_path("../spec", __dir__)
+  abort("verifier not found at #{spec_dir}") unless Dir.exist?(spec_dir)
+  sh "bundle exec rspec --default-path ../spec"
+end

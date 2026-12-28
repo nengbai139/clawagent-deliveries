@@ -1,0 +1,30 @@
+<main data-member-code="<%= @member.member_code %>">
+  <h1 id="member-name"><%= @member.name %></h1>
+  <p id="member-code"><%= @member.member_code %></p>
+
+  <section id="latest-visit-today">
+    <h2>今日最后一条访问</h2>
+    <% if @latest_visit_today %>
+      <p data-visit-log-id="<%= @latest_visit_today.id %>">
+        <span class="source"><%= @latest_visit_today.source %></span>
+        <time datetime="<%= @latest_visit_today.visited_at.utc.iso8601 %>">
+          <%= @latest_visit_today.visited_at.utc.iso8601 %>
+        </time>
+      </p>
+    <% else %>
+      <p>今日暂无访问记录</p>
+    <% end %>
+  </section>
+
+  <section id="visit-logs">
+    <h2>访问轨迹</h2>
+    <ol>
+      <% @visit_logs.each do |log| %>
+        <li data-visit-log-id="<%= log.id %>" data-source="<%= log.source %>">
+          <span class="visited-at"><%= log.visited_at.utc.iso8601 %></span>
+          <span class="source"><%= log.source %></span>
+        </li>
+      <% end %>
+    </ol>
+  </section>
+</main>
