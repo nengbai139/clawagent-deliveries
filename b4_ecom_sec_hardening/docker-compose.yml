@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:15
+    container_name: b4-ecom-sec-db
+    environment:
+      POSTGRES_DB: ecomsec
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ecomsec"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
