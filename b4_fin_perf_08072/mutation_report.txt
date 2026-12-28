@@ -1,0 +1,11 @@
+mutation_report.txt
+generated_at_utc=2026-12-28T06:57:45Z
+baseline: returncode=0 elapsed=6.84s failed=0
+M01 | category=arithmetic | file=src/ledger_service.py | operator=return amount_cents - fee_cents -> return amount_cents + fee_cents | status=KILLED | elapsed=6.72s | killed_by=test_concurrency_idempotent_batch_posting_single_row
+M02 | category=arithmetic | file=src/ledger_service.py | operator=ELSE -(amount_cents - fee_cents) -> ELSE (amount_cents - fee_cents) | status=KILLED | elapsed=6.69s | killed_by=test_perf_p95_summary_query_within_sla,test_perf_p95_wide_date_range_matches_totals
+M03 | category=boolean | file=src/ledger_service.py | operator=fee_cents > amount_cents -> fee_cents >= amount_cents | status=KILLED | elapsed=6.56s | killed_by=test_concurrency_idempotent_batch_posting_single_row
+M04 | category=boolean | file=src/ledger_service.py | operator=direction not in ALLOWED_DIRECTIONS -> direction in ALLOWED_DIRECTIONS | status=KILLED | elapsed=6.63s | killed_by=test_concurrency_idempotent_batch_posting_single_row
+M05 | category=statement_deletion | file=src/ledger_service.py | operator=delete success-path conn.commit() statement | status=KILLED | elapsed=6.74s | killed_by=test_concurrency_idempotent_batch_posting_single_row
+M06 | category=index_deletion | file=migrations/V2__add_balance_index.sql | operator=delete CREATE INDEX idx_ledger_entries_account_posted statement | status=KILLED | elapsed=6.37s | killed_by=test_migration_fresh_empty_db_up_down_up_cycle_succeeds,test_migration_down_drops_v2_index_and_version,test_migration_repeated_up_down_cycles_keep_versions_consistent,test_perf_query_plan_uses_ledger_index,test_perf_p95_summary_under_concurrent_readers
+summary: total=6 killed=6 survived=0 kill_rate=1.0000
+categories: arithmetic,boolean,index_deletion,statement_deletion
