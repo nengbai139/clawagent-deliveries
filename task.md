@@ -30,7 +30,7 @@ docker compose up -d                                   # PostgreSQL 14，宿主�
 export PIPELINE_DSN='postgresql://pipeline:pipeline@127.0.0.1:55432/pipeline_test'
 export PIPELINE_BACKEND=postgres
 python3 -m solution.migrate_and_backfill               # 参考解
-python3 -m pytest -q tests/test_pipeline.py tests/test_acceptance.py
+python3 -m pytest -q --noconftest tests/test_pipeline.py tests/test_acceptance.py
 ```
 
 无 PostgreSQL 时可设 `PIPELINE_BACKEND=mock`（`mock_pg.py` 内存替身）；
