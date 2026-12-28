@@ -1,0 +1,17 @@
+{
+  "description": "会员中心微信小程序（虚构数据，教学/评测用）",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "postcss": true,
+    "minified": false
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.4.10",
+  "appid": "touristappid",
+  "projectname": "wx-requirement-change-10738",
+  "condition": {}
+}

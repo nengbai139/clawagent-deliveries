@@ -1,0 +1,21 @@
+<view class="container">
+  <block wx:if="{{viewModel}}">
+    <view class="hero">
+      <text class="who">{{viewModel.name}}</text>
+      <text class="tier">{{viewModel.level}}</text>
+      <text class="cap">当前积分</text>
+      <text class="num">{{viewModel.pointsLabel}}</text>
+    </view>
+    <view class="line" wx:for="{{viewModel.rows}}" wx:key="id">
+      <text>{{item.time}}</text>
+      <text>{{item.type}}</text>
+      <text>{{item.deltaLabel}}</text>
+      <text>{{item.balanceLabel}}</text>
+      <text>{{item.remark}}</text>
+    </view>
+  </block>
+  <view wx:else class="empty">
+    <text>未找到该会员</text>
+  </view>
+  <button bindtap="backToPrev">返回</button>
+</view>

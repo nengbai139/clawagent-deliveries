@@ -1,0 +1,30 @@
+.name {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 600;
+  margin-bottom: 20rpx;
+}
+
+.field {
+  display: flex;
+  justify-content: space-between;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid #eef0f3;
+}
+
+.field:last-child {
+  border-bottom: none;
+}
+
+.label {
+  font-size: 26rpx;
+}
+
+.value {
+  font-size: 28rpx;
+}
+
+.empty {
+  text-align: center;
+  color: #6b7280;
+}
