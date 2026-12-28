@@ -1,0 +1,19 @@
+flowchart TB
+    N1["N1 骨架与初始 schema<br/>workspace/schema.sql · workspace/seed_data.sql · workspace/seed.py"]
+    N2["N2 缺陷工作区<br/>workspace/app.py · workspace/insecure_utils.py · workspace/migrations/"]
+    N3["N3 判分器四检查<br/>verifier/run.sh · verifier/checks/"]
+    N4["N4 参考解<br/>reference_solution/app.py · reference_solution/secure_lib.py"]
+    N5["N5 迁移 up/down 与回滚<br/>migration/up.sql · migration/down.sql · reference_solution/migrations/"]
+    N6["N6 变异测试报告<br/>verifier/mutation_test.py · verifier/mutation_report.txt"]
+    N7["N7 模型试做与反作弊审计<br/>audit/model_trial_log.md · audit/anti_cheat_audit.md"]
+    N8["N8 来源授权与交付文档<br/>SOURCES.md · TASK.md · verifier/check_sources.py"]
+
+    N1 --> N2
+    N1 --> N3
+    N2 --> N3
+    N3 --> N4
+    N4 --> N5
+    N4 --> N6
+    N5 --> N7
+    N6 --> N7
+    N7 --> N8
