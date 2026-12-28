@@ -1,6 +1,6 @@
 # 里程碑拆解与检查点
 
-> 编号映射：本文件里程碑为 M0–M5（M4 = 判分器与变异测试，M5 = 过程文档与交付审计）；`DEPENDENCY.md` 把判分器、变异测试、试做审计、文档来源细分为 M4–M7 子节点，映射关系：DEPENDENCY M4→MILESTONES M4、M5→M4、M6→M5、M7→M5。
+> 编号说明：本文件与 `DEPENDENCY.md` 均按 M0–M7 一一对应：M0 环境与种子、M1–M3 三轮需求、M4 判分器、M5 变异测试、M6 模型试做与反作弊审计、M7 过程文档与来源授权。
 
 环境基线（实测）：Python 3.12.3（CPython）、pytest 8.3.5、SQLite 3.45.1、PostgreSQL 16.16、
 psycopg 3.3.11、tiktoken（cl100k_base）。所有命令均在 `ecommerce-evolution-harbor/` 目录下执行；
@@ -88,30 +88,56 @@ psycopg 3.3.11、tiktoken（cl100k_base）。所有命令均在 `ecommerce-evolu
   ```
 - 时间预算：1.0 天。
 
-## 里程碑 M4 · 判分器与变异测试
+## 里程碑 M4 · 判分器
 
-- 交付：`grader/grade.py`、`grader/checks/runner.py`、`grader/local_fallback.py`；
-  空提交失败判例；参考解通过判例；`grader/mutants/run_mutants.py` 与 `grader/mutants/report.json`。
+- 交付：`grader/grade.py`、`grader/checks/runner.py`、`grader/local_fallback.py`；9 个行为判例。
 - 依赖：M1–M3（判例覆盖三轮行为）。
 - 完成判据：
   - `python grader/grade.py --empty --backend sqlite` → 退出码 1，`TOTAL=9 PASSED=0 FAILED=9`。
   - `python grader/grade.py --reference --backend sqlite` → 退出码 0，`TOTAL=9 PASSED=9 FAILED=0`。
-  - 变异得分 `0.9565`（22 killed / 1 survived，阈值 0.85），存活项 `inventory_skip_for_update`
-    已注明合理性（见 `grader/mutants/README.md`）。
+  - 子集检查点：`--round 1` → `TOTAL=3`、`--round 2` → `TOTAL=5`、`--round 3` → `TOTAL=9`，均 `FAILED=0 RESULT=PASS`。
+- 检查点命令与实测输出：
+  ```text
+  $ python grader/grade.py --reference --backend sqlite
+  TARGET=reference TOTAL=9 PASSED=9 FAILED=0 RESULT=PASS
+  $ python grader/grade.py --empty --backend sqlite; echo RC=$?
+  TARGET=empty TOTAL=9 PASSED=0 FAILED=9 RESULT=FAIL
+  RC=1
+  ```
+- 时间预算：0.4 天。
+
+## 里程碑 M5 · 变异测试
+
+- 交付：`grader/mutants/run_mutants.py`、`grader/mutants/report.json`、`grader/mutants/README.md`。
+- 依赖：M4（以判分器逐变异体运行）。
+- 完成判据：变异得分 `0.9565`（22 killed / 1 survived，阈值 0.85），存活项 `inventory_skip_for_update`
+  已注明合理性（见 `grader/mutants/README.md`）。
 - 检查点命令与实测输出：
   ```text
   $ python grader/mutants/run_mutants.py --backend sqlite
   TOTAL=23 KILLED=22 SURVIVED=1 SCORE=0.9565 THRESHOLD=0.85
   ```
-- 时间预算：0.75 天。
+- 时间预算：0.35 天。
 
-## 里程碑 M5 · 过程文档与交付审计
+## 里程碑 M6 · 模型试做与反作弊审计
 
-- 交付：`DEPENDENCY.md`、`AUDIT.md`、`SOURCES.md`、`LICENSE.md`、`grader/audit/trial_log.json`、
-  `grader/checks/test_*.py`（8 个 pytest 用例）。
-- 依赖：M1–M4。
-- 完成判据：模型试做日志时间戳/时长/token 与 `AUDIT.md` 一致；反作弊审计通过；
-  `python -m pytest grader/ -v` 8 passed；`SOURCES.md` 覆盖 `ecommerce-evolution-harbor/` 全部文件。
+- 交付：`grader/audit/trial_log.json`、`AUDIT.md`。
+- 依赖：M4、M5（试做判分与反作弊核对依赖判分器与变异报告）。
+- 完成判据：`17111-clean-room-1` 试做时间戳/时长/2775+3956=6731 tokens 与 `AUDIT.md` 一致；
+  判分 `returncode=0`、`checks_total=checks_passed=9`、`checks_failed=0`、`RESULT=PASS`；
+  `reference_hash_overlap=[]`；反作弊审计通过。
+- 检查点命令与实测输出：
+  ```text
+  $ python -m pytest grader/checks/test_docs_consistency.py -q
+  1 passed
+  ```
+- 时间预算：0.5 天。
+
+## 里程碑 M7 · 过程文档与来源授权
+
+- 交付：`DEPENDENCY.md`、`SOURCES.md`、`LICENSE.md`、`grader/checks/test_*.py`（8 个 pytest 用例）。
+- 依赖：M1–M6。
+- 完成判据：`python -m pytest grader/ -v` 8 passed；`SOURCES.md` 覆盖 `ecommerce-evolution-harbor/` 全部文件。
 - 检查点：`python -m pytest grader/ -v` → `8 passed`。
 - 时间预算：0.5 天。
 

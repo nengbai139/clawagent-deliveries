@@ -1,6 +1,6 @@
 # 子任务依赖图
 
-> 编号映射：本图 M0–M3 与 `MILESTONES.md` 同名里程碑对应；本图 M4（判分器）/M5（变异测试）属于 `MILESTONES.md` 的 M4，本图 M6（试做审计）/M7（文档来源）属于 `MILESTONES.md` 的 M5。
+> 编号说明：本图与 `MILESTONES.md` 均按 M0–M7 一一对应：M0 环境与种子、M1–M3 三轮需求、M4 判分器、M5 变异测试、M6 模型试做与反作弊审计、M7 过程文档与来源授权。
 
 ```mermaid
 flowchart TD
