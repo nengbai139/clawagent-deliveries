@@ -1,0 +1,9 @@
+<view class="legacy-member-list">
+  <text>成员列表（共 {{total}} 人）</text>
+  <view wx:for="{{list}}" wx:key="memberCode" class="member-item">
+    <text>{{item.memberCode}}</text>
+    <text>{{item.name}}</text>
+    <text>{{item.level}}</text>
+    <button bindtap="onRemove" data-member-code="{{item.memberCode}}">移除</button>
+  </view>
+</view>

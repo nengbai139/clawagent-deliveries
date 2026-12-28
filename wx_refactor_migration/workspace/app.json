@@ -1,0 +1,12 @@
+{
+  "pages": [
+    "legacy/pages/member_list"
+  ],
+  "window": {
+    "navigationBarTitleText": "成员管理（旧版）",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f6f6f6"
+  },
+  "style": "v2"
+}
