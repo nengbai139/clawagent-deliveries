@@ -1,0 +1,12 @@
+[claude-code:unrecognized_model] {"model":"deepseek-flash","query_source":"sdk"}
+All 16 tests pass, the concurrency run shows 500/500 successes with 0 errors, and the `V2` migration completes up/down/up cleanly.
+
+Files changed:
+
+- `workspace/src/main/java/com/example/ecomsec/service/OrderQuerySvc.java` — added the owner check (`buyer_id` must match `X-User-Id`, otherwise it throws `ForbiddenException` and returns 403).
+- `workspace/src/main/java/com/example/ecomsec/service/PayCallbackSvc.java` — stores the configured secret, validates the HMAC-SHA256 signature with a constant-time comparison, rejects missing or invalid signatures, and, on success, updates `status`, `payment_signature`, and `payment_signature_verified = TRUE`.
+- `workspace/src/main/java/com/example/ecomsec/util/PiiMaskUtil.java` — implements AES-256-GCM encryption using `PII_ENC_KEY` with a fresh 12-byte nonce per call, the `ENC[AES-GCM]` + Base64(nonce||ciphertext||tag) format, and matching decryption; `maskForLog` likewise returns ciphertext.
+- `workspace/src/main/java/com/example/ecomsec/service/InventoryTx.java` — uses `SELECT ... FOR UPDATE` plus a guarded update on `version` and `stock_quantity`, so concurrent deductions never oversell.
+- `workspace/db/migrations/V2__fix.sql` — adds `payment_signature_verified`, the two indexes, and the two non-negative check constraints, and drops `orders.pii_phone`.
+- `workspace/db/migrations/V2__fix.down.sql` — reverses all of the above, restoring `pii_phone`.
+ELAPSED_SECONDS=35.86

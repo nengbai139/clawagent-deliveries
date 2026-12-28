@@ -1,0 +1,237 @@
+diff --git a/workspace/db/migrations/V2__fix.down.sql b/workspace/db/migrations/V2__fix.down.sql
+--- a/workspace/db/migrations/V2__fix.down.sql
++++ b/workspace/db/migrations/V2__fix.down.sql
+@@ -0,0 +1,7 @@
++-- Revert V2 security hardening migration.
++ALTER TABLE orders ADD COLUMN IF NOT EXISTS pii_phone TEXT;
++DROP INDEX IF EXISTS idx_inventory_order_stock;
++DROP INDEX IF EXISTS idx_orders_buyer_id;
++ALTER TABLE inventory DROP CONSTRAINT IF EXISTS chk_inventory_stock_nonnegative;
++ALTER TABLE orders DROP CONSTRAINT IF EXISTS chk_orders_amount_nonnegative;
++ALTER TABLE orders DROP COLUMN IF EXISTS payment_signature_verified;
+diff --git a/workspace/db/migrations/V2__fix.sql b/workspace/db/migrations/V2__fix.sql
+--- a/workspace/db/migrations/V2__fix.sql
++++ b/workspace/db/migrations/V2__fix.sql
+@@ -0,0 +1,7 @@
++-- V2 security hardening migration.
++ALTER TABLE orders ADD COLUMN payment_signature_verified BOOLEAN NOT NULL DEFAULT FALSE;
++ALTER TABLE orders ADD CONSTRAINT chk_orders_amount_nonnegative CHECK (order_amount_cents >= 0);
++ALTER TABLE inventory ADD CONSTRAINT chk_inventory_stock_nonnegative CHECK (stock_quantity >= 0);
++CREATE INDEX idx_orders_buyer_id ON orders (buyer_id);
++CREATE INDEX idx_inventory_order_stock ON inventory (order_id, stock_quantity);
++ALTER TABLE orders DROP COLUMN pii_phone;
+diff --git a/workspace/src/main/java/com/example/ecomsec/service/InventoryTx.java b/workspace/src/main/java/com/example/ecomsec/service/InventoryTx.java
+--- a/workspace/src/main/java/com/example/ecomsec/service/InventoryTx.java
++++ b/workspace/src/main/java/com/example/ecomsec/service/InventoryTx.java
+@@ -22,7 +22,7 @@
+             throw new IllegalArgumentException("quantity must be positive");
+         }
+         List<Map<String, Object>> rows = jdbc.queryForList(
+-                "SELECT stock_quantity, version FROM inventory WHERE order_id = ?",
++                "SELECT stock_quantity, version FROM inventory WHERE order_id = ? FOR UPDATE",
+                 orderId);
+         if (rows.isEmpty()) {
+             return false;
+@@ -33,11 +33,13 @@
+         if (stock < quantity) {
+             return false;
+         }
+-        // FIXME (initial defective version): check-then-update without a row lock
+-        // or optimistic version guard -> concurrent requests lose updates / oversell.
+-        jdbc.update(
+-                "UPDATE inventory SET stock_quantity = ?, version = ? WHERE order_id = ?",
+-                stock - quantity, version + 1, orderId);
++        int updated = jdbc.update(
++                "UPDATE inventory SET stock_quantity = ?, version = ? "
++                        + "WHERE order_id = ? AND version = ? AND stock_quantity >= ?",
++                stock - quantity, version + 1, orderId, version, quantity);
++        if (updated != 1) {
++            throw new IllegalStateException("concurrent inventory update detected");
++        }
+         return true;
+     }
+ }
+diff --git a/workspace/src/main/java/com/example/ecomsec/service/OrderQuerySvc.java b/workspace/src/main/java/com/example/ecomsec/service/OrderQuerySvc.java
+--- a/workspace/src/main/java/com/example/ecomsec/service/OrderQuerySvc.java
++++ b/workspace/src/main/java/com/example/ecomsec/service/OrderQuerySvc.java
+@@ -37,8 +37,9 @@
+         }
+         Map<String, Object> row = rows.get(0);
+         String owner = (String) row.get("buyer_id");
+-        // FIXME (initial defective version): object-level authorization is missing.
+-        // Any authenticated user can read any order by its order_id.
++        if (!owner.equals(currentUserId)) {
++            throw new ForbiddenException();
++        }
+         return new OrderView(
+                 (String) row.get("order_id"),
+                 owner,
+diff --git a/workspace/src/main/java/com/example/ecomsec/service/PayCallbackSvc.java b/workspace/src/main/java/com/example/ecomsec/service/PayCallbackSvc.java
+--- a/workspace/src/main/java/com/example/ecomsec/service/PayCallbackSvc.java
++++ b/workspace/src/main/java/com/example/ecomsec/service/PayCallbackSvc.java
+@@ -6,27 +6,53 @@
+ import org.springframework.jdbc.core.JdbcTemplate;
+ import org.springframework.stereotype.Service;
+ 
++import javax.crypto.Mac;
++import javax.crypto.spec.SecretKeySpec;
++import java.nio.charset.StandardCharsets;
++import java.security.MessageDigest;
++import java.util.HexFormat;
++
+ @Service
+ public class PayCallbackSvc {
+ 
+     private final JdbcTemplate jdbc;
++    private final String secret;
+ 
+     public PayCallbackSvc(JdbcTemplate jdbc, @Value("${app.pay-callback-secret:}") String secret) {
+         this.jdbc = jdbc;
++        this.secret = secret;
+     }
+ 
+     public void handleCallback(String orderId, String status, Long amountCents, String signature) {
+         if (orderId == null || orderId.isBlank() || status == null || status.isBlank()
+-                || amountCents == null || amountCents <= 0) {
++                || amountCents == null || amountCents <= 0
++                || signature == null || signature.isBlank()
++                || secret == null || secret.isEmpty()) {
++            throw new CallbackVerificationException();
++        }
++        String expected = sign(orderId, status, amountCents);
++        if (!MessageDigest.isEqual(
++                expected.getBytes(StandardCharsets.UTF_8),
++                signature.toLowerCase().getBytes(StandardCharsets.UTF_8))) {
+             throw new CallbackVerificationException();
+         }
+-        // FIXME (initial defective version): the payment signature is not verified.
+-        // A caller can mark any order as paid by sending an unsigned request.
+         int updated = jdbc.update(
+-                "UPDATE orders SET status = ? WHERE order_id = ?",
+-                status, orderId);
++                "UPDATE orders SET status = ?, payment_signature = ?, payment_signature_verified = TRUE "
++                        + "WHERE order_id = ?",
++                status, signature, orderId);
+         if (updated == 0) {
+             throw new OrderNotFoundException(orderId);
+         }
+     }
++
++    private String sign(String orderId, String status, long amountCents) {
++        try {
++            Mac mac = Mac.getInstance("HmacSHA256");
++            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
++            String canonical = orderId + "|" + status + "|" + amountCents;
++            return HexFormat.of().formatHex(mac.doFinal(canonical.getBytes(StandardCharsets.UTF_8)));
++        } catch (Exception e) {
++            throw new CallbackVerificationException();
++        }
++    }
+ }
+diff --git a/workspace/src/main/java/com/example/ecomsec/util/PiiMaskUtil.java b/workspace/src/main/java/com/example/ecomsec/util/PiiMaskUtil.java
+--- a/workspace/src/main/java/com/example/ecomsec/util/PiiMaskUtil.java
++++ b/workspace/src/main/java/com/example/ecomsec/util/PiiMaskUtil.java
+@@ -3,31 +3,95 @@
+ import org.springframework.beans.factory.annotation.Value;
+ import org.springframework.stereotype.Component;
+ 
++import javax.crypto.Cipher;
++import javax.crypto.spec.GCMParameterSpec;
++import javax.crypto.spec.SecretKeySpec;
++import java.nio.charset.StandardCharsets;
++import java.security.SecureRandom;
++import java.util.Base64;
++
+ /**
+- * PII masking helper.
+- *
+- * <p>FIXME (initial defective version): returns plaintext phone numbers. The
+- * reference solution replaces this with AES-GCM encryption using the key from
+- * the PII_ENC_KEY environment variable and the ENC[AES-GCM] format.</p>
++ * PII protection helper: encrypts phone numbers with AES-256-GCM using the
++ * Base64-encoded 32-byte key from the PII_ENC_KEY environment variable.
++ * Output format: {@code ENC[AES-GCM]} + Base64(nonce(12) || ciphertext || tag(16)).
+  */
+ @Component
+ public class PiiMaskUtil {
+ 
++    public static final String PREFIX = "ENC[AES-GCM]";
++    private static final int NONCE_LENGTH = 12;
++    private static final int TAG_BITS = 128;
++
+     private final String base64Key;
++    private final SecureRandom random = new SecureRandom();
+ 
+     public PiiMaskUtil(@Value("${app.pii-enc-key:}") String base64Key) {
+         this.base64Key = base64Key;
+     }
+ 
++    private SecretKeySpec key() {
++        if (base64Key == null || base64Key.isBlank()) {
++            throw new IllegalStateException("PII_ENC_KEY is not configured");
++        }
++        byte[] raw;
++        try {
++            raw = Base64.getDecoder().decode(base64Key.trim());
++        } catch (IllegalArgumentException e) {
++            throw new IllegalStateException("PII_ENC_KEY is not valid Base64", e);
++        }
++        if (raw.length != 32) {
++            throw new IllegalStateException("PII_ENC_KEY must decode to exactly 32 bytes");
++        }
++        return new SecretKeySpec(raw, "AES");
++    }
++
+     public String maskPhone(String phone) {
+-        return phone;
++        if (phone == null) {
++            return null;
++        }
++        try {
++            byte[] nonce = new byte[NONCE_LENGTH];
++            random.nextBytes(nonce);
++            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
++            cipher.init(Cipher.ENCRYPT_MODE, key(), new GCMParameterSpec(TAG_BITS, nonce));
++            byte[] ciphertextAndTag = cipher.doFinal(phone.getBytes(StandardCharsets.UTF_8));
++            byte[] combined = new byte[nonce.length + ciphertextAndTag.length];
++            System.arraycopy(nonce, 0, combined, 0, nonce.length);
++            System.arraycopy(ciphertextAndTag, 0, combined, nonce.length, ciphertextAndTag.length);
++            return PREFIX + Base64.getEncoder().encodeToString(combined);
++        } catch (IllegalStateException e) {
++            throw e;
++        } catch (Exception e) {
++            throw new IllegalStateException("PII encryption failed", e);
++        }
+     }
+ 
+     public String maskForLog(String phone) {
+-        return phone;
++        return maskPhone(phone);
+     }
+ 
+     public String decrypt(String masked) {
+-        return masked;
++        if (masked == null) {
++            return null;
++        }
++        if (!masked.startsWith(PREFIX)) {
++            throw new IllegalArgumentException("not an ENC[AES-GCM] value");
++        }
++        try {
++            byte[] combined = Base64.getDecoder().decode(masked.substring(PREFIX.length()));
++            if (combined.length <= NONCE_LENGTH + TAG_BITS / 8) {
++                throw new IllegalArgumentException("ciphertext too short");
++            }
++            byte[] nonce = new byte[NONCE_LENGTH];
++            System.arraycopy(combined, 0, nonce, 0, NONCE_LENGTH);
++            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
++            cipher.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(TAG_BITS, nonce));
++            byte[] plain = cipher.doFinal(combined, NONCE_LENGTH, combined.length - NONCE_LENGTH);
++            return new String(plain, StandardCharsets.UTF_8);
++        } catch (IllegalStateException | IllegalArgumentException e) {
++            throw e;
++        } catch (Exception e) {
++            throw new IllegalArgumentException("PII decryption failed", e);
++        }
+     }
+ }

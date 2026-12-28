@@ -1,0 +1,17 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ecomsec}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+app:
+  pay-callback-secret: ${PAY_CALLBACK_SECRET:}
+  pii-enc-key: ${PII_ENC_KEY:}
+
+logging:
+  level:
+    com.example.ecomsec: INFO
