@@ -1,0 +1,26 @@
+# Mutation testing report
+target: verifier/checks/security_check.py
+tool: verifier/mutation_test.py (deterministic substring-mutation runner; equivalent semantics to mutmut: mutate source -> run tests -> non-zero exit = killed)
+test_command: python -m pytest verifier/tests/test_security_rules.py -q -x
+generated_at: 2026-12-28T07:12:04Z
+mutants_total: 12
+mutants_killed: 12
+mutants_survived: 0
+mutants_error: 0
+survival_rate: 0.00%
+threshold: 30.00%
+result: PASS
+
+## mutants
+- M01 KILLED | 禁用 check_sql_concatenation（提前 return []） | E       AssertionError: assert 'sql_string_concatenated' in set()
+- M02 KILLED | SQL_KEYWORDS 清空（拼接关键字检测失效） | E       AssertionError: assert 'sql_string_concatenated' in {'sql_where_clause_built_by_concat'}
+- M03 KILLED | 禁用 build_where_clause 拼接规则 | E       AssertionError: assert 'sql_where_clause_built_by_concat' in {'sql_string_concatenated'}
+- M04 KILLED | 禁用 check_hash_secret_bcrypt（提前 return []） | E       AssertionError: assert 'hash_secret_not_bcrypt' in set()
+- M05 KILLED | hash_secret 判定恒为通过 | E       AssertionError: assert 'hash_secret_not_bcrypt' in set()
+- M06 KILLED | 明文会话令牌静态判定恒为通过 | E       AssertionError: assert 'plaintext_session_token' in set()
+- M07 KILLED | SQL 注入探针判定恒为通过 | E       AssertionError: assert 'sql_injection' in set()
+- M08 KILLED | 审计列缺失判定恒为空 | E       AssertionError: assert 'audit_fields_missing' in {'audit_fields_error'}
+- M09 KILLED | sessions 缺 token_hash 列判定恒为通过 | E       AssertionError: ['session_hash_error: OperationalError: no such column: token_hash']
+- M10 KILLED | 禁用 check_runtime_amount_validation（提前 return []） | E       AssertionError: assert 'amount_validation' in set()
+- M11 KILLED | run_security_check 漏掉运行时 SQL 注入检查 | E       AssertionError: ['amount_validation', 'audit_fields_missing', 'hash_secret_not_bcrypt', 'plaintext_session_token', 'session_hash', 'sql_string_concatenated', ...]
+- M12 KILLED | 静态扫描 _iter_python 不产出任何文件 | E       AssertionError: assert 'sql_string_concatenated' in set()
