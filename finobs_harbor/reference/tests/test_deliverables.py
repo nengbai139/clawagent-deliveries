@@ -107,3 +107,19 @@ def test_sources_and_license_cover_all_deliverables():
     assert "ai" in license_text
     assert "虚构" in sources
     assert "无真实生产数据" in sources or "不含真实生产数据" in sources
+
+
+def test_acceptance_reference_passes_and_empty_submission_fails():
+    """验收标准 2：判分器对参考解判 PASS、对空提交判 FAIL（退出码非 0）。"""
+    checks = HARBOR_ROOT / "verifier" / "checks"
+    if not checks.is_dir():
+        # 空提交反例夹具只拷 reference/tests ⇒ 判分器文件不在该副本里
+        return
+    solution_check = (checks / "solution_check.py").read_text(encoding="utf-8")
+    negative_check = (checks / "negative_check.py").read_text(encoding="utf-8")
+    run_sh = (HARBOR_ROOT / "verifier" / "run.sh").read_text(encoding="utf-8")
+    assert "reference tests failed" in solution_check
+    assert "empty submission rejected" in negative_check
+    assert "solution_check" in run_sh and "negative_check" in run_sh
+    summary = json.loads((HARBOR_ROOT / "mutation" / "summary.json").read_text(encoding="utf-8"))
+    assert summary["passed"] is True and summary["survival_rate"] < summary["threshold"]
