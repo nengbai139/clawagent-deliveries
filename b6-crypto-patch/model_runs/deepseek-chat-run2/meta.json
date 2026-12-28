@@ -1,0 +1,26 @@
+{
+  "run_name": "deepseek-chat-run2",
+  "requested_model": "deepseek-chat",
+  "response_model": "deepseek-chat",
+  "response_id": "dce2e276-a949-42ae-8014-ce3b819b6abd",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 2521,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 2214,
+    "service_tier": "standard",
+    "output_tokens_details": {
+      "thinking_tokens": 0,
+      "safety_tokens": 0
+    }
+  },
+  "temperature": 1.0,
+  "max_tokens": 16384,
+  "timestamp_utc": "2026-12-28T02:02:27Z",
+  "elapsed_seconds": 12.57,
+  "prompt_file": "task.md",
+  "prompt_sha256": "e6704fb80be2f1cf26b76f81478884ddebaf647921905b09a4778c1c05581a4b",
+  "response_text_sha256": "988a2d488b3ee31ed6cd4d8f46dac5d0ae7fc9779f68966b2d8aab9cf3c698eb",
+  "python_block_count": 2
+}

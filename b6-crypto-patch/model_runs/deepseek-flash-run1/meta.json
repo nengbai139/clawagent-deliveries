@@ -1,0 +1,26 @@
+{
+  "run_name": "deepseek-flash-run1",
+  "requested_model": "deepseek-flash",
+  "response_model": "deepseek-flash",
+  "response_id": "9e724a69-240c-4b39-9e4c-e10e9eba4323",
+  "stop_reason": "end_turn",
+  "usage": {
+    "input_tokens": 242,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 2304,
+    "output_tokens": 15724,
+    "service_tier": "standard",
+    "output_tokens_details": {
+      "thinking_tokens": 13612,
+      "safety_tokens": 0
+    }
+  },
+  "temperature": 1.0,
+  "max_tokens": 32768,
+  "timestamp_utc": "2026-12-28T02:01:15Z",
+  "elapsed_seconds": 62.14,
+  "prompt_file": "task.md",
+  "prompt_sha256": "e6704fb80be2f1cf26b76f81478884ddebaf647921905b09a4778c1c05581a4b",
+  "response_text_sha256": "6a02489e5bb5da0f1c683b0475e296ae681f1263d615e2966dd4173ce262dca7",
+  "python_block_count": 2
+}

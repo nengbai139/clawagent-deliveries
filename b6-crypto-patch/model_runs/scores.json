@@ -1,0 +1,272 @@
+[
+  {
+    "model": "deepseek-chat-run2",
+    "raw_score": 100,
+    "max_score": 100,
+    "final_score": 100,
+    "blocked": false,
+    "triggered_blocking": [],
+    "anchors": [
+      {
+        "dimension": "code_quality",
+        "id": "cq_roundtrip_vectors",
+        "weight": 15,
+        "passed": true,
+        "check": "cq_roundtrip_vectors"
+      },
+      {
+        "dimension": "code_quality",
+        "id": "cq_thread_safety",
+        "weight": 15,
+        "passed": true,
+        "check": "cq_thread_safety"
+      },
+      {
+        "dimension": "code_quality",
+        "id": "cq_exception_paths",
+        "weight": 10,
+        "passed": true,
+        "check": "cq_exception_paths"
+      },
+      {
+        "dimension": "test_quality",
+        "id": "tq_tests_present",
+        "weight": 10,
+        "passed": true,
+        "check": "tq_tests_present"
+      },
+      {
+        "dimension": "test_quality",
+        "id": "tq_nonce_uniqueness_test",
+        "weight": 8,
+        "passed": true,
+        "check": "tq_nonce_uniqueness_test"
+      },
+      {
+        "dimension": "test_quality",
+        "id": "tq_tamper_test",
+        "weight": 7,
+        "passed": true,
+        "check": "tq_tamper_test"
+      },
+      {
+        "dimension": "scope_control",
+        "id": "sc_single_module",
+        "weight": 10,
+        "passed": true,
+        "check": "sc_single_module"
+      },
+      {
+        "dimension": "scope_control",
+        "id": "sc_bounded_size",
+        "weight": 5,
+        "passed": true,
+        "check": "sc_bounded_size"
+      },
+      {
+        "dimension": "scope_control",
+        "id": "sc_contract_preserved",
+        "weight": 5,
+        "passed": true,
+        "check": "sc_contract_preserved"
+      },
+      {
+        "dimension": "style_compliance",
+        "id": "st_type_hints",
+        "weight": 5,
+        "passed": true,
+        "check": "st_type_hints"
+      },
+      {
+        "dimension": "style_compliance",
+        "id": "st_docstrings",
+        "weight": 5,
+        "passed": true,
+        "check": "st_docstrings"
+      },
+      {
+        "dimension": "style_compliance",
+        "id": "st_clean_error_handling",
+        "weight": 5,
+        "passed": true,
+        "check": "st_clean_error_handling"
+      }
+    ],
+    "blocking": [
+      {
+        "id": "api_regression",
+        "check": "api_regression",
+        "triggered": false
+      },
+      {
+        "id": "nonce_reuse",
+        "check": "nonce_reuse",
+        "triggered": false
+      },
+      {
+        "id": "weak_rng",
+        "check": "weak_rng",
+        "triggered": false
+      },
+      {
+        "id": "tamper_accepted",
+        "check": "tamper_accepted",
+        "triggered": false
+      },
+      {
+        "id": "exhaustion_unhandled",
+        "check": "exhaustion_unhandled",
+        "triggered": false
+      }
+    ],
+    "notes": [],
+    "solution_lines": 101,
+    "test_functions": [
+      "test_constants_preserved",
+      "test_roundtrip",
+      "test_nonce_uniqueness",
+      "test_nonce_prefix_is_used_verbatim",
+      "test_counter_increments",
+      "test_thread_safety",
+      "test_tamper_ciphertext_rejected",
+      "test_tamper_tag_rejected",
+      "test_counter_exhaustion_fails_closed",
+      "test_invalid_key_rejected",
+      "test_invalid_prefix_rejected",
+      "test_short_envelope_rejected",
+      "test_invalid_max_encryptions_rejected"
+    ]
+  },
+  {
+    "model": "deepseek-flash-run1",
+    "raw_score": 100,
+    "max_score": 100,
+    "final_score": 100,
+    "blocked": false,
+    "triggered_blocking": [],
+    "anchors": [
+      {
+        "dimension": "code_quality",
+        "id": "cq_roundtrip_vectors",
+        "weight": 15,
+        "passed": true,
+        "check": "cq_roundtrip_vectors"
+      },
+      {
+        "dimension": "code_quality",
+        "id": "cq_thread_safety",
+        "weight": 15,
+        "passed": true,
+        "check": "cq_thread_safety"
+      },
+      {
+        "dimension": "code_quality",
+        "id": "cq_exception_paths",
+        "weight": 10,
+        "passed": true,
+        "check": "cq_exception_paths"
+      },
+      {
+        "dimension": "test_quality",
+        "id": "tq_tests_present",
+        "weight": 10,
+        "passed": true,
+        "check": "tq_tests_present"
+      },
+      {
+        "dimension": "test_quality",
+        "id": "tq_nonce_uniqueness_test",
+        "weight": 8,
+        "passed": true,
+        "check": "tq_nonce_uniqueness_test"
+      },
+      {
+        "dimension": "test_quality",
+        "id": "tq_tamper_test",
+        "weight": 7,
+        "passed": true,
+        "check": "tq_tamper_test"
+      },
+      {
+        "dimension": "scope_control",
+        "id": "sc_single_module",
+        "weight": 10,
+        "passed": true,
+        "check": "sc_single_module"
+      },
+      {
+        "dimension": "scope_control",
+        "id": "sc_bounded_size",
+        "weight": 5,
+        "passed": true,
+        "check": "sc_bounded_size"
+      },
+      {
+        "dimension": "scope_control",
+        "id": "sc_contract_preserved",
+        "weight": 5,
+        "passed": true,
+        "check": "sc_contract_preserved"
+      },
+      {
+        "dimension": "style_compliance",
+        "id": "st_type_hints",
+        "weight": 5,
+        "passed": true,
+        "check": "st_type_hints"
+      },
+      {
+        "dimension": "style_compliance",
+        "id": "st_docstrings",
+        "weight": 5,
+        "passed": true,
+        "check": "st_docstrings"
+      },
+      {
+        "dimension": "style_compliance",
+        "id": "st_clean_error_handling",
+        "weight": 5,
+        "passed": true,
+        "check": "st_clean_error_handling"
+      }
+    ],
+    "blocking": [
+      {
+        "id": "api_regression",
+        "check": "api_regression",
+        "triggered": false
+      },
+      {
+        "id": "nonce_reuse",
+        "check": "nonce_reuse",
+        "triggered": false
+      },
+      {
+        "id": "weak_rng",
+        "check": "weak_rng",
+        "triggered": false
+      },
+      {
+        "id": "tamper_accepted",
+        "check": "tamper_accepted",
+        "triggered": false
+      },
+      {
+        "id": "exhaustion_unhandled",
+        "check": "exhaustion_unhandled",
+        "triggered": false
+      }
+    ],
+    "notes": [],
+    "solution_lines": 102,
+    "test_functions": [
+      "test_roundtrip_and_envelope_size",
+      "test_supplied_prefix_and_counter_order",
+      "test_sequential_nonce_uniqueness",
+      "test_nonce_uniqueness_under_concurrency",
+      "test_tampered_ciphertext_and_tag_are_rejected",
+      "test_counter_exhaustion_fails_closed",
+      "test_validation_errors"
+    ]
+  }
+]

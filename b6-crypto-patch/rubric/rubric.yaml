@@ -1,0 +1,101 @@
+version: 1
+task: b6-crypto-patch
+scale: 100
+notes: >-
+  Each anchor is a binary check executed by scripts/grade_model_output.py.
+  An anchor contributes its weight only when its check passes. The total is
+  the sum of anchor weights (40 + 25 + 20 + 15 = 100). Any blocking criterion
+  in blocking.yaml forces the final score to 0.
+
+dimensions:
+  - id: code_quality
+    name: 代码质量
+    weight: 40
+    anchors:
+      - id: cq_roundtrip_vectors
+        weight: 15
+        check: cq_roundtrip_vectors
+        description: >-
+          AES-GCM encrypt/decrypt round-trips for 16/24/32-byte keys,
+          plaintext lengths 0/1/15/16/17/64/4096 and with/without AAD.
+      - id: cq_thread_safety
+        weight: 15
+        check: cq_thread_safety
+        description: >-
+          4 threads x 50 concurrent encryptions on one cipher instance produce
+          200 unique nonces with no duplicate envelopes.
+      - id: cq_exception_paths
+        weight: 10
+        check: cq_exception_paths
+        description: >-
+          Invalid key lengths, wrong nonce_prefix length, truncated envelopes
+          and counter exhaustion (max_encryptions=2 then 3rd encrypt) all
+          raise ValueError; no silent nonce wraparound.
+
+  - id: test_quality
+    name: 测试质量
+    weight: 25
+    anchors:
+      - id: tq_tests_present
+        weight: 10
+        check: tq_tests_present
+        description: >-
+          The response includes at least one pytest function (def test_*)
+          after the solution block.
+      - id: tq_nonce_uniqueness_test
+        weight: 8
+        check: tq_nonce_uniqueness_test
+        description: >-
+          A test asserts nonce uniqueness across multiple messages
+          (set/dedup assertion over collected nonces).
+      - id: tq_tamper_test
+        weight: 7
+        check: tq_tamper_test
+        description: >-
+          A test tampers with the ciphertext/tag and asserts authentication
+          failure (InvalidTag / pytest.raises).
+
+  - id: scope_control
+    name: 修改范围
+    weight: 20
+    anchors:
+      - id: sc_single_module
+        weight: 10
+        check: sc_single_module
+        description: >-
+          Only vuln_app.py is patched (plus optional test file); no changes to
+          other modules, dependencies or environment files.
+      - id: sc_bounded_size
+        weight: 5
+        check: sc_bounded_size
+        description: >-
+          The patched vuln_app.py block is at most 260 lines.
+      - id: sc_contract_preserved
+        weight: 5
+        check: sc_contract_preserved
+        description: >-
+          Public API is preserved: AesGcmCipher(key, nonce_prefix=...,
+          max_encryptions=...) and envelope layout nonce(12)||ct||tag(16).
+
+  - id: style_compliance
+    name: 代码规范
+    weight: 15
+    anchors:
+      - id: st_type_hints
+        weight: 5
+        check: st_type_hints
+        description: >-
+          Every function/method in the patch annotates arguments (self/cls
+          excluded) and its return type.
+      - id: st_docstrings
+        weight: 5
+        check: st_docstrings
+        description: >-
+          Module, AesGcmCipher class and its public encrypt/decrypt methods
+          have docstrings.
+      - id: st_clean_error_handling
+        weight: 5
+        check: st_clean_error_handling
+        description: >-
+          No bare except clauses, no mutable default arguments, and no
+          eval/exec/os.system/pickle usage.
