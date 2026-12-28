@@ -1,0 +1,31 @@
+name: finobs-harbor
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-finobs}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finobs}
+      POSTGRES_DB: ${POSTGRES_DB:-finobs}
+    ports:
+      - "${FINOBS_DB_PORT:-55432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-finobs} -d ${POSTGRES_DB:-finobs}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    restart: unless-stopped
+
+  seed:
+    image: python:3.12-slim
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FINOBS_DATABASE_URL: postgresql://${POSTGRES_USER:-finobs}:${POSTGRES_PASSWORD:-finobs}@db:5432/${POSTGRES_DB:-finobs}
+    volumes:
+      - ./seed.py:/seed/seed.py:ro
+    command: ["sh", "-c", "pip install --quiet 'psycopg[binary]==3.3.11' && python /seed/seed.py"]
+    restart: "no"

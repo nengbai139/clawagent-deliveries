@@ -1,0 +1,8 @@
+.venv/
+.venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+reference/mutants/
+.mutmut-cache/
+coverage/

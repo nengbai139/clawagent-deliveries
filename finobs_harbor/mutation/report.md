@@ -1,0 +1,52 @@
+# 变异测试报告（mutation/report.md）
+
+- 工具：`mutmut 3.10.0`
+- 生成时间（UTC）：`2026-12-28T07:46:59Z`
+- 变异目标：`reference/app/ledger_svc.py`、`reference/app/observe.py`、`reference/app/config.py`
+- 测试集合：`reference/tests/`（全部用例通过，见 `solution_check`）
+- 总变异体数（total）：**656**
+- 杀死数（killed）：**618**
+- 存活数（survived）：**38**
+- 超时 / 可疑 / 无测试：0 / 0 / 0
+- 存活率：**5.79%**（阈值 < 15%）⇒ **PASS**
+
+## 存活变异体清单
+
+- `app.config.x_p95_sla_ms__mutmut_14`
+- `app.config.x_p95_window_size__mutmut_14`
+- `app.ledger_svc.x_expected_period__mutmut_11`
+- `app.ledger_svc.x_expected_period__mutmut_15`
+- `app.ledger_svc.x_expected_period__mutmut_17`
+- `app.ledger_svc.x_expected_period__mutmut_20`
+- `app.ledger_svc.x_expected_period__mutmut_3`
+- `app.ledger_svc.x_record_entry__mutmut_16`
+- `app.ledger_svc.x_record_entry__mutmut_18`
+- `app.ledger_svc.x_record_entry__mutmut_19`
+- `app.ledger_svc.x_record_entry__mutmut_35`
+- `app.ledger_svc.x_record_entry__mutmut_37`
+- `app.ledger_svc.x_record_entry__mutmut_55`
+- `app.ledger_svc.x_record_entry__mutmut_56`
+- `app.ledger_svc.x_record_entry__mutmut_62`
+- `app.ledger_svc.x_record_entry__mutmut_78`
+- `app.ledger_svc.x_record_entry__mutmut_80`
+- `app.ledger_svc.x_record_entry__mutmut_87`
+- `app.ledger_svc.x_record_entry__mutmut_88`
+- `app.ledger_svc.x_record_entry__mutmut_89`
+- `app.observe.x_compute_error_rate__mutmut_11`
+- `app.observe.x_compute_error_rate__mutmut_7`
+- `app.observe.x_compute_p95__mutmut_14`
+- `app.observe.x_configure_logging__mutmut_11`
+- `app.observe.x_configure_logging__mutmut_14`
+- `app.observe.x_configure_logging__mutmut_17`
+- `app.observe.x_configure_logging__mutmut_22`
+- `app.observe.x_configure_logging__mutmut_23`
+- `app.observe.x_log_event__mutmut_12`
+- `app.observe.x_log_event__mutmut_5`
+- `app.observe.x_log_event__mutmut_53`
+- `app.observe.x_log_event__mutmut_54`
+- `app.observe.x_log_event__mutmut_57`
+- `app.observe.x_log_event__mutmut_58`
+- `app.observe.x_log_event__mutmut_60`
+- `app.observe.xǁReconcileMetricsǁ__init____mutmut_12`
+- `app.observe.xǁReconcileMetricsǁrecord__mutmut_6`
+- `app.observe.xǁReconcileMetricsǁrender__mutmut_4`

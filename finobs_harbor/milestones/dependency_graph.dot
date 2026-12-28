@@ -1,0 +1,70 @@
+digraph finobs_harbor_milestones {
+    rankdir=LR;
+    node [shape=box, style="rounded,filled", fillcolor="#eef4fb", fontname="Helvetica"];
+    edge [color="#4a6fa5"];
+
+    subgraph cluster_m1 {
+        label="M1 环境与故障基线";
+        M1 [label="M1 环境搭建与故障基线"];
+        M1_1 [label="M1.1 docker-compose.yml"];
+        M1_2 [label="M1.2 init.sql"];
+        M1_3 [label="M1.3 seed.py"];
+        M1_4 [label="M1.4 故障基线 app + TASK.md"];
+        M1 -> M1_1;
+        M1 -> M1_2;
+        M1 -> M1_3;
+        M1 -> M1_4;
+        M1_2 -> M1_3;
+    }
+
+    subgraph cluster_m2 {
+        label="M2 参考解与判分测试";
+        M2 [label="M2 参考解与判分测试"];
+        M2_1 [label="M2.1 ledger_svc.py"];
+        M2_2 [label="M2.2 observe.py"];
+        M2_3 [label="M2.3 migrations"];
+        M2_4 [label="M2.4 reference/tests"];
+        M2_5 [label="M2.5 verifier 七项检查"];
+        M2 -> M2_1;
+        M2 -> M2_2;
+        M2 -> M2_3;
+        M2 -> M2_4;
+        M2 -> M2_5;
+        M2_1 -> M2_4;
+        M2_2 -> M2_4;
+        M2_3 -> M2_4;
+        M2_4 -> M2_5;
+    }
+
+    subgraph cluster_m3 {
+        label="M3 变异测试";
+        M3 [label="M3 变异测试与质量验证"];
+        M3_1 [label="M3.1 mutmut 配置"];
+        M3_2 [label="M3.2 mutmut run"];
+        M3_3 [label="M3.3 mutation/report.md + summary.json"];
+        M3 -> M3_1;
+        M3_1 -> M3_2;
+        M3_2 -> M3_3;
+    }
+
+    subgraph cluster_m4 {
+        label="M4 试做审计合规";
+        M4 [label="M4 模型试做与反作弊审计"];
+        M4_1 [label="M4.1 model_trial/report.md"];
+        M4_2 [label="M4.2 model_trial/audit.md"];
+        M4_3 [label="M4.3 SOURCES.md + LICENSE.md"];
+        M4_4 [label="M4.4 docs/orders/17325.md"];
+        M4 -> M4_1;
+        M4 -> M4_2;
+        M4 -> M4_3;
+        M4 -> M4_4;
+        M4_1 -> M4_2;
+    }
+
+    M1 -> M2;
+    M2 -> M3;
+    M3 -> M4;
+    M1_4 -> M2_1 [style=dashed, label="接口定义"];
+    M2_5 -> M3_1 [style=dashed, label="测试集合"];
+    M3_3 -> M4_2 [style=dashed, label="审计证据"];
+}
