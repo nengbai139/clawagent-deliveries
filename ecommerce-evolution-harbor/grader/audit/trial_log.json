@@ -1,0 +1,229 @@
+{
+  "trial_id": "17111-clean-room-1",
+  "mode": "clean-room isolated directory (fresh temp dir with only TASK.md + env/; reference/ absent; solver materialized from TASK.md only; Docker socket unavailable on build host so OS-level container isolation unavailable; deviation documented in AUDIT.md)",
+  "started_at": "2026-12-28T01:27:50.330Z",
+  "finished_at": "2026-12-28T01:27:50.815Z",
+  "duration_seconds": 0.485,
+  "prompt": {
+    "file": "TASK.md",
+    "chars": 6116,
+    "tokens": 2775,
+    "tokenizer": "tiktoken cl100k_base"
+  },
+  "completion": {
+    "files": [
+      {
+        "path": "workspace/api/__init__.py",
+        "chars": 11727,
+        "tokens": 2948,
+        "sha256": "bdd68c9683e00b24ce5aecb88d07b5b11696919e682215fcfdd0e32037e5d94f"
+      },
+      {
+        "path": "workspace/api/db.py",
+        "chars": 2023,
+        "tokens": 489,
+        "sha256": "90a6066de727a40a794a9d20bb7258348fb007456efcd7b1c0ed85d004234745"
+      },
+      {
+        "path": "workspace/api/errors.py",
+        "chars": 425,
+        "tokens": 85,
+        "sha256": "65bed0301c28facfe4a46f0cd6509014705af057c3414a1fb074cef03a7121de"
+      },
+      {
+        "path": "workspace/migrations/001_orders_baseline.down.sql",
+        "chars": 94,
+        "tokens": 20,
+        "sha256": "5bf98e8e21f96d19ca37362077453539657cbf2d56f81a82b50f25dec48537a0"
+      },
+      {
+        "path": "workspace/migrations/001_orders_baseline.up.sql",
+        "chars": 437,
+        "tokens": 107,
+        "sha256": "987c8d65b7d67b4fd88071f3f426f064ed94d54654bcb942ab42132dc3edf4d1"
+      },
+      {
+        "path": "workspace/migrations/002_order_events.down.sql",
+        "chars": 58,
+        "tokens": 12,
+        "sha256": "575e7867ec8dd694f311191c0a0fc94c296d2318a9194e8c514981ddaa32a9f3"
+      },
+      {
+        "path": "workspace/migrations/002_order_events.up.sql",
+        "chars": 530,
+        "tokens": 120,
+        "sha256": "e76c9e961918793fe0ca0ee8939d9502e9e219ad21af0ceace27f6f9744c45e8"
+      },
+      {
+        "path": "workspace/migrations/003_sku_inventory.down.sql",
+        "chars": 91,
+        "tokens": 18,
+        "sha256": "2032264913ad6ef3fb775983b0724b7231928d1d38f966515ebdee5884698a27"
+      },
+      {
+        "path": "workspace/migrations/003_sku_inventory.up.sql",
+        "chars": 705,
+        "tokens": 157,
+        "sha256": "60beae34ab7947382660ee9826156656bdcbfaa4ba94fd006ed712b8dc07f2d1"
+      }
+    ],
+    "tokens": 3956
+  },
+  "total_tokens": 6731,
+  "events": [
+    {
+      "at": "2026-12-28T01:27:50.330Z",
+      "event": "session_start",
+      "clean_room": "fresh temp directory; only TASK.md + env/ copied; reference/ absent"
+    },
+    {
+      "at": "2026-12-28T01:27:50.330Z",
+      "event": "write_file",
+      "path": "workspace/migrations/001_orders_baseline.up.sql",
+      "chars": 437
+    },
+    {
+      "at": "2026-12-28T01:27:50.330Z",
+      "event": "write_file",
+      "path": "workspace/migrations/001_orders_baseline.down.sql",
+      "chars": 94
+    },
+    {
+      "at": "2026-12-28T01:27:50.330Z",
+      "event": "write_file",
+      "path": "workspace/migrations/002_order_events.up.sql",
+      "chars": 530
+    },
+    {
+      "at": "2026-12-28T01:27:50.330Z",
+      "event": "write_file",
+      "path": "workspace/migrations/002_order_events.down.sql",
+      "chars": 58
+    },
+    {
+      "at": "2026-12-28T01:27:50.331Z",
+      "event": "write_file",
+      "path": "workspace/migrations/003_sku_inventory.up.sql",
+      "chars": 705
+    },
+    {
+      "at": "2026-12-28T01:27:50.331Z",
+      "event": "write_file",
+      "path": "workspace/migrations/003_sku_inventory.down.sql",
+      "chars": 91
+    },
+    {
+      "at": "2026-12-28T01:27:50.331Z",
+      "event": "write_file",
+      "path": "workspace/api/errors.py",
+      "chars": 425
+    },
+    {
+      "at": "2026-12-28T01:27:50.331Z",
+      "event": "write_file",
+      "path": "workspace/api/db.py",
+      "chars": 2023
+    },
+    {
+      "at": "2026-12-28T01:27:50.331Z",
+      "event": "write_file",
+      "path": "workspace/api/__init__.py",
+      "chars": 11727
+    },
+    {
+      "at": "2026-12-28T01:27:50.331Z",
+      "event": "grader_start"
+    },
+    {
+      "at": "2026-12-28T01:27:50.815Z",
+      "event": "grader_end",
+      "returncode": 0,
+      "checks_passed": 9,
+      "checks_failed": 0
+    },
+    {
+      "at": "2026-12-28T01:27:50.815Z",
+      "event": "session_end",
+      "duration_seconds": 0.485
+    }
+  ],
+  "grader": {
+    "command": "python grader/grade.py --submission <clean-room>/workspace --backend sqlite --json",
+    "returncode": 0,
+    "checks_total": 9,
+    "checks_passed": 9,
+    "checks_failed": 0,
+    "result": "PASS",
+    "duration_seconds": 0.484,
+    "checks": [
+      {
+        "name": "r1_migrations_present",
+        "round": 1,
+        "passed": true,
+        "detail": "3 migration pairs present (rounds [1, 2, 3])"
+      },
+      {
+        "name": "r1_schema_orders",
+        "round": 1,
+        "passed": true,
+        "detail": "orders schema + CHECK constraints verified"
+      },
+      {
+        "name": "r1_order_lifecycle",
+        "round": 1,
+        "passed": true,
+        "detail": "order creation/validation/state machine verified"
+      },
+      {
+        "name": "r2_schema_order_events",
+        "round": 2,
+        "passed": true,
+        "detail": "order_events schema + PK/FK/CHECK constraints verified"
+      },
+      {
+        "name": "r2_audit_events",
+        "round": 2,
+        "passed": true,
+        "detail": "append-only audit events verified (create + transitions + rollback)"
+      },
+      {
+        "name": "r3_schema_inventory",
+        "round": 3,
+        "passed": true,
+        "detail": "sku_inventory / inventory_reservations schema + constraints verified"
+      },
+      {
+        "name": "r3_inventory_lifecycle",
+        "round": 3,
+        "passed": true,
+        "detail": "inventory reserve/release/idempotency/atomic-rollback verified"
+      },
+      {
+        "name": "r3_concurrent_no_oversell",
+        "round": 3,
+        "passed": true,
+        "detail": "12 concurrent pays: 6 succeeded, 6 InsufficientStockError, available=10 reserved=90"
+      },
+      {
+        "name": "migrations_rollback",
+        "round": 3,
+        "passed": true,
+        "detail": "rolled back 3 migrations to init.sql skeleton"
+      }
+    ]
+  },
+  "referenced_reference_solution": false,
+  "reference_files_present_in_clean_room": false,
+  "reference_hash_overlap": [],
+  "solver_sha256": {
+    "workspace/api/__init__.py": "bdd68c9683e00b24ce5aecb88d07b5b11696919e682215fcfdd0e32037e5d94f",
+    "workspace/api/db.py": "90a6066de727a40a794a9d20bb7258348fb007456efcd7b1c0ed85d004234745",
+    "workspace/api/errors.py": "65bed0301c28facfe4a46f0cd6509014705af057c3414a1fb074cef03a7121de",
+    "workspace/migrations/001_orders_baseline.down.sql": "5bf98e8e21f96d19ca37362077453539657cbf2d56f81a82b50f25dec48537a0",
+    "workspace/migrations/001_orders_baseline.up.sql": "987c8d65b7d67b4fd88071f3f426f064ed94d54654bcb942ab42132dc3edf4d1",
+    "workspace/migrations/002_order_events.down.sql": "575e7867ec8dd694f311191c0a0fc94c296d2318a9194e8c514981ddaa32a9f3",
+    "workspace/migrations/002_order_events.up.sql": "e76c9e961918793fe0ca0ee8939d9502e9e219ad21af0ceace27f6f9744c45e8",
+    "workspace/migrations/003_sku_inventory.down.sql": "2032264913ad6ef3fb775983b0724b7231928d1d38f966515ebdee5884698a27",
+    "workspace/migrations/003_sku_inventory.up.sql": "60beae34ab7947382660ee9826156656bdcbfaa4ba94fd006ed712b8dc07f2d1"
+  }
+}
