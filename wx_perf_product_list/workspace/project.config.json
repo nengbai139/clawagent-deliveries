@@ -1,0 +1,12 @@
+{
+  "description": "微信小程序性能优化练习（全部数据为虚构数据）",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.3.4",
+  "appid": "touristappid",
+  "projectname": "wx_perf_product_list"
+}

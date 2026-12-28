@@ -1,0 +1,28 @@
+<view class="page">
+  <view class="tabs">
+    <view
+      wx:for="{{categories}}"
+      wx:key="key"
+      class="tab {{activeCategory === item.key ? 'active' : ''}}"
+      bindtap="onCategoryTap"
+      data-category="{{item.key}}"
+    >{{item.label}}</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中...</view>
+  <view wx:elif="{{products.length === 0}}" class="empty">暂无商品</view>
+  <view wx:else class="list">
+    <view
+      wx:for="{{products}}"
+      wx:key="id"
+      class="card"
+      bindtap="onProductTap"
+      data-id="{{item.id}}"
+    >
+      <image class="cover" src="{{item.imageUrl}}" lazy-load="{{lazyLoad}}" mode="aspectFill" />
+      <view class="title">{{item.title}}</view>
+      <view class="price">¥{{item.priceCents / 100}}</view>
+      <view class="stock">库存 {{item.stock}}</view>
+    </view>
+  </view>
+</view>

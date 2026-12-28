@@ -1,0 +1,5 @@
+<view class="detail">
+  <view class="heading">商品详情</view>
+  <view class="field">商品 ID：{{productId}}</view>
+  <view class="hint">本页为虚构数据演示页，不包含真实商品信息。</view>
+</view>
