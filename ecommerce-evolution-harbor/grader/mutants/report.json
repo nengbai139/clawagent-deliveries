@@ -1,0 +1,275 @@
+{
+  "tool": "grader/mutants/run_mutants.py (mutmut-compatible operators for Python + SQL migration operators; mutmut 3.10 lacks SQL mutation support)",
+  "command": "python grader/mutants/run_mutants.py --backend sqlite",
+  "generated_at": "2026-12-28T01:30:53Z",
+  "backend": "sqlite",
+  "threshold": 0.85,
+  "total": 23,
+  "killed": 22,
+  "survived": 1,
+  "score": 0.9565,
+  "duration_seconds": 11.507,
+  "mutants": [
+    {
+      "id": "orders_qty_min_one",
+      "file": "api/orders.py",
+      "operator": "constant-replace",
+      "description": "create_order qty 校验 min_value=1 -> 0",
+      "status": "killed",
+      "killed_by": [
+        "r1_order_lifecycle",
+        "r2_audit_events"
+      ],
+      "duration_seconds": 0.474
+    },
+    {
+      "id": "orders_price_nonnegative",
+      "file": "api/orders.py",
+      "operator": "constant-replace",
+      "description": "create_order unit_price 校验 min_value=0 -> -100",
+      "status": "killed",
+      "killed_by": [
+        "r1_order_lifecycle"
+      ],
+      "duration_seconds": 0.628
+    },
+    {
+      "id": "orders_allow_shipped_cancel",
+      "file": "api/orders.py",
+      "operator": "state-machine-replace",
+      "description": "ALLOWED_TRANSITIONS['shipped'] 从空集改为允许 cancelled",
+      "status": "killed",
+      "killed_by": [
+        "r1_order_lifecycle",
+        "r3_inventory_lifecycle"
+      ],
+      "duration_seconds": 0.43
+    },
+    {
+      "id": "orders_skip_create_event",
+      "file": "api/orders.py",
+      "operator": "call-remove",
+      "description": "create_order 不写初始审计事件",
+      "status": "killed",
+      "killed_by": [
+        "r2_audit_events",
+        "r3_inventory_lifecycle",
+        "r3_concurrent_no_oversell"
+      ],
+      "duration_seconds": 0.411
+    },
+    {
+      "id": "orders_skip_transition_event",
+      "file": "api/orders.py",
+      "operator": "call-remove",
+      "description": "transition_order 不写状态迁移审计事件",
+      "status": "killed",
+      "killed_by": [
+        "r2_audit_events",
+        "r3_concurrent_no_oversell"
+      ],
+      "duration_seconds": 0.532
+    },
+    {
+      "id": "orders_hardcode_actor",
+      "file": "api/orders.py",
+      "operator": "identifier-replace",
+      "description": "transition_order 审计 actor 固定为 system",
+      "status": "killed",
+      "killed_by": [
+        "r2_audit_events"
+      ],
+      "duration_seconds": 0.478
+    },
+    {
+      "id": "orders_skip_reserve",
+      "file": "api/orders.py",
+      "operator": "call-remove",
+      "description": "pending->paid 不预占库存",
+      "status": "killed",
+      "killed_by": [
+        "r3_inventory_lifecycle",
+        "r3_concurrent_no_oversell"
+      ],
+      "duration_seconds": 0.618
+    },
+    {
+      "id": "orders_skip_release",
+      "file": "api/orders.py",
+      "operator": "call-remove",
+      "description": "paid->cancelled 不释放库存",
+      "status": "killed",
+      "killed_by": [
+        "r3_inventory_lifecycle"
+      ],
+      "duration_seconds": 0.469
+    },
+    {
+      "id": "orders_wrong_total",
+      "file": "api/orders.py",
+      "operator": "arithmetic-replace",
+      "description": "total_price_cents 从乘法改成加法",
+      "status": "killed",
+      "killed_by": [
+        "r1_order_lifecycle"
+      ],
+      "duration_seconds": 0.528
+    },
+    {
+      "id": "orders_always_seq_one",
+      "file": "api/orders.py",
+      "operator": "expression-replace",
+      "description": "事件序号 MAX(event_seq)+1 固定为 1",
+      "status": "killed",
+      "killed_by": [
+        "r1_order_lifecycle",
+        "r2_audit_events",
+        "r3_inventory_lifecycle",
+        "r3_concurrent_no_oversell"
+      ],
+      "duration_seconds": 0.241
+    },
+    {
+      "id": "orders_ignore_duplicate",
+      "file": "api/orders.py",
+      "operator": "condition-replace",
+      "description": "create_order 不再检测重复 order_id",
+      "status": "killed",
+      "killed_by": [
+        "r1_order_lifecycle"
+      ],
+      "duration_seconds": 0.522
+    },
+    {
+      "id": "validation_accept_bool",
+      "file": "api/validation.py",
+      "operator": "condition-replace",
+      "description": "require_int 不再拒绝 bool",
+      "status": "killed",
+      "killed_by": [
+        "r1_order_lifecycle"
+      ],
+      "duration_seconds": 0.484
+    },
+    {
+      "id": "inventory_skip_duplicate_check",
+      "file": "api/inventory.py",
+      "operator": "condition-replace",
+      "description": "_reserve_in_tx 不再先查已有预占",
+      "status": "killed",
+      "killed_by": [
+        "r3_inventory_lifecycle"
+      ],
+      "duration_seconds": 0.616
+    },
+    {
+      "id": "inventory_release_no_restore",
+      "file": "api/inventory.py",
+      "operator": "call-remove",
+      "description": "释放预占时不恢复 available_qty / 扣减 reserved_qty",
+      "status": "killed",
+      "killed_by": [
+        "r3_inventory_lifecycle"
+      ],
+      "duration_seconds": 0.428
+    },
+    {
+      "id": "inventory_skip_for_update",
+      "file": "api/inventory.py",
+      "operator": "expression-replace",
+      "description": "_for_update 返回空串（移除 PostgreSQL 行锁提示）",
+      "status": "survived",
+      "killed_by": [],
+      "duration_seconds": 0.437,
+      "rationale": "仅在 PostgreSQL 后端生效的锁提示；SQLite 兜底路径由 BEGIN IMMEDIATE 写事务串行化，故在 SQLite 后端判分下等价存活（合理）。"
+    },
+    {
+      "id": "sql001_drop_qty_check",
+      "file": "migrations/001_orders_baseline.up.sql",
+      "operator": "sql-constraint-remove",
+      "description": "orders 删除 CHECK (qty > 0)",
+      "status": "killed",
+      "killed_by": [
+        "r1_schema_orders"
+      ],
+      "duration_seconds": 0.633
+    },
+    {
+      "id": "sql001_drop_status_check",
+      "file": "migrations/001_orders_baseline.up.sql",
+      "operator": "sql-constraint-remove",
+      "description": "orders 删除 status 枚举 CHECK",
+      "status": "killed",
+      "killed_by": [
+        "r1_schema_orders"
+      ],
+      "duration_seconds": 0.486
+    },
+    {
+      "id": "sql002_drop_fk",
+      "file": "migrations/002_order_events.up.sql",
+      "operator": "sql-constraint-remove",
+      "description": "order_events 删除 order_id 外键",
+      "status": "killed",
+      "killed_by": [
+        "r2_schema_order_events"
+      ],
+      "duration_seconds": 0.524
+    },
+    {
+      "id": "sql002_wrong_pk",
+      "file": "migrations/002_order_events.up.sql",
+      "operator": "sql-constraint-replace",
+      "description": "order_events 主键改为 (order_id, to_status)",
+      "status": "killed",
+      "killed_by": [
+        "r2_schema_order_events"
+      ],
+      "duration_seconds": 0.432
+    },
+    {
+      "id": "sql003_drop_unique",
+      "file": "migrations/003_sku_inventory.up.sql",
+      "operator": "sql-constraint-remove",
+      "description": "inventory_reservations 删除 UNIQUE(order_id, sku_id)",
+      "status": "killed",
+      "killed_by": [
+        "r3_schema_inventory"
+      ],
+      "duration_seconds": 0.623
+    },
+    {
+      "id": "sql003_drop_available_check",
+      "file": "migrations/003_sku_inventory.up.sql",
+      "operator": "sql-constraint-remove",
+      "description": "sku_inventory 删除 CHECK (available_qty >= 0)",
+      "status": "killed",
+      "killed_by": [
+        "r3_schema_inventory"
+      ],
+      "duration_seconds": 0.404
+    },
+    {
+      "id": "sql003_drop_reservation_fk",
+      "file": "migrations/003_sku_inventory.up.sql",
+      "operator": "sql-constraint-remove",
+      "description": "inventory_reservations 删除 sku_id 外键",
+      "status": "killed",
+      "killed_by": [
+        "r3_schema_inventory"
+      ],
+      "duration_seconds": 0.424
+    },
+    {
+      "id": "sql001_down_noop",
+      "file": "migrations/001_orders_baseline.down.sql",
+      "operator": "sql-migration-noop",
+      "description": "001 down 迁移变成空操作",
+      "status": "killed",
+      "killed_by": [
+        "migrations_rollback"
+      ],
+      "duration_seconds": 0.642
+    }
+  ]
+}
