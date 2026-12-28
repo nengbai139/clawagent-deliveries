@@ -1,7 +1,7 @@
 # 变异测试报告（mutation/report.md）
 
 - 工具：`mutmut 3.10.0`
-- 生成时间（UTC）：`2026-12-28T07:46:59Z`
+- 生成时间（UTC）：`2026-12-28T10:04:57Z`
 - 变异目标：`reference/app/ledger_svc.py`、`reference/app/observe.py`、`reference/app/config.py`
 - 测试集合：`reference/tests/`（全部用例通过，见 `solution_check`）
 - 总变异体数（total）：**656**
