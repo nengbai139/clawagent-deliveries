@@ -1,0 +1,50 @@
+{
+  "model": "deepseek-flash",
+  "base_url": "https://api.deepseek.com/anthropic",
+  "step1": {
+    "input_sha256": "61cba0056b1cc970594bd9fcadc4b6f5620e1b42c0507f2c954e1ac8ef8758a2",
+    "input_chars": 13339,
+    "start_utc": "2026-12-28T06:52:08.865566Z",
+    "end_utc": "2026-12-28T06:52:46.995975Z",
+    "duration_seconds": 38.13,
+    "response_model": "deepseek-flash",
+    "stop_reason": "max_tokens",
+    "usage": {
+      "input_tokens": 161,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 3584,
+      "output_tokens": 7000,
+      "service_tier": "standard",
+      "output_tokens_details": {
+        "thinking_tokens": 6378,
+        "safety_tokens": 0
+      }
+    }
+  },
+  "step2": {
+    "input_sha256": "03988780aa70c892a060c54262c34bd2073926f70270b70832af5582276cbfbf",
+    "input_chars": 14735,
+    "start_utc": "2026-12-28T06:52:46.996152Z",
+    "end_utc": "2026-12-28T06:53:33.379568Z",
+    "duration_seconds": 46.383,
+    "response_model": "deepseek-flash",
+    "stop_reason": "max_tokens",
+    "usage": {
+      "input_tokens": 4368,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "output_tokens": 12000,
+      "service_tier": "standard",
+      "output_tokens_details": {
+        "thinking_tokens": 9868,
+        "safety_tokens": 0
+      }
+    }
+  },
+  "reference_overlap": {
+    "step2_tokens": 1702,
+    "reference_tokens": 2317,
+    "longest_common_run_tokens": 13,
+    "max_contiguous_token_overlap_ratio": 0.0076
+  }
+}
