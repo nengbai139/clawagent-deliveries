@@ -1,0 +1,4 @@
+<view class="container">
+  <text>{{title}}</text>
+  <navigator url="/pages/order/order">查看订单</navigator>
+</view>

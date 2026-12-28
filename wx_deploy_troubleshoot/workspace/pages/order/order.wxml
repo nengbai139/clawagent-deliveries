@@ -1,0 +1,13 @@
+<view class="order-page">
+  <view wx:if="{{loading}}" class="loading">加载中…</view>
+  <view wx:elif="{{errorCode !== 0}}" class="error">加载失败（错误码：{{errorCode}}）</view>
+  <view wx:else class="order-list">
+    <view class="order-item" wx:for="{{orders}}" wx:key="orderId">
+      <text class="order-id">{{item.orderId}}</text>
+      <text class="sku-name">{{item.skuName}}</text>
+      <text class="qty">x{{item.qty}}</text>
+      <text class="unit-price">￥{{item.unitPrice}}</text>
+      <text class="status">{{item.status}}</text>
+    </view>
+  </view>
+</view>
