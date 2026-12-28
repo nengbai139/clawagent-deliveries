@@ -1,5 +1,7 @@
 # 子任务依赖图
 
+> 编号映射：本图 M0–M3 与 `MILESTONES.md` 同名里程碑对应；本图 M4（判分器）/M5（变异测试）属于 `MILESTONES.md` 的 M4，本图 M6（试做审计）/M7（文档来源）属于 `MILESTONES.md` 的 M5。
+
 ```mermaid
 flowchart TD
     M0["M0 环境基线<br/>init.sql / docker-compose(55432) / seed.py"]

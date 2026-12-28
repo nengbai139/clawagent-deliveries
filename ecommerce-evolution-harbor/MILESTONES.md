@@ -1,5 +1,7 @@
 # 里程碑拆解与检查点
 
+> 编号映射：本文件里程碑为 M0–M5（M4 = 判分器与变异测试，M5 = 过程文档与交付审计）；`DEPENDENCY.md` 把判分器、变异测试、试做审计、文档来源细分为 M4–M7 子节点，映射关系：DEPENDENCY M4→MILESTONES M4、M5→M4、M6→M5、M7→M5。
+
 环境基线（实测）：Python 3.12.3（CPython）、pytest 8.3.5、SQLite 3.45.1、PostgreSQL 16.16、
 psycopg 3.3.11、tiktoken（cl100k_base）。所有命令均在 `ecommerce-evolution-harbor/` 目录下执行；
 `--backend sqlite` 为无 Docker 时的同构兜底，PostgreSQL 16 结果单独标注。
