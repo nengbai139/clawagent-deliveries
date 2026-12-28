@@ -358,12 +358,18 @@ def test_sources_md_covers_every_delivery_file_and_allows_training():
         f"missing from SOURCES: {sorted(actual_files - set(rows))}; "
         f"extra in SOURCES: {sorted(set(rows) - actual_files)}"
     )
+    assert "原创" in sources_text and "不包含真实生产数据" in sources_text
     for rel_path, cells in rows.items():
         assert len(cells) == 5, rel_path
         assert cells[1], f"{rel_path}: missing source"
         assert cells[2], f"{rel_path}: missing license"
+        assert "MIT" in cells[2] or "随本单交付授权" in cells[2], (
+            f"{rel_path}: unexpected license {cells[2]!r}"
+        )
         assert cells[3] in {"是", "允许", "yes", "true"}, f"{rel_path}: training not allowed"
         assert cells[4] in {"是", "允许", "yes", "true"}, f"{rel_path}: rewrite not allowed"
+    assert "cryptography==41.0.7" in sources_text
+    assert "Apache-2.0 OR BSD-3-Clause" in sources_text
 
 
 def test_docs_order_22857_and_root_readme_index_all_tests():
