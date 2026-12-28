@@ -1,0 +1,36 @@
+"""休闲小品·专家级 游戏引擎（纯标准库、确定性）."""
+from .game import (
+    FRAME_MS,
+    FRAME_RATE_HZ,
+    HEIGHT,
+    MAX_LIVES,
+    SCENE_ID,
+    SCENE_NAME,
+    TARGET_SCORE_GOAL,
+    TIME_MS,
+    TOTAL_FRAMES,
+    VERSION,
+    WIDTH,
+    Game,
+    GameResult,
+    Rng,
+    run_replay,
+)
+
+__all__ = [
+    "VERSION",
+    "SCENE_ID",
+    "SCENE_NAME",
+    "WIDTH",
+    "HEIGHT",
+    "FRAME_RATE_HZ",
+    "FRAME_MS",
+    "TOTAL_FRAMES",
+    "TIME_MS",
+    "TARGET_SCORE_GOAL",
+    "MAX_LIVES",
+    "Rng",
+    "Game",
+    "GameResult",
+    "run_replay",
+]

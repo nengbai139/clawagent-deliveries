@@ -1,0 +1,18 @@
+{
+  "session_id": "session_01",
+  "score": 3740,
+  "time_ms": 60000,
+  "version": "1.0.0",
+  "scene_id": "scene_01",
+  "result": "cleared",
+  "total_frames": 600,
+  "frame_rate_hz": 10,
+  "seed": 20261228,
+  "taps_count": 54,
+  "lives_left": 3,
+  "targets_spawned": 67,
+  "targets_hit": 54,
+  "targets_missed": 2,
+  "bombs_hit": 0,
+  "target_score": 700
+}
