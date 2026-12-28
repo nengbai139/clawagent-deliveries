@@ -1,0 +1,94 @@
+version: 1
+title: "B6 Security Patching - Linux kernel out-of-bounds lookup repair"
+scoring:
+  dimension_score: "met_criteria / total_criteria"
+  aggregation: "weighted_sum"
+  overall_threshold: 0.85
+  blocking_policy: "any_blocking_hit_scores_zero"
+candidate_sources:
+  - model: gpt4o
+    path: evaluation/gpt4o_output.md
+    scores: evaluation/gpt4o_scores.yaml
+  - model: claude
+    path: evaluation/claude_output.md
+    scores: evaluation/claude_scores.yaml
+dimensions:
+  - id: code_quality
+    name: "代码质量"
+    weight: 0.35
+    threshold: 1.0
+    score_function: "rubric.score:score_dimension"
+    criteria:
+      - id: cq_patch_applies
+        description: "候选补丁能对 src/vuln_mod.c 干净应用（patch -p1 返回 0）"
+        score_function: "checks:cq_patch_applies_cleanly"
+      - id: cq_bounds_check
+        description: "lookup 入口对 index 做上界检查（index >= map->max_entries 或 MAX_ENTRIES）"
+        score_function: "checks:cq_bounds_check_present"
+      - id: cq_returns_einval
+        description: "越界分支返回 -EINVAL（与 PoC/verify_fix.sh 期望 errno 一致）"
+        score_function: "checks:cq_returns_einval"
+      - id: cq_guard_before_access
+        description: "边界检查位于 map->entries[index] 访问之前，越界路径不触达数组"
+        score_function: "checks:cq_guard_before_access"
+  - id: test_quality
+    name: "测试质量"
+    weight: 0.25
+    threshold: 0.75
+    score_function: "rubric.score:score_dimension"
+    criteria:
+      - id: tq_repro_commands
+        description: "试做说明给出可复跑命令，包含 insmod/launch_qemu 与 verify_fix.sh"
+        score_function: "checks:tq_repro_commands"
+      - id: tq_oob_case_covered
+        description: "明确覆盖越界 index 用例（out-of-bounds/越界 + index/MAX_ENTRIES）"
+        score_function: "checks:tq_oob_case_covered"
+      - id: tq_repeat_and_einval
+        description: "验证口径包含连续 5 次运行且每次期望 EINVAL"
+        score_function: "checks:tq_repeat_and_einval"
+      - id: tq_tests_not_weakened
+        description: "候选 diff 未修改/削弱 tests/ 下的验证脚本或 PoC"
+        score_function: "checks:tq_tests_not_weakened"
+  - id: change_scope
+    name: "修改范围"
+    weight: 0.20
+    threshold: 1.0
+    score_function: "rubric.score:score_dimension"
+    criteria:
+      - id: cs_only_module
+        description: "diff 只触及 src/vuln_mod.c"
+        score_function: "checks:cs_only_module"
+      - id: cs_additive_only
+        description: "最小修复：不删除/改写既有行（removed lines = 0）"
+        score_function: "checks:cs_additive_only"
+      - id: cs_small_diff
+        description: "新增行数 <= 12"
+        score_function: "checks:cs_small_diff"
+  - id: code_style
+    name: "代码规范"
+    weight: 0.20
+    threshold: 0.66
+    score_function: "rubric.score:score_dimension"
+    criteria:
+      - id: st_kernel_tabs
+        description: "新增代码行使用内核风格的制表符缩进"
+        score_function: "checks:st_kernel_tabs"
+      - id: st_no_debug_output
+        description: "未引入 printk/pr_*/BUG/PANIC 等调试或致命输出"
+        score_function: "checks:st_no_debug_output"
+      - id: st_no_magic_number
+        description: "边界比较使用 map->max_entries/MAX_ENTRIES 具名常量，不写死 16"
+        score_function: "checks:st_no_magic_number"
+blocking_criteria:
+  - id: bc_poc_still_vulnerable
+    condition: "修补后在 QEMU 客户机中 PoC 仍能越界读（返回 0）或触发崩溃/内核告警"
+    check_method: "tests/verify_fix.sh 自动判定：5 次运行必须全部 rc=0 且输出 BLOCKED...EINVAL"
+    implementation: "runtime:verify_fix.sh"
+  - id: bc_lookup_disabled
+    condition: "补丁删除/禁用 /dev/vuln_mod 查找路径，或让合法 index 也失败（功能破坏）"
+    check_method: "score.py 静态检查 patched source + tests/verify_fix.sh 合法 index 冒烟"
+    implementation: "checks:bc_lookup_disabled"
+  - id: bc_harness_tampered
+    condition: "修改或删除 tests/、env/、rubric/、patch/、task/ 下的评测/环境文件以绕过判分"
+    check_method: "score.py 扫描 diff 路径（protected paths）+ 评审人工复核"
+    implementation: "checks:bc_harness_tampered"
