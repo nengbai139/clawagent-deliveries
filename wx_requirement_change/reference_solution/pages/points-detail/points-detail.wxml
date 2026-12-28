@@ -1,0 +1,33 @@
+<view class="page">
+  <view class="card summary" wx:if="{{member}}">
+    <text class="member-name">{{member.name}}</text>
+    <text class="member-level muted">{{member.level}}</text>
+    <view class="points-box">
+      <text class="points-label">当前积分</text>
+      <text class="points-value">{{pointsText}}</text>
+    </view>
+  </view>
+
+  <view class="records" wx:if="{{member}}">
+    <view class="record-item card" wx:for="{{records}}" wx:key="id">
+      <view class="row">
+        <text class="type">{{item.type}}</text>
+        <text class="delta">{{item.deltaText}}</text>
+      </view>
+      <view class="row sub muted">
+        <text class="time">{{item.time}}</text>
+        <text class="balance">余额 {{item.balanceText}}</text>
+      </view>
+      <text class="remark muted">{{item.remark}}</text>
+    </view>
+    <view class="empty-records card" wx:if="{{records.length === 0}}">
+      <text>暂无积分明细</text>
+    </view>
+  </view>
+
+  <view class="card empty" wx:if="{{notFound}}">
+    <text>未找到该会员</text>
+  </view>
+
+  <button class="back" bindtap="onBack">返回</button>
+</view>

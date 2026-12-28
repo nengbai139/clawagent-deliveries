@@ -1,0 +1,36 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 20rpx;
+}
+
+.title {
+  font-size: 40rpx;
+  font-weight: 600;
+}
+
+.count {
+  font-size: 24rpx;
+}
+
+.member-item .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.member-item .row.sub {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+}
+
+.member-item .name {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.member-item .level {
+  font-size: 24rpx;
+  color: #2563eb;
+}

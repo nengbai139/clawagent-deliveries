@@ -1,0 +1,29 @@
+<view class="page">
+  <view class="header">
+    <text class="title">会员列表</text>
+    <text class="count muted">共 {{members.length}} 位会员</text>
+  </view>
+
+  <view class="list">
+    <view
+      class="member-item card"
+      wx:for="{{members}}"
+      wx:key="id"
+      bindtap="onTapMember"
+      data-id="{{item.id}}"
+    >
+      <view class="row">
+        <text class="name">{{item.name}}</text>
+        <text class="level">{{item.level}}</text>
+      </view>
+      <view class="row sub muted">
+        <text class="joined">入会 {{item.joinedAt}}</text>
+        <text class="points">积分 {{item.points}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty card" wx:if="{{members.length === 0}}">
+    <text>暂无会员</text>
+  </view>
+</view>

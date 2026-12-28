@@ -1,0 +1,36 @@
+<view class="page">
+  <view class="card" wx:if="{{member}}">
+    <text class="name">{{member.name}}</text>
+    <view class="field">
+      <text class="label muted">会员编号</text>
+      <text class="value">{{member.id}}</text>
+    </view>
+    <view class="field">
+      <text class="label muted">等级</text>
+      <text class="value">{{member.level}}</text>
+    </view>
+    <view class="field">
+      <text class="label muted">手机号</text>
+      <text class="value">{{member.phone}}</text>
+    </view>
+    <view class="field">
+      <text class="label muted">入会日期</text>
+      <text class="value">{{member.joinedAt}}</text>
+    </view>
+    <view class="field">
+      <text class="label muted">当前积分</text>
+      <text class="value">{{member.points}}</text>
+    </view>
+  </view>
+
+  <view class="card empty" wx:if="{{notFound}}">
+    <text>未找到该会员</text>
+  </view>
+
+  <view class="card entry" wx:if="{{member}}" bindtap="onTapPoints" data-id="{{member.id}}">
+    <text class="entry-title">查看积分明细</text>
+    <text class="entry-arrow muted">></text>
+  </view>
+
+  <button class="back" bindtap="onBack">返回列表</button>
+</view>
