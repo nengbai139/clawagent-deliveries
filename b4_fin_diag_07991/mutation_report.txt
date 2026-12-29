@@ -1,0 +1,107 @@
+====================================================================
+变异测试报告 · 订单 17004 财务中台故障诊断与恢复
+====================================================================
+目标文件: reference_solution/ledger_service.py
+测试套件: tests/test_service_units.py
+运行环境: Python 3.12.3 | pytest 9.2.0 | psycopg2 2.9.10 (dt dec pq3 ext lo64) | PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1) | Linux-6.8.0-124-generic-aarch64-with-glibc2.39
+变异算子类别: arithmetic_reversal, delete_statement, return_replacement, condition_negation
+说明: 使用自研确定性变异运行器（与 mutmut 同类的四类算子）；每个变异体在隔离 workspace 副本上运行集成测试。
+
+summary: total=8 killed=8 survived=0 kill_rate=100.00% threshold=80% passed=True
+baseline_tests_passed=True elapsed_ms=13522.0
+
+--------------------------------------------------------------------
+id  | operator            | status   | killed_by                                      | description
+--------------------------------------------------------------------
+M01 | arithmetic_reversal | killed   | tests/test_service_units.py::test_transfer_moves_balance_and_writes_two_entries | 转账转出余额 SQL：balance_cents - amount 改为 + amount
+M02 | arithmetic_reversal | killed   | tests/test_service_units.py::test_reconcile_batches_repairs_half_commit_atomically | 对账重算余额：debit 符号由 -amount 改为 +amount
+M03 | delete_statement    | killed   | tests/test_service_units.py::test_transfer_moves_balance_and_writes_two_entries | 删除 transfer 中的 credit 总账分录 INSERT
+M04 | delete_statement    | killed   | tests/test_service_units.py::test_reconcile_batches_repairs_half_commit_atomically | 删除 reconcile_batches 中清理半提交分录的 DELETE
+M05 | return_replacement  | killed   | tests/test_service_units.py::test_reconcile_batches_repairs_half_commit_atomically | reconcile_batches 返回值 repaired 替换为 0
+M06 | return_replacement  | killed   | tests/test_service_units.py::test_list_statement_returns_joined_rows_in_desc_order | list_statement 返回值 result 替换为空列表
+M07 | condition_negation  | killed   | tests/test_service_units.py::test_transfer_moves_balance_and_writes_two_entries | transfer 同账户校验 from_id == to_id 取反为 !=
+M08 | condition_negation  | killed   | tests/test_service_units.py::test_reconcile_batches_repairs_half_commit_atomically | 对账半提交判定 HAVING 中 <> 取反为 =
+--------------------------------------------------------------------
+{
+  "total": 8,
+  "killed": 8,
+  "survived": 0,
+  "kill_rate_percent": 100.0,
+  "threshold_percent": 80.0,
+  "passed": true,
+  "baseline_tests_passed": true,
+  "elapsed_ms": 13522.0,
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-6.8.0-124-generic-aarch64-with-glibc2.39",
+    "pytest": "9.2.0",
+    "psycopg2": "2.9.10 (dt dec pq3 ext lo64)",
+    "postgres": "16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+  },
+  "mutants": [
+    {
+      "id": "M01",
+      "operator": "arithmetic_reversal",
+      "description": "转账转出余额 SQL：balance_cents - amount 改为 + amount",
+      "status": "killed",
+      "killed_by": "tests/test_service_units.py::test_transfer_moves_balance_and_writes_two_entries",
+      "elapsed_ms": 1086.5
+    },
+    {
+      "id": "M02",
+      "operator": "arithmetic_reversal",
+      "description": "对账重算余额：debit 符号由 -amount 改为 +amount",
+      "status": "killed",
+      "killed_by": "tests/test_service_units.py::test_reconcile_batches_repairs_half_commit_atomically",
+      "elapsed_ms": 1909.5
+    },
+    {
+      "id": "M03",
+      "operator": "delete_statement",
+      "description": "删除 transfer 中的 credit 总账分录 INSERT",
+      "status": "killed",
+      "killed_by": "tests/test_service_units.py::test_transfer_moves_balance_and_writes_two_entries",
+      "elapsed_ms": 1083.4
+    },
+    {
+      "id": "M04",
+      "operator": "delete_statement",
+      "description": "删除 reconcile_batches 中清理半提交分录的 DELETE",
+      "status": "killed",
+      "killed_by": "tests/test_service_units.py::test_reconcile_batches_repairs_half_commit_atomically",
+      "elapsed_ms": 1925.1
+    },
+    {
+      "id": "M05",
+      "operator": "return_replacement",
+      "description": "reconcile_batches 返回值 repaired 替换为 0",
+      "status": "killed",
+      "killed_by": "tests/test_service_units.py::test_reconcile_batches_repairs_half_commit_atomically",
+      "elapsed_ms": 1910.0
+    },
+    {
+      "id": "M06",
+      "operator": "return_replacement",
+      "description": "list_statement 返回值 result 替换为空列表",
+      "status": "killed",
+      "killed_by": "tests/test_service_units.py::test_list_statement_returns_joined_rows_in_desc_order",
+      "elapsed_ms": 703.3
+    },
+    {
+      "id": "M07",
+      "operator": "condition_negation",
+      "description": "transfer 同账户校验 from_id == to_id 取反为 !=",
+      "status": "killed",
+      "killed_by": "tests/test_service_units.py::test_transfer_moves_balance_and_writes_two_entries",
+      "elapsed_ms": 1073.2
+    },
+    {
+      "id": "M08",
+      "operator": "condition_negation",
+      "description": "对账半提交判定 HAVING 中 <> 取反为 =",
+      "status": "killed",
+      "killed_by": "tests/test_service_units.py::test_reconcile_batches_repairs_half_commit_atomically",
+      "elapsed_ms": 1881.3
+    }
+  ]
+}
