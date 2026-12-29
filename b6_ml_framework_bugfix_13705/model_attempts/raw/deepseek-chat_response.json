@@ -1,0 +1,25 @@
+{
+  "id": "292ab690-eb54-4821-a983-edaa3a238974",
+  "type": "message",
+  "role": "assistant",
+  "model": "deepseek-chat",
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"autograd.py\": \"\\\"\\\"\\\"TensorGraph 自动微分核心：反向算子与反向拓扑遍历。\\\"\\\"\\\"\\n\\nfrom __future__ import annotations\\n\\nimport numpy as np\\n\\n\\ndef matmul_backward(grad_out, a, b):\\n    \\\"\\\"\\\"计算 C = A @ B 两侧输入的梯度，返回 (grad_a, grad_b)。\\\"\\\"\\\"\\n    return grad_out @ b.T, a.T @ grad_out\\n\\n\\ndef relu_backward(grad_out, x):\\n    \\\"\\\"\\\"计算 y = relu(x) 对输入 x 的梯度。\\\"\\\"\\\"\\n    return grad_out * (x > 0)\\n\\n\\ndef backward(root, grad=None):\\n    \\\"\\\"\\\"对 root 做反向传播，把梯度累加到计算图中的所有 requires_grad 节点。\\\"\\\"\\\"\\n    if grad is None:\\n        if root.data.size != 1:\\n            raise ValueError(\\\"grad must be provided for non-scalar outputs\\\")\\n        grad = np.ones_like(root.data)\\n    grad = np.asarray(grad, dtype=np.float64)\\n    if grad.shape != root.data.shape:\\n        raise ValueError(\\n            f\\\"grad shape {grad.shape} does not match output shape {root.data.shape}\\\"\\n        )\\n    root.grad = grad\\n\\n    topo: list = []\\n    visited: set[int] = set()\\n\\n    def visit(node) -> None:\\n        if id(node) in visited:\\n            return\\n        visited.add(id(node))\\n        for parent in node._prev:\\n            visit(parent)\\n        topo.append(node)\\n\\n    visit(root)\\n    for node in reversed(topo):\\n        node._backward()\\n\", \"optimizer.py\": \"\\\"\\\"\\\"TensorGraph 优化器：学习率调度与带动量的 SGD。\\\"\\\"\\\"\\n\\nfrom __future__ import annotations\\n\\nimport math\\n\\nimport numpy as np\\n\\n\\ndef lr_schedule(base_lr, step, total_steps, warmup_steps=0, min_lr=0.0):\\n    \\\"\\\"\\\"计算第 step 步（1-based）的学习率：线性 warmup + 余弦退火。\\\"\\\"\\\"\\n    if base_lr <= 0:\\n        raise ValueError(\\\"base_lr must be positive\\\")\\n    if total_steps < 1:\\n        raise ValueError(\\\"total_steps must be >= 1\\\")\\n    if warmup_steps < 0 or warmup_steps >= total_steps:\\n        raise ValueError(\\\"warmup_steps must satisfy 0 <= warmup_steps < total_steps\\\")\\n    if min_lr < 0 or min_lr > base_lr:\\n        raise ValueError(\\\"min_lr must satisfy 0 <= min_lr <= base_lr\\\")\\n    if step < 1:\\n        raise ValueError(\\\"step must be >= 1\\\")\\n    if warmup_steps > 0 and step <= warmup_steps:\\n        return base_lr * step / warmup_steps\\n    progress = (step - warmup_steps) / max(1, total_steps - warmup_steps)\\n    progress = min(1.0, max(0.0, progress))\\n    return min_lr + 0.5 * (base_lr - min_lr) * (1.0 + math.cos(math.pi * progress))\\n\\n\\nclass SGD:\\n    \\\"\\\"\\\"带动量与可选 L2 权重衰减的 SGD 优化器。\\\"\\\"\\\"\\n\\n    def __init__(\\n        self,\\n        params,\\n        base_lr=0.1,\\n        momentum=0.0,\\n        weight_decay=0.0,\\n        total_steps=1,\\n        warmup_steps=0,\\n        min_lr=0.0,\\n    ):\\n        \\\"\\\"\\\"保存参数列表与超参数；速度缓冲按参数形状初始化为 0。\\\"\\\"\\\"\\n        self.params = list(params)\\n        self.base_lr = float(base_lr)\\n        self.momentum = float(momentum)\\n        self.weight_decay = float(weight_decay)\\n        self.total_steps = int(total_steps)\\n        self.warmup_steps = int(warmup_steps)\\n        self.min_lr = float(min_lr)\\n        self.step_count = 0\\n        self.lr = self.base_lr\\n        self._velocity = [np.zeros_like(p.data) for p in self.params]\\n\\n    def step(self):\\n        \\\"\\\"\\\"执行一步参数更新。\\\"\\\"\\\"\\n        self.step_count += 1\\n        self.lr = lr_schedule(\\n            self.base_lr,\\n            self.step_count,\\n            self.total_steps,\\n            warmup_steps=self.warmup_steps,\\n            min_lr=self.min_lr,\\n        )\\n        for index, param in enumerate(self.params):\\n            if not param.requires_grad or param.grad is None:\\n                continue\\n            grad = param.grad\\n            if self.weight_decay:\\n                grad = grad + self.weight_decay * param.data\\n            velocity = self._velocity[index]\\n            velocity[:] = self.momentum * velocity + grad\\n            param.data -= self.lr * velocity\\n\"}"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 1528,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 1212,
+    "service_tier": "standard",
+    "output_tokens_details": {
+      "thinking_tokens": 0,
+      "safety_tokens": 0
+    }
+  }
+}

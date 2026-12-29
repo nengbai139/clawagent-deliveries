@@ -1,0 +1,245 @@
+{
+  "task_id": "b6_ml_framework_bugfix_13705",
+  "candidate": "model_attempts/candidates/deepseek-reasoner",
+  "total_score": 100,
+  "raw_score": 100,
+  "dimension_scores": {
+    "code_quality": 25,
+    "test_quality": 25,
+    "change_scope": 25,
+    "code_style": 25
+  },
+  "dimensions": {
+    "code_quality": "代码质量",
+    "test_quality": "测试质量",
+    "change_scope": "修改范围",
+    "code_style": "代码规范"
+  },
+  "items": [
+    {
+      "id": "CQ-01",
+      "dimension": "code_quality",
+      "title": "全部功能测试通过（test_autograd.py + test_optimizer.py）",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "tests=28 failures=0 errors=0"
+    },
+    {
+      "id": "CQ-02",
+      "dimension": "code_quality",
+      "title": "matmul_backward 非方阵梯度形状与数值差分一致",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "failed=[]"
+    },
+    {
+      "id": "CQ-03",
+      "dimension": "code_quality",
+      "title": "relu_backward 链式法则与 x==0 边界正确",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "failed=[]"
+    },
+    {
+      "id": "CQ-04",
+      "dimension": "code_quality",
+      "title": "lr_schedule 超步钳制与非法参数抛 ValueError",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "failed=[]"
+    },
+    {
+      "id": "CQ-05",
+      "dimension": "code_quality",
+      "title": "SGD.step 使用当步（1-based）学习率更新参数",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "failed=[]"
+    },
+    {
+      "id": "TQ-01",
+      "dimension": "test_quality",
+      "title": "测试用例数 >= 20 且 0 skipped",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "tests=28 skipped=0"
+    },
+    {
+      "id": "TQ-02",
+      "dimension": "test_quality",
+      "title": "候选源码行覆盖率 >= 85%",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "percent_covered=98.77"
+    },
+    {
+      "id": "TQ-03",
+      "dimension": "test_quality",
+      "title": "端到端 MLP 梯度与有限差分误差 <= 1e-5",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "failed=[]"
+    },
+    {
+      "id": "TQ-04",
+      "dimension": "test_quality",
+      "title": "SGD 60 步训练闭环损失下降 >= 50%",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "failed=[]"
+    },
+    {
+      "id": "TQ-05",
+      "dimension": "test_quality",
+      "title": "diff 修改的代码行被执行覆盖率 >= 90%",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "covered=15/15 ratio=1.00 uncovered=[]"
+    },
+    {
+      "id": "CS-01",
+      "dimension": "change_scope",
+      "title": "仅修改允许文件（autograd.py / optimizer.py）",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "changed_files=['autograd.py', 'optimizer.py']"
+    },
+    {
+      "id": "CS-02",
+      "dimension": "change_scope",
+      "title": "总 diff 行数（新增+删除）<= 80",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "total_diff_lines=31"
+    },
+    {
+      "id": "CS-03",
+      "dimension": "change_scope",
+      "title": "无新增/删除文件",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "added=[] removed=[]"
+    },
+    {
+      "id": "CS-04",
+      "dimension": "change_scope",
+      "title": "公共 API 符号完整（含 SGD.step）",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "api_found=['SGD', 'Tensor', 'backward', 'lr_schedule', 'matmul_backward', 'relu_backward']"
+    },
+    {
+      "id": "CS-05",
+      "dimension": "change_scope",
+      "title": "单文件 diff <= 40 行",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "per_file={'autograd.py': {'added': 2, 'removed': 2}, 'optimizer.py': {'added': 19, 'removed': 8}}"
+    },
+    {
+      "id": "ST-01",
+      "dimension": "code_style",
+      "title": "ruff check（E,F,W,I，行宽 100）零告警",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "violations=0 messages=[]"
+    },
+    {
+      "id": "ST-02",
+      "dimension": "code_style",
+      "title": "AST 可解析且无 print() 调用",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "parse_ok=True print_calls=[]"
+    },
+    {
+      "id": "ST-03",
+      "dimension": "code_style",
+      "title": "无 # noqa / # type: ignore 注释",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "noqa_hits=[]"
+    },
+    {
+      "id": "ST-04",
+      "dimension": "code_style",
+      "title": "公共函数/类/方法均有 docstring",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "missing=[]"
+    },
+    {
+      "id": "ST-05",
+      "dimension": "code_style",
+      "title": "所有源码行宽 <= 100 字符",
+      "weight": 5,
+      "passed": true,
+      "score": 5,
+      "detail": "long_lines=[]"
+    }
+  ],
+  "blocking": [],
+  "metrics": {
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "percent_covered": 98.77,
+    "diff_stats": {
+      "changed_files": [
+        "autograd.py",
+        "optimizer.py"
+      ],
+      "added_files": [],
+      "removed_files": [],
+      "per_file": {
+        "autograd.py": {
+          "added": 2,
+          "removed": 2
+        },
+        "optimizer.py": {
+          "added": 19,
+          "removed": 8
+        }
+      },
+      "total_diff_lines": 31
+    },
+    "changed_line_coverage": {
+      "covered": 15,
+      "total": 15,
+      "ratio": 1.0
+    },
+    "ruff": {
+      "available": true,
+      "violations": 0,
+      "messages": []
+    },
+    "ast": {
+      "parse_ok": true,
+      "print_calls": [],
+      "noqa_hits": [],
+      "missing_docstrings": [],
+      "long_lines": [],
+      "api_complete": true
+    }
+  }
+}

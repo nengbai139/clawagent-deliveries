@@ -1,0 +1,127 @@
+version: 1
+task_id: b6_ml_framework_bugfix_13705
+title: "TensorGraph 自动微分与优化器 Bug Fixing（专家级）"
+scale: 100
+grading_mode: deterministic
+scoring_rule: "每条细则 5 分，四维各 25 分；任一 Blocking Criteria 触发则 total_score 归零（见 blocking_criteria.yaml）"
+dimensions:
+  - id: code_quality
+    name: 代码质量
+    name_en: code_quality
+    weight: 25
+    items:
+      - id: CQ-01
+        title: "全部功能测试通过（test_autograd.py + test_optimizer.py）"
+        weight: 5
+        check: "junit tests > 0 且 failures == 0 且 errors == 0 且 pytest returncode == 0"
+        threshold: "failures + errors == 0"
+      - id: CQ-02
+        title: "matmul_backward 非方阵梯度形状与数值差分一致"
+        weight: 5
+        check: "test_matmul_backward_gradients_match_numeric 且 test_matmul_backward_shapes_match_inputs 均 passed"
+        threshold: "数值差分最大绝对误差 <= 1e-6 且 grad_a.shape == a.shape 且 grad_b.shape == b.shape"
+      - id: CQ-03
+        title: "relu_backward 链式法则与 x==0 边界正确"
+        weight: 5
+        check: "test_relu_backward_chain_rule 且 test_relu_backward_zero_boundary_is_zero 均 passed"
+        threshold: "x==0 处梯度 == 0 且 正值处梯度 == grad_out"
+      - id: CQ-04
+        title: "lr_schedule 超步钳制与非法参数抛 ValueError"
+        weight: 5
+        check: "test_lr_schedule_clamps_after_total_steps 且 test_lr_schedule_rejects_invalid_arguments 均 passed"
+        threshold: "step > total_steps 时 lr == min_lr；9 组非法参数均抛 ValueError"
+      - id: CQ-05
+        title: "SGD.step 使用当步（1-based）学习率更新参数"
+        weight: 5
+        check: "test_sgd_first_step_uses_schedule_lr_for_step_1 且 test_sgd_second_step_uses_step_2_lr 均 passed"
+        threshold: "首步 lr == 0.025（warmup=4, base_lr=0.1），参数 2.0 -> 1.975；两步后 1.925"
+  - id: test_quality
+    name: 测试质量
+    name_en: test_quality
+    weight: 25
+    items:
+      - id: TQ-01
+        title: "测试用例数 >= 20 且 0 skipped"
+        weight: 5
+        check: "junit tests >= 20 且 skipped == 0 且 errors == 0"
+        threshold: "tests >= 20, skipped == 0"
+      - id: TQ-02
+        title: "候选源码行覆盖率 >= 85%"
+        weight: 5
+        check: "pytest --cov=<candidate src> 的 coverage.json totals.percent_covered"
+        threshold: "percent_covered >= 85.0"
+      - id: TQ-03
+        title: "端到端 MLP 梯度与有限差分误差 <= 1e-5"
+        weight: 5
+        check: "test_mlp_backward_matches_numeric_finite_difference passed"
+        threshold: "所有叶子参数梯度与中心差分最大绝对误差 <= 1e-5"
+      - id: TQ-04
+        title: "SGD 60 步训练闭环损失下降 >= 50%"
+        weight: 5
+        check: "test_sgd_training_loop_reduces_loss passed"
+        threshold: "final_loss < 0.5 * initial_loss"
+      - id: TQ-05
+        title: "diff 修改的代码行被执行覆盖率 >= 90%"
+        weight: 5
+        check: "变更行集合与 coverage.json executed_lines 求交"
+        threshold: "covered_changed_lines / total_changed_lines >= 0.90"
+  - id: change_scope
+    name: 修改范围
+    name_en: change_scope
+    weight: 25
+    items:
+      - id: CS-01
+        title: "仅修改允许文件（autograd.py / optimizer.py）"
+        weight: 5
+        check: "candidate 与 environment/src 逐字节比较的 changed_files 集合是 {autograd.py, optimizer.py} 的子集"
+        threshold: "changed_files ⊆ {autograd.py, optimizer.py}"
+      - id: CS-02
+        title: "总 diff 行数（新增+删除）<= 80"
+        weight: 5
+        check: "difflib unified diff 统计全部 changed_files 的 added + removed 行数"
+        threshold: "total_diff_lines <= 80"
+      - id: CS-03
+        title: "无新增/删除文件"
+        weight: 5
+        check: "candidate 与 environment/src 文件集合完全一致"
+        threshold: "added_files == [] 且 removed_files == []"
+      - id: CS-04
+        title: "公共 API 符号完整（含 SGD.step）"
+        weight: 5
+        check: "AST 中存在顶层函数 matmul_backward/relu_backward/backward/lr_schedule 与类 SGD（含 step 方法）"
+        threshold: "5 个符号 + SGD.step 全部存在"
+      - id: CS-05
+        title: "单文件 diff <= 40 行"
+        weight: 5
+        check: "每个 changed_file 的 added + removed <= 40 且总 diff 行数 > 0"
+        threshold: "per_file_diff <= 40 且 changed_files 非空"
+  - id: code_style
+    name: 代码规范
+    name_en: code_style
+    weight: 25
+    items:
+      - id: ST-01
+        title: "ruff check（E,F,W,I，行宽 100）零告警"
+        weight: 5
+        check: "ruff check --isolated --select E,F,W,I --line-length 100 --output-format json <candidate>"
+        threshold: "violations == 0"
+      - id: ST-02
+        title: "AST 可解析且无 print() 调用"
+        weight: 5
+        check: "ast.parse 成功且 ast.walk 无 print(...) 调用"
+        threshold: "parse_ok 且 print_calls == []"
+      - id: ST-03
+        title: "无 # noqa / # type: ignore 注释"
+        weight: 5
+        check: "正则 #\\s*(noqa|type:\\s*ignore) 匹配数为 0"
+        threshold: "noqa_hits == []"
+      - id: ST-04
+        title: "公共函数/类/方法均有 docstring"
+        weight: 5
+        check: "ast.get_docstring 检查模块、非下划线开头的顶层函数/类及类公共方法"
+        threshold: "missing_docstrings == []"
+      - id: ST-05
+        title: "所有源码行宽 <= 100 字符"
+        weight: 5
+        check: "逐行 len(line) 检查候选目录全部 .py 文件"
+        threshold: "max_line_length <= 100"
