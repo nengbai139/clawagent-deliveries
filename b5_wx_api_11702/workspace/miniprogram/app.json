@@ -1,0 +1,11 @@
+{
+  "pages": [
+    "pages/member/member",
+    "pages/level/level"
+  ],
+  "window": {
+    "navigationBarTitleText": "会员等级查询",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black"
+  }
+}
