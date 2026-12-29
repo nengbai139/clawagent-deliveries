@@ -1,0 +1,18 @@
+财务中台 · 跨模块功能演进（订单 16926）里程碑依赖图
+
+workspace -> reference_solution -> verifier -> audit
+
+M1: workspace/schema.sql + workspace/migrations/V1,V2
+ |
+ v
+M2: workspace/src (baseline) --> reference_solution/src (gold)
+ |                                      |
+ +------------------+-------------------+
+                    v
+M3: verifier/{run.py, checks.py, scoring.py}
+                    |
+                    v
+           test/ 与 reports/mutation_report
+                    |
+                    v
+M4: AUDIT.md + model_trial/ + SOURCES.md + LICENSE.md

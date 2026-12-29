@@ -1,0 +1,70 @@
+{
+  "overlap": {
+    "ledger_service.py": {
+      "reference_lines": 61,
+      "trial_lines": 91,
+      "shared_normalized_lines": 47,
+      "line_jaccard": 0.4747,
+      "sequence_ratio": 0.6184,
+      "reference_sha256": "808499e4648c89905a1192d5fdb3e12be24f5690cf61dd01421557fa2abeddc1",
+      "trial_sha256": "d4b1f1a7cc535826328e3da2929b63d8d004da81fc0509acac64683ab9b1a4ab",
+      "identical": false
+    },
+    "db.py": {
+      "reference_lines": 112,
+      "trial_lines": 151,
+      "shared_normalized_lines": 86,
+      "line_jaccard": 0.6277,
+      "sequence_ratio": 0.7681,
+      "reference_sha256": "79c482b52fcaef0345f246d58a6277359f8bf316885d3f690822f38cdcaaa3b3",
+      "trial_sha256": "b87297d9b6af0aadd18282924971967da4ae8a22aab10f53f23ca839613b1d2b",
+      "identical": false
+    }
+  },
+  "anti_cheat": {
+    "trial_files": [
+      "model_trial/trial_candidate/src/db.py",
+      "model_trial/trial_candidate/src/ledger_service.py"
+    ],
+    "trial_forbidden_marker_hits": [],
+    "workspace_reference_solution_mentions": [],
+    "trial_reference_identical": false
+  },
+  "trial_score": 100,
+  "trial_passed_checks": 4,
+  "trial_total_checks": 4,
+  "trial_checks": {
+    "migration": {
+      "passed": true,
+      "detail_summary": {
+        "dialect": "postgresql"
+      }
+    },
+    "cross_module": {
+      "passed": true,
+      "detail_summary": {
+        "dialect": "postgresql",
+        "balance_cents": 7500,
+        "journal_line_rows": 4
+      }
+    },
+    "concurrency": {
+      "passed": true,
+      "detail_summary": {
+        "dialect": "postgresql",
+        "p95_ms": 18.919,
+        "error_rate": 0.0,
+        "actual_balance_cents": 8000
+      }
+    },
+    "rollback": {
+      "passed": true,
+      "detail_summary": {
+        "dialect": "postgresql",
+        "duplicate_voucher_conflict": true,
+        "journal_unique_conflict": true,
+        "balance_unique_conflict": true
+      }
+    }
+  }
+}

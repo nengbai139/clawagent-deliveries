@@ -1,0 +1,71 @@
+{
+  "generated_at": "2026-12-29T02:15:03Z",
+  "source_file": "reference_solution/src/ledger_service.py",
+  "source_sha256": "808499e4648c89905a1192d5fdb3e12be24f5690cf61dd01421557fa2abeddc1",
+  "total": 6,
+  "killed": 6,
+  "survived": 0,
+  "kill_rate": 1.0,
+  "threshold": 0.8,
+  "passed": true,
+  "control": {
+    "exit_code": 0,
+    "passed": true
+  },
+  "mutants": [
+    {
+      "id": "M01",
+      "operator": "delete-line",
+      "operator_cn": "删行",
+      "description": "删除 balance_service.apply_delta 调用（跨模块余额更新丢失）",
+      "killed": true,
+      "exit_code": 1,
+      "output_tail": "\ntest/concurrency_test.py:10: in test_cross_module_posting_updates_ledger_balance_and_journal_lines\n    assert result[\"passed\"], result\nE   AssertionError: {'name': 'cross_module', 'passed': False, 'detail': {'dialect': 'postgresql', 'fallback_from': None, 'ledger_rows': 2, 'balance_cents': None, ...}}\nE   assert False\n=========================== short test summary info ============================\nFAILED test/concurrency_test.py::test_cross_module_posting_updates_ledger_balance_and_journal_lines\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.19s"
+    },
+    {
+      "id": "M02",
+      "operator": "delete-line",
+      "operator_cn": "删行",
+      "description": "删除 journal_service.post_journal_lines 调用（明细分录丢失）",
+      "killed": true,
+      "exit_code": 1,
+      "output_tail": "\ntest/concurrency_test.py:10: in test_cross_module_posting_updates_ledger_balance_and_journal_lines\n    assert result[\"passed\"], result\nE   AssertionError: {'name': 'cross_module', 'passed': False, 'detail': {'dialect': 'postgresql', 'fallback_from': None, 'ledger_rows': 2, 'balance_cents': 7500, ...}}\nE   assert False\n=========================== short test summary info ============================\nFAILED test/concurrency_test.py::test_cross_module_posting_updates_ledger_balance_and_journal_lines\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.18s"
+    },
+    {
+      "id": "M03",
+      "operator": "boolean",
+      "operator_cn": "改布尔",
+      "description": "debit/credit 方向判断取反（余额符号反转）",
+      "killed": true,
+      "exit_code": 1,
+      "output_tail": "test/concurrency_test.py:10: in test_cross_module_posting_updates_ledger_balance_and_journal_lines\n    assert result[\"passed\"], result\nE   AssertionError: {'name': 'cross_module', 'passed': False, 'detail': {'dialect': 'postgresql', 'fallback_from': None, 'ledger_rows': 2, 'balance_cents': -7500, ...}}\nE   assert False\n=========================== short test summary info ============================\nFAILED test/concurrency_test.py::test_cross_module_posting_updates_ledger_balance_and_journal_lines\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.19s"
+    },
+    {
+      "id": "M04",
+      "operator": "boolean",
+      "operator_cn": "改布尔",
+      "description": "唯一约束判断取反（PostingConflict 不再抛出）",
+      "killed": true,
+      "exit_code": 1,
+      "output_tail": "saction_and_journal_lines\n    assert result[\"passed\"], result\nE   AssertionError: {'name': 'rollback', 'passed': False, 'detail': {'dialect': 'postgresql', 'fallback_from': None, 'baseline_snapshot': {'ledger_entries': 1, 'journal_lines': 2, 'balance_cents': 1000}, 'baseline_ok': True, ...}}\nE   assert False\n=========================== short test summary info ============================\nFAILED test/concurrency_test.py::test_unique_conflict_rolls_back_whole_transaction_and_journal_lines\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 2 passed in 0.80s"
+    },
+    {
+      "id": "M05",
+      "operator": "arithmetic",
+      "operator_cn": "改算术",
+      "description": "credit 方向符号取反（else -amount_cents -> else amount_cents）",
+      "killed": true,
+      "exit_code": 1,
+      "output_tail": "test/concurrency_test.py:10: in test_cross_module_posting_updates_ledger_balance_and_journal_lines\n    assert result[\"passed\"], result\nE   AssertionError: {'name': 'cross_module', 'passed': False, 'detail': {'dialect': 'postgresql', 'fallback_from': None, 'ledger_rows': 2, 'balance_cents': 17500, ...}}\nE   assert False\n=========================== short test summary info ============================\nFAILED test/concurrency_test.py::test_cross_module_posting_updates_ledger_balance_and_journal_lines\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.19s"
+    },
+    {
+      "id": "M06",
+      "operator": "index",
+      "operator_cn": "删索引",
+      "description": "删除行元组下标 row[0]（int(row) 类型错误）",
+      "killed": true,
+      "exit_code": 1,
+      "output_tail": "rency_test.py:10: in test_cross_module_posting_updates_ledger_balance_and_journal_lines\n    assert result[\"passed\"], result\nE   AssertionError: {'name': 'cross_module', 'passed': False, 'detail': {'error': \"TypeError: int() argument must be a string, a bytes-like object or a real number, not 'tuple'\"}}\nE   assert False\n=========================== short test summary info ============================\nFAILED test/concurrency_test.py::test_cross_module_posting_updates_ledger_balance_and_journal_lines\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.17s"
+    }
+  ]
+}
