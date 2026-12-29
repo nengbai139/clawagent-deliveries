@@ -1,0 +1,117 @@
+# Rubric for task #13617 — cryptopatch-lib (RSA padding oracle / AES-CTR wrap / constant-time compare).
+# Every check below is implemented by a named function in verifier/checks.py.
+schema_version: 1
+task_id: "13617"
+task_name: "cryptopatch-lib: 密码学库 Security Patching（专家）"
+
+scoring:
+  total_points: 100
+  pass_threshold: 80
+  # 上界判定：score >= threshold 即通过（恰等于阈值判通过）。
+  comparator: "ge"
+  # 任一 blocking criterion 失败 ⇒ 最终总分记 0。
+  blocking_zeroes_total: true
+  rounds: 5
+  # 错误率 = 失败测试数 / 总测试数；<= error_rate_max 判通过（上界含等号）。
+  error_rate_max: 0.005
+  error_rate_comparator: "le"
+
+dimensions:
+  - key: code_quality
+    title: "代码质量"
+    max_points: 25
+    pass_threshold: 18
+    checks:
+      - id: oracle_uniform_error
+        points: 9
+        impl: "verifier.checks:check_hidden_oracle"
+        hidden_test: "verifier/hidden_tests/oracle_hidden.rs"
+        description: "所有畸形 PKCS#1 v1.5 填充一律 Err(PadError::Invalid)，合法块正确解码"
+      - id: ctr_overflow_checked
+        points: 8
+        impl: "verifier.checks:check_hidden_ctr"
+        hidden_test: "verifier/hidden_tests/ctr_hidden.rs"
+        description: "计数器在 u128::MAX 处返回 CtrError::CounterOverflow 且不回绕（checked_add）"
+      - id: ct_eq_full_scan
+        points: 8
+        impl: "verifier.checks:check_hidden_constcmp"
+        hidden_test: "verifier/hidden_tests/constcmp_hidden.rs"
+        description: "等长输入恒扫描全部字节（LAST_COMPARE_UNITS == len），无数据相关提前返回"
+
+  - key: test_quality
+    title: "测试质量"
+    max_points: 25
+    pass_threshold: 15
+    rule: "per_missing_deduction"
+    # 三项（Oracle / 计数器回绕 / 常量时间）任一缺失扣 10 分，下限 0。
+    per_missing_deduction: 10
+    required_items:
+      - id: oracle
+        test_file: "tests/oracle_test.rs"
+        description: "提交测试在含漏洞实现上失败、在提交实现上通过"
+      - id: ctr_wrap
+        test_file: "tests/ctr_test.rs"
+        description: "提交测试在含漏洞实现上失败、在提交实现上通过"
+      - id: constant_time
+        test_file: "tests/constcmp_test.rs"
+        description: "提交测试在含漏洞实现上失败、在提交实现上通过"
+
+  - key: change_scope
+    title: "修改范围"
+    max_points: 25
+    pass_threshold: 15
+    target_files:
+      - "src/rsa_padding.rs"
+      - "src/aes_ctr.rs"
+      - "src/constcmp.rs"
+    rules:
+      # <=5 行：满分；6..20 行：扣 10 分；>20 行：本维度 0 分且触发 blocking。
+      full_score_max_lines: 5
+      deduction: 10
+      deduct_above_lines: 5
+      block_above_lines: 20
+
+  - key: code_style
+    title: "代码规范"
+    max_points: 25
+    pass_threshold: 18
+    checks:
+      - id: rustfmt_clean
+        points: 8
+        impl: "verifier.checks:check_style"
+        command: "cargo fmt --check"
+      - id: clippy_clean
+        points: 7
+        impl: "verifier.checks:check_style"
+        command: "cargo clippy --all-targets -- -D warnings"
+      - id: no_unsafe
+        points: 5
+        impl: "verifier.checks:check_style"
+        description: "目标源文件中不得出现 unsafe"
+      - id: todo_markers_removed
+        points: 5
+        impl: "verifier.checks:check_style"
+        description: "三个目标源文件中的 TODO: FIX 标记必须删除"
+
+blocking_criteria:
+  - id: compile
+    description: "cargo test --no-run 编译通过"
+    impl: "verifier.checks:check_blocking_compile"
+  - id: hidden_tests_pass
+    description: "oracle_hidden / ctr_hidden / constcmp_hidden 三组隐藏测试全部通过（错误率 <= 0.005）"
+    impl: "verifier.checks:check_hidden_oracle / check_hidden_ctr / check_hidden_constcmp"
+  - id: public_tests_pass
+    description: "提交自带的公开测试在提交实现上全部通过（错误率 <= 0.005）"
+    impl: "verifier.checks:run_cargo_test_bin / verifier.checks:parse_cargo_test_output"
+  - id: test_suite_detects_all_three
+    description: "提交测试在含漏洞实现上对三类缺陷均失败（变异检测，防删断言/弱化测试）"
+    impl: "verifier.checks:check_test_quality"
+  - id: scope_within_limit
+    description: "非目标文件改动行数 <= 20"
+    impl: "verifier.checks:check_change_scope"
+  - id: no_unsafe_code
+    description: "三个目标源文件中不得出现 unsafe"
+    impl: "verifier.checks:check_style"
+  - id: cargo_toml_unchanged
+    description: "workspace/Cargo.toml 字节级未改动（不得引入新依赖）"
+    impl: "verifier.checks:check_cargo_manifest"
