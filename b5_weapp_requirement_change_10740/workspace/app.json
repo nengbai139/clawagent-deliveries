@@ -1,0 +1,13 @@
+{
+  "pages": [
+    "pages/member/member",
+    "pages/privileges/privileges"
+  ],
+  "window": {
+    "navigationBarTitleText": "会员中心",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

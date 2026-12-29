@@ -1,0 +1,14 @@
+{
+  "name": "b5-weapp-requirement-change-10740",
+  "version": "1.0.0",
+  "private": true,
+  "description": "B5 微信小程序需求变更：会籍详情页字段与缓存同步（虚构示例，可独立启动与判分）",
+  "license": "MIT",
+  "scripts": {
+    "smoke": "node verifier/mock/wxMock.js --workspace workspace --scenario load_network",
+    "verifier:workspace": "node verifier/mock/wxMock.js --workspace workspace --scenario load_network"
+  },
+  "dependencies": {
+    "miniprogram-simulate": "^1.7.0"
+  }
+}
