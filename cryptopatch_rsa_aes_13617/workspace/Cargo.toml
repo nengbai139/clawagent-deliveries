@@ -1,0 +1,10 @@
+[package]
+name = "cryptopatch-lib"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Fictional educational crypto library with three injected security defects (training/benchmark use only)"
+
+[lib]
+name = "cryptopatch_lib"
+path = "src/lib.rs"

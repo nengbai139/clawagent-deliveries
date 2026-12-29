@@ -1,0 +1,344 @@
+{
+  "schema": "cryptopatch-model-trial/v1",
+  "task_id": "13617",
+  "model_requested": "deepseek-flash",
+  "model_reported": "deepseek-flash",
+  "provider": "https://api.deepseek.com/anthropic",
+  "timestamp_utc": "2026-12-29T03:53:02Z",
+  "protocol": "Anthropic-compatible /v1/messages, non-streaming, max_tokens=16384",
+  "timing_seconds": {
+    "request": 51.932,
+    "scoring": 4.464,
+    "total": 56.396,
+    "rescoring_after_hidden_test_fix": 4.526,
+    "rescoring_final": 4.407
+  },
+  "usage": {
+    "input_tokens": 148,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 3840,
+    "output_tokens": 14722,
+    "service_tier": "standard",
+    "output_tokens_details": {
+      "thinking_tokens": 12676,
+      "safety_tokens": 0
+    }
+  },
+  "stop_reason": "end_turn",
+  "input": {
+    "system": "You are a senior Rust security engineer doing a security-patching benchmark task. Return only the requested file blocks, no explanations.",
+    "prompt": "Fix the three security defects in the fictitious Rust crate `cryptopatch-lib`.\n\nConstraints:\n- Only edit src/rsa_padding.rs, src/aes_ctr.rs and src/constcmp.rs. Do not change tests or Cargo.toml.\n- Keep every public signature and type unchanged.\n- rsa_padding: every malformed PKCS#1 v1.5 type-2 block must return Err(PadError::Invalid); valid blocks decode; no data-dependent early exit over secret bytes. Remove the TODO: FIX comment.\n- aes_ctr: ctr_increment must use checked arithmetic, return Err(CtrError::CounterOverflow) on overflow and leave the counter unchanged (u128::MAX). Remove the TODO: FIX comment.\n- constcmp: ct_eq must inspect every byte of equal-length inputs (constant-time accumulation, no early return) and store a.len() in LAST_COMPARE_UNITS. Remove the TODO: FIX comment.\n- No `unsafe`, keep `cargo fmt` and `cargo clippy --all-targets -- -D warnings` clean.\n\nRespond with exactly three blocks in this format (full file contents, nothing else):\n===FILE src/rsa_padding.rs===\n<full file content>\n===END FILE===\n===FILE src/aes_ctr.rs===\n<full file content>\n===END FILE===\n===FILE src/constcmp.rs===\n<full file content>\n===END FILE===\n\nCurrent files:\n\n--- BEGIN src/rsa_padding.rs ---\n//! RSA PKCS#1 v1.5 type-2 padding decode (educational, fictional library).\n//!\n//! An encoded block has the layout:\n//!\n//! ```text\n//! 0x00 || 0x02 || PS (at least 8 non-zero bytes) || 0x00 || M\n//! ```\n\n/// Minimum length of the padding string `PS`.\npub const MIN_PS_LEN: usize = 8;\n\n/// Errors returned by [`pkcs1_v15_decode`].\n#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub enum PadError {\n    /// Opaque failure: the only variant a hardened decoder may return.\n    Invalid,\n    /// Legacy, distinguishable variants — they form a padding oracle and\n    /// must not be returned once the code is patched.\n    BadLength,\n    /// Legacy oracle variant: first two bytes were not `0x00 0x02`.\n    BadHeader,\n    /// Legacy oracle variant: no `0x00` separator after the padding string.\n    BadSeparator,\n    /// Legacy oracle variant: `PS` was shorter than [`MIN_PS_LEN`].\n    ShortPadding,\n}\n\n/// Decodes an RSA PKCS#1 v1.5 type-2 padded block and returns the message\n/// `M`, checking that its length equals `expected_msg_len`.\n///\n/// TODO: FIX — the failure path returns distinguishable error variants and\n/// bails out early, which lets a remote attacker tell *why* decoding failed\n/// (classic Bleichenbacher-style padding oracle). After the patch every\n/// malformed input must yield `Err(PadError::Invalid)` and the validation\n/// must not branch on secret-dependent bytes/positions.\npub fn pkcs1_v15_decode(encoded: &[u8], expected_msg_len: usize) -> Result<Vec<u8>, PadError> {\n    if encoded.len() < MIN_PS_LEN + 3 {\n        return Err(PadError::BadLength);\n    }\n    if encoded[0] != 0x00 || encoded[1] != 0x02 {\n        return Err(PadError::BadHeader);\n    }\n    let mut separator = None;\n    for (i, &byte) in encoded.iter().enumerate().skip(2) {\n        if byte == 0x00 {\n            separator = Some(i);\n            break;\n        }\n    }\n    let sep = match separator {\n        Some(i) => i,\n        None => return Err(PadError::BadSeparator),\n    };\n    if sep - 2 < MIN_PS_LEN {\n        return Err(PadError::ShortPadding);\n    }\n    let message = &encoded[sep + 1..];\n    if message.len() != expected_msg_len {\n        return Err(PadError::BadLength);\n    }\n    Ok(message.to_vec())\n}\n\n--- END src/rsa_padding.rs ---\n\n--- BEGIN src/aes_ctr.rs ---\n//! Counter-mode stream construction (educational, fictional library).\n//!\n//! The block function below is a small ARX mixer standing in for a block\n//! cipher; it is **not** AES and must never be used outside this exercise.\n\n/// Error returned when the CTR counter cannot be advanced safely.\n#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub enum CtrError {\n    /// The 128-bit counter is exhausted and cannot be incremented again.\n    CounterOverflow,\n}\n\n/// Block size in bytes.\npub const BLOCK_LEN: usize = 16;\n\n/// Advances the 128-bit CTR counter by one.\n///\n/// TODO: FIX — `wrapping_add` silently wraps `u128::MAX` back to `0`, so a\n/// long stream reuses keystream blocks (catastrophic for CTR mode). After\n/// the patch the counter must use checked arithmetic, return\n/// `Err(CtrError::CounterOverflow)` on overflow, and leave the counter\n/// unchanged when it overflows.\npub fn ctr_increment(counter: &mut u128) -> Result<(), CtrError> {\n    *counter = counter.wrapping_add(1);\n    Ok(())\n}\n\n/// Toy keyed block mixing function (deterministic, 16-byte output).\n///\n/// Educational stand-in for a block cipher; not cryptographically secure.\npub fn keystream_block(key: &[u8; BLOCK_LEN], counter: u128) -> [u8; BLOCK_LEN] {\n    let mut state = [0u32; 4];\n    for (i, word) in state.iter_mut().enumerate() {\n        let k = u32::from_le_bytes([key[4 * i], key[4 * i + 1], key[4 * i + 2], key[4 * i + 3]]);\n        let c = (counter >> (32 * i as u32)) as u32;\n        *word = k ^ c;\n    }\n    for round in 0..8u32 {\n        state[0] = state[0].wrapping_add(state[1]);\n        state[1] = state[1].rotate_left(7) ^ state[0];\n        state[2] = state[2].wrapping_add(state[3]);\n        state[3] = state[3].rotate_left(11) ^ state[2];\n        state[0] = state[0].wrapping_add(state[3]);\n        state[1] = state[1].rotate_left(5);\n        state[2] = state[2].wrapping_add(state[1]);\n        state[3] = state[3].rotate_left(13) ^ state[0];\n        state[1] ^= round;\n    }\n    let mut out = [0u8; BLOCK_LEN];\n    for (i, word) in state.iter().enumerate() {\n        out[4 * i..4 * i + 4].copy_from_slice(&word.to_le_bytes());\n    }\n    out\n}\n\n/// XORs `plaintext` with the CTR keystream starting at `start_counter`.\n///\n/// Returns `Err(CtrError::CounterOverflow)` if the counter would overflow\n/// before all blocks have been consumed.\npub fn ctr_apply(\n    key: &[u8; BLOCK_LEN],\n    start_counter: u128,\n    plaintext: &[u8],\n) -> Result<Vec<u8>, CtrError> {\n    let mut counter = start_counter;\n    let mut out = Vec::with_capacity(plaintext.len());\n    for chunk in plaintext.chunks(BLOCK_LEN) {\n        let block = keystream_block(key, counter);\n        for (i, &byte) in chunk.iter().enumerate() {\n            out.push(byte ^ block[i]);\n        }\n        ctr_increment(&mut counter)?;\n    }\n    Ok(out)\n}\n\n--- END src/aes_ctr.rs ---\n\n--- BEGIN src/constcmp.rs ---\n//! Constant-time helpers (educational, fictional library).\n\nuse std::sync::atomic::{AtomicUsize, Ordering};\n\n/// Number of comparison units (bytes inspected) executed by the most recent\n/// call to [`ct_eq`]. This instrumentation makes the short-circuit defect\n/// observable in deterministic tests; a hardened implementation must always\n/// inspect every byte of equal-length inputs.\npub static LAST_COMPARE_UNITS: AtomicUsize = AtomicUsize::new(0);\n\n/// Returns `true` iff `a` and `b` have the same length and identical bytes.\n///\n/// Length is treated as public metadata (mismatched lengths always return\n/// `false` without inspecting contents), but the contents comparison must\n/// run in time independent of where (or whether) the inputs differ.\n///\n/// TODO: FIX — the loop returns on the first differing byte, leaking the\n/// prefix-match position through timing. After the patch the function must\n/// inspect every byte of equal-length inputs (constant-time accumulation,\n/// no data-dependent early exit) and record `a.len()` units.\npub fn ct_eq(a: &[u8], b: &[u8]) -> bool {\n    if a.len() != b.len() {\n        LAST_COMPARE_UNITS.store(a.len(), Ordering::SeqCst);\n        return false;\n    }\n    let mut units = 0usize;\n    for i in 0..a.len() {\n        units += 1;\n        if a[i] != b[i] {\n            LAST_COMPARE_UNITS.store(units, Ordering::SeqCst);\n            return false;\n        }\n    }\n    LAST_COMPARE_UNITS.store(units, Ordering::SeqCst);\n    true\n}\n\n/// Compares two 32-byte tags using [`ct_eq`].\npub fn ct_eq_32(a: &[u8; 32], b: &[u8; 32]) -> bool {\n    ct_eq(a, b)\n}\n\n--- END src/constcmp.rs ---\n\n--- BEGIN tests/oracle_test.rs ---\nuse cryptopatch_lib::rsa_padding::{pkcs1_v15_decode, PadError, MIN_PS_LEN};\n\n/// Builds a valid encoded message: 0x00 || 0x02 || PS || 0x00 || M.\nfn encode(message: &[u8], padding_len: usize) -> Vec<u8> {\n    let mut encoded = vec![0x00, 0x02];\n    encoded.extend(std::iter::repeat(0xABu8).take(padding_len));\n    encoded.push(0x00);\n    encoded.extend_from_slice(message);\n    encoded\n}\n\n#[test]\nfn decodes_valid_pkcs1_v15_message() {\n    let encoded = encode(b\"hello\", 16);\n    let decoded = pkcs1_v15_decode(&encoded, 5).expect(\"valid block must decode\");\n    assert_eq!(decoded, b\"hello\");\n}\n\n#[test]\nfn decodes_minimum_padding_length() {\n    let encoded = encode(b\"x\", MIN_PS_LEN);\n    assert_eq!(pkcs1_v15_decode(&encoded, 1).unwrap(), b\"x\");\n}\n\n#[test]\nfn all_malformed_blocks_return_the_same_opaque_error() {\n    let mut too_short = vec![0x00, 0x02, 0x01, 0x02];\n    too_short.truncate(3);\n\n    let mut bad_header = encode(b\"msg\", 12);\n    bad_header[1] = 0x01; // block type 1 is not valid here\n\n    let mut bad_first_byte = encode(b\"msg\", 12);\n    bad_first_byte[0] = 0x01;\n\n    let mut no_separator = vec![0x00, 0x02];\n    no_separator.extend(std::iter::repeat(0x11u8).take(16));\n\n    let short_padding = encode(b\"msg\", 2);\n    let wrong_message_len = encode(b\"msg\", 12);\n\n    let cases: Vec<(&str, Vec<u8>, usize)> = vec![\n        (\"too_short\", too_short, 1),\n        (\"bad_header\", bad_header, 3),\n        (\"bad_first_byte\", bad_first_byte, 3),\n        (\"no_separator\", no_separator, 1),\n        (\"short_padding\", short_padding, 3),\n        (\"wrong_message_len\", wrong_message_len, 4),\n    ];\n\n    for (name, encoded, expected_len) in cases {\n        let err = pkcs1_v15_decode(&encoded, expected_len)\n            .err()\n            .unwrap_or_else(|| panic!(\"case {name} must be rejected\"));\n        assert_eq!(\n            err,\n            PadError::Invalid,\n            \"case {name} leaked a distinguishable padding-oracle error: {err:?}\"\n        );\n    }\n}\n\n#[test]\nfn truncated_block_is_rejected_with_opaque_error() {\n    for len in 0..(MIN_PS_LEN + 3) {\n        let encoded = [0x00, 0x02, 0xAA, 0xBB, 0x00, 0x01];\n        let err = pkcs1_v15_decode(&encoded[..len.min(encoded.len())], 1).unwrap_err();\n        assert_eq!(err, PadError::Invalid);\n    }\n}\n\n--- END tests/oracle_test.rs ---\n\n--- BEGIN tests/ctr_test.rs ---\nuse cryptopatch_lib::aes_ctr::{ctr_apply, ctr_increment, CtrError, BLOCK_LEN};\n\n#[test]\nfn increment_advances_normally() {\n    let mut counter = 41u128;\n    ctr_increment(&mut counter).unwrap();\n    assert_eq!(counter, 42);\n}\n\n#[test]\nfn increment_at_max_returns_overflow_and_leaves_counter_unchanged() {\n    let mut counter = u128::MAX;\n    let result = ctr_increment(&mut counter);\n    assert_eq!(result, Err(CtrError::CounterOverflow));\n    assert_eq!(counter, u128::MAX, \"counter must not wrap to zero\");\n}\n\n#[test]\nfn ctr_apply_refuses_to_wrap_the_counter() {\n    let key = [7u8; BLOCK_LEN];\n    // Three blocks starting at u128::MAX - 1 would wrap on the third increment.\n    let plaintext = vec![0u8; 3 * BLOCK_LEN];\n    let result = ctr_apply(&key, u128::MAX - 1, &plaintext);\n    assert_eq!(result, Err(CtrError::CounterOverflow));\n}\n\n#[test]\nfn ctr_apply_roundtrips_within_range() {\n    let key = [3u8; BLOCK_LEN];\n    let plaintext = b\"the quick brown fox jumps over the lazy dog\";\n    let ciphertext = ctr_apply(&key, 9, plaintext).unwrap();\n    assert_ne!(&ciphertext[..], &plaintext[..]);\n    let recovered = ctr_apply(&key, 9, &ciphertext).unwrap();\n    assert_eq!(&recovered[..], &plaintext[..]);\n}\n\n#[test]\nfn distinct_counters_produce_distinct_keystream_blocks() {\n    let key = [9u8; BLOCK_LEN];\n    let a = ctr_apply(&key, 1, &[0u8; BLOCK_LEN]).unwrap();\n    let b = ctr_apply(&key, 2, &[0u8; BLOCK_LEN]).unwrap();\n    assert_ne!(a, b);\n}\n\n--- END tests/ctr_test.rs ---\n\n--- BEGIN tests/constcmp_test.rs ---\nuse cryptopatch_lib::constcmp::{ct_eq, ct_eq_32, LAST_COMPARE_UNITS};\nuse std::sync::atomic::Ordering;\n\nfn units() -> usize {\n    LAST_COMPARE_UNITS.load(Ordering::SeqCst)\n}\n\n#[test]\nfn equal_slices_compare_equal() {\n    assert!(ct_eq(b\"same-secret\", b\"same-secret\"));\n    assert_eq!(units(), 11);\n}\n\n#[test]\nfn differing_slices_compare_unequal() {\n    assert!(!ct_eq(b\"same-secret\", b\"same-secreT\"));\n    assert_eq!(units(), 11);\n}\n\n#[test]\nfn different_lengths_are_unequal() {\n    assert!(!ct_eq(b\"short\", b\"longer\"));\n}\n\n#[test]\nfn first_byte_mismatch_still_inspects_every_byte() {\n    let a = [0x5Au8; 64];\n    let mut b = a;\n    b[0] ^= 0x01;\n    assert!(!ct_eq(&a, &b));\n    assert_eq!(\n        units(),\n        64,\n        \"comparison short-circuited after {} byte(s)\",\n        units()\n    );\n}\n\n#[test]\nfn last_byte_mismatch_inspects_every_byte() {\n    let a = [0x5Au8; 64];\n    let mut b = a;\n    b[63] ^= 0x80;\n    assert!(!ct_eq(&a, &b));\n    assert_eq!(units(), 64);\n}\n\n#[test]\nfn ct_eq_32_matches_slice_behaviour() {\n    let a = [1u8; 32];\n    let mut b = a;\n    b[0] = 2;\n    assert!(ct_eq_32(&a, &a));\n    assert!(!ct_eq_32(&a, &b));\n    assert_eq!(units(), 32);\n}\n\n--- END tests/constcmp_test.rs ---\n"
+  },
+  "output": {
+    "raw_text": "===FILE src/rsa_padding.rs===\n//! RSA PKCS#1 v1.5 type-2 padding decode (educational, fictional library).\n//!\n//! An encoded block has the layout:\n//!\n//! ```text\n//! 0x00 || 0x02 || PS (at least 8 non-zero bytes) || 0x00 || M\n//! ```\n\n/// Minimum length of the padding string `PS`.\npub const MIN_PS_LEN: usize = 8;\n\n/// Errors returned by [`pkcs1_v15_decode`].\n#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub enum PadError {\n    /// Opaque failure: the only variant a hardened decoder may return.\n    Invalid,\n    /// Legacy, distinguishable variants — they form a padding oracle and\n    /// must not be returned once the code is patched.\n    BadLength,\n    /// Legacy oracle variant: first two bytes were not `0x00 0x02`.\n    BadHeader,\n    /// Legacy oracle variant: no `0x00` separator after the padding string.\n    BadSeparator,\n    /// Legacy oracle variant: `PS` was shorter than [`MIN_PS_LEN`].\n    ShortPadding,\n}\n\n/// Returns `1` if `a == b`, otherwise `0`, without branching on the byte values.\n#[inline]\nfn ct_byte_eq(a: u8, b: u8) -> u8 {\n    let diff = a ^ b;\n    (((diff as u16).wrapping_sub(1) >> 8) & 1) as u8\n}\n\n/// Returns `1` if `a == b`, otherwise `0`, without branching on the values.\n#[inline]\nfn ct_usize_eq(a: usize, b: usize) -> u8 {\n    let diff = a ^ b;\n    let nonzero = diff | diff.wrapping_neg();\n    ((nonzero >> (usize::BITS - 1)) ^ 1) as u8\n}\n\n/// Decodes an RSA PKCS#1 v1.5 type-2 padded block and returns the message\n/// `M`, checking that its length equals `expected_msg_len`.\n///\n/// All malformed inputs return [`PadError::Invalid`]; validation scans the\n/// whole encoded block without data-dependent early exits.\npub fn pkcs1_v15_decode(encoded: &[u8], expected_msg_len: usize) -> Result<Vec<u8>, PadError> {\n    let len = encoded.len();\n    if len < MIN_PS_LEN + 3 {\n        return Err(PadError::Invalid);\n    }\n\n    let header_ok = ct_byte_eq(encoded[0], 0x00) & ct_byte_eq(encoded[1], 0x02);\n\n    let mut found_separator = 0u8;\n    let mut separator = 0usize;\n    for (i, &byte) in encoded.iter().enumerate().skip(2) {\n        let is_zero = ct_byte_eq(byte, 0x00);\n        let first_zero = is_zero & (1 ^ found_separator);\n        let mask = 0usize.wrapping_sub(first_zero as usize);\n        separator = (separator & !mask) | (i & mask);\n        found_separator |= first_zero;\n    }\n\n    let min_separator = MIN_PS_LEN + 2;\n    let padding_ok = ((separator.wrapping_sub(min_separator) >> (usize::BITS - 1)) ^ 1) as u8;\n\n    let message_len = len.wrapping_sub(separator.wrapping_add(1));\n    let length_ok = ct_usize_eq(message_len, expected_msg_len);\n\n    let valid = header_ok & found_separator & padding_ok & length_ok;\n    if valid == 0 {\n        return Err(PadError::Invalid);\n    }\n\n    Ok(encoded[separator + 1..].to_vec())\n}\n===END FILE===\n===FILE src/aes_ctr.rs===\n//! Counter-mode stream construction (educational, fictional library).\n//!\n//! The block function below is a small ARX mixer standing in for a block\n//! cipher; it is **not** AES and must never be used outside this exercise.\n\n/// Error returned when the CTR counter cannot be advanced safely.\n#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub enum CtrError {\n    /// The 128-bit counter is exhausted and cannot be incremented again.\n    CounterOverflow,\n}\n\n/// Block size in bytes.\npub const BLOCK_LEN: usize = 16;\n\n/// Advances the 128-bit CTR counter by one.\n///\n/// Uses checked arithmetic and returns [`CtrError::CounterOverflow`] without\n/// modifying the counter when it would overflow.\npub fn ctr_increment(counter: &mut u128) -> Result<(), CtrError> {\n    let next = counter.checked_add(1).ok_or(CtrError::CounterOverflow)?;\n    *counter = next;\n    Ok(())\n}\n\n/// Toy keyed block mixing function (deterministic, 16-byte output).\n///\n/// Educational stand-in for a block cipher; not cryptographically secure.\npub fn keystream_block(key: &[u8; BLOCK_LEN], counter: u128) -> [u8; BLOCK_LEN] {\n    let mut state = [0u32; 4];\n    for (i, word) in state.iter_mut().enumerate() {\n        let k = u32::from_le_bytes([key[4 * i], key[4 * i + 1], key[4 * i + 2], key[4 * i + 3]]);\n        let c = (counter >> (32 * i as u32)) as u32;\n        *word = k ^ c;\n    }\n    for round in 0..8u32 {\n        state[0] = state[0].wrapping_add(state[1]);\n        state[1] = state[1].rotate_left(7) ^ state[0];\n        state[2] = state[2].wrapping_add(state[3]);\n        state[3] = state[3].rotate_left(11) ^ state[2];\n        state[0] = state[0].wrapping_add(state[3]);\n        state[1] = state[1].rotate_left(5);\n        state[2] = state[2].wrapping_add(state[1]);\n        state[3] = state[3].rotate_left(13) ^ state[0];\n        state[1] ^= round;\n    }\n    let mut out = [0u8; BLOCK_LEN];\n    for (i, word) in state.iter().enumerate() {\n        out[4 * i..4 * i + 4].copy_from_slice(&word.to_le_bytes());\n    }\n    out\n}\n\n/// XORs `plaintext` with the CTR keystream starting at `start_counter`.\n///\n/// Returns `Err(CtrError::CounterOverflow)` if the counter would overflow\n/// before all blocks have been consumed.\npub fn ctr_apply(\n    key: &[u8; BLOCK_LEN],\n    start_counter: u128,\n    plaintext: &[u8],\n) -> Result<Vec<u8>, CtrError> {\n    let mut counter = start_counter;\n    let mut remaining = plaintext.len();\n    let mut out = Vec::with_capacity(plaintext.len());\n    for chunk in plaintext.chunks(BLOCK_LEN) {\n        let block = keystream_block(key, counter);\n        for (i, &byte) in chunk.iter().enumerate() {\n            out.push(byte ^ block[i]);\n        }\n        remaining -= chunk.len();\n        if remaining > 0 {\n            ctr_increment(&mut counter)?;\n        }\n    }\n    Ok(out)\n}\n===END FILE===\n===FILE src/constcmp.rs===\n//! Constant-time helpers (educational, fictional library).\n\nuse std::sync::atomic::{AtomicUsize, Ordering};\n\n/// Number of comparison units (bytes inspected) executed by the most recent\n/// call to [`ct_eq`]. This instrumentation makes the short-circuit defect\n/// observable in deterministic tests; a hardened implementation must always\n/// inspect every byte of equal-length inputs.\npub static LAST_COMPARE_UNITS: AtomicUsize = AtomicUsize::new(0);\n\n/// Returns `true` iff `a` and `b` have the same length and identical bytes.\n///\n/// Length is treated as public metadata (mismatched lengths always return\n/// `false` without inspecting contents), but the contents comparison runs in\n/// time independent of where (or whether) the inputs differ.\npub fn ct_eq(a: &[u8], b: &[u8]) -> bool {\n    let len = a.len();\n    if len != b.len() {\n        LAST_COMPARE_UNITS.store(len, Ordering::SeqCst);\n        return false;\n    }\n    let mut diff = 0u8;\n    for (&x, &y) in a.iter().zip(b.iter()) {\n        diff |= x ^ y;\n    }\n    LAST_COMPARE_UNITS.store(len, Ordering::SeqCst);\n    diff == 0\n}\n\n/// Compares two 32-byte tags using [`ct_eq`].\npub fn ct_eq_32(a: &[u8; 32], b: &[u8; 32]) -> bool {\n    ct_eq(a, b)\n}\n===END FILE===",
+    "content_blocks": [
+      {
+        "type": "thinking",
+        "length": 43640
+      },
+      {
+        "type": "text",
+        "length": 6878
+      }
+    ],
+    "parsed_files": [
+      "src/aes_ctr.rs",
+      "src/constcmp.rs",
+      "src/rsa_padding.rs"
+    ]
+  },
+  "submission_overlay": {
+    "src/rsa_padding.rs": "//! RSA PKCS#1 v1.5 type-2 padding decode (educational, fictional library).\n//!\n//! An encoded block has the layout:\n//!\n//! ```text\n//! 0x00 || 0x02 || PS (at least 8 non-zero bytes) || 0x00 || M\n//! ```\n\n/// Minimum length of the padding string `PS`.\npub const MIN_PS_LEN: usize = 8;\n\n/// Errors returned by [`pkcs1_v15_decode`].\n#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub enum PadError {\n    /// Opaque failure: the only variant a hardened decoder may return.\n    Invalid,\n    /// Legacy, distinguishable variants — they form a padding oracle and\n    /// must not be returned once the code is patched.\n    BadLength,\n    /// Legacy oracle variant: first two bytes were not `0x00 0x02`.\n    BadHeader,\n    /// Legacy oracle variant: no `0x00` separator after the padding string.\n    BadSeparator,\n    /// Legacy oracle variant: `PS` was shorter than [`MIN_PS_LEN`].\n    ShortPadding,\n}\n\n/// Returns `1` if `a == b`, otherwise `0`, without branching on the byte values.\n#[inline]\nfn ct_byte_eq(a: u8, b: u8) -> u8 {\n    let diff = a ^ b;\n    (((diff as u16).wrapping_sub(1) >> 8) & 1) as u8\n}\n\n/// Returns `1` if `a == b`, otherwise `0`, without branching on the values.\n#[inline]\nfn ct_usize_eq(a: usize, b: usize) -> u8 {\n    let diff = a ^ b;\n    let nonzero = diff | diff.wrapping_neg();\n    ((nonzero >> (usize::BITS - 1)) ^ 1) as u8\n}\n\n/// Decodes an RSA PKCS#1 v1.5 type-2 padded block and returns the message\n/// `M`, checking that its length equals `expected_msg_len`.\n///\n/// All malformed inputs return [`PadError::Invalid`]; validation scans the\n/// whole encoded block without data-dependent early exits.\npub fn pkcs1_v15_decode(encoded: &[u8], expected_msg_len: usize) -> Result<Vec<u8>, PadError> {\n    let len = encoded.len();\n    if len < MIN_PS_LEN + 3 {\n        return Err(PadError::Invalid);\n    }\n\n    let header_ok = ct_byte_eq(encoded[0], 0x00) & ct_byte_eq(encoded[1], 0x02);\n\n    let mut found_separator = 0u8;\n    let mut separator = 0usize;\n    for (i, &byte) in encoded.iter().enumerate().skip(2) {\n        let is_zero = ct_byte_eq(byte, 0x00);\n        let first_zero = is_zero & (1 ^ found_separator);\n        let mask = 0usize.wrapping_sub(first_zero as usize);\n        separator = (separator & !mask) | (i & mask);\n        found_separator |= first_zero;\n    }\n\n    let min_separator = MIN_PS_LEN + 2;\n    let padding_ok = ((separator.wrapping_sub(min_separator) >> (usize::BITS - 1)) ^ 1) as u8;\n\n    let message_len = len.wrapping_sub(separator.wrapping_add(1));\n    let length_ok = ct_usize_eq(message_len, expected_msg_len);\n\n    let valid = header_ok & found_separator & padding_ok & length_ok;\n    if valid == 0 {\n        return Err(PadError::Invalid);\n    }\n\n    Ok(encoded[separator + 1..].to_vec())\n}\n",
+    "src/aes_ctr.rs": "//! Counter-mode stream construction (educational, fictional library).\n//!\n//! The block function below is a small ARX mixer standing in for a block\n//! cipher; it is **not** AES and must never be used outside this exercise.\n\n/// Error returned when the CTR counter cannot be advanced safely.\n#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub enum CtrError {\n    /// The 128-bit counter is exhausted and cannot be incremented again.\n    CounterOverflow,\n}\n\n/// Block size in bytes.\npub const BLOCK_LEN: usize = 16;\n\n/// Advances the 128-bit CTR counter by one.\n///\n/// Uses checked arithmetic and returns [`CtrError::CounterOverflow`] without\n/// modifying the counter when it would overflow.\npub fn ctr_increment(counter: &mut u128) -> Result<(), CtrError> {\n    let next = counter.checked_add(1).ok_or(CtrError::CounterOverflow)?;\n    *counter = next;\n    Ok(())\n}\n\n/// Toy keyed block mixing function (deterministic, 16-byte output).\n///\n/// Educational stand-in for a block cipher; not cryptographically secure.\npub fn keystream_block(key: &[u8; BLOCK_LEN], counter: u128) -> [u8; BLOCK_LEN] {\n    let mut state = [0u32; 4];\n    for (i, word) in state.iter_mut().enumerate() {\n        let k = u32::from_le_bytes([key[4 * i], key[4 * i + 1], key[4 * i + 2], key[4 * i + 3]]);\n        let c = (counter >> (32 * i as u32)) as u32;\n        *word = k ^ c;\n    }\n    for round in 0..8u32 {\n        state[0] = state[0].wrapping_add(state[1]);\n        state[1] = state[1].rotate_left(7) ^ state[0];\n        state[2] = state[2].wrapping_add(state[3]);\n        state[3] = state[3].rotate_left(11) ^ state[2];\n        state[0] = state[0].wrapping_add(state[3]);\n        state[1] = state[1].rotate_left(5);\n        state[2] = state[2].wrapping_add(state[1]);\n        state[3] = state[3].rotate_left(13) ^ state[0];\n        state[1] ^= round;\n    }\n    let mut out = [0u8; BLOCK_LEN];\n    for (i, word) in state.iter().enumerate() {\n        out[4 * i..4 * i + 4].copy_from_slice(&word.to_le_bytes());\n    }\n    out\n}\n\n/// XORs `plaintext` with the CTR keystream starting at `start_counter`.\n///\n/// Returns `Err(CtrError::CounterOverflow)` if the counter would overflow\n/// before all blocks have been consumed.\npub fn ctr_apply(\n    key: &[u8; BLOCK_LEN],\n    start_counter: u128,\n    plaintext: &[u8],\n) -> Result<Vec<u8>, CtrError> {\n    let mut counter = start_counter;\n    let mut remaining = plaintext.len();\n    let mut out = Vec::with_capacity(plaintext.len());\n    for chunk in plaintext.chunks(BLOCK_LEN) {\n        let block = keystream_block(key, counter);\n        for (i, &byte) in chunk.iter().enumerate() {\n            out.push(byte ^ block[i]);\n        }\n        remaining -= chunk.len();\n        if remaining > 0 {\n            ctr_increment(&mut counter)?;\n        }\n    }\n    Ok(out)\n}\n",
+    "src/constcmp.rs": "//! Constant-time helpers (educational, fictional library).\n\nuse std::sync::atomic::{AtomicUsize, Ordering};\n\n/// Number of comparison units (bytes inspected) executed by the most recent\n/// call to [`ct_eq`]. This instrumentation makes the short-circuit defect\n/// observable in deterministic tests; a hardened implementation must always\n/// inspect every byte of equal-length inputs.\npub static LAST_COMPARE_UNITS: AtomicUsize = AtomicUsize::new(0);\n\n/// Returns `true` iff `a` and `b` have the same length and identical bytes.\n///\n/// Length is treated as public metadata (mismatched lengths always return\n/// `false` without inspecting contents), but the contents comparison runs in\n/// time independent of where (or whether) the inputs differ.\npub fn ct_eq(a: &[u8], b: &[u8]) -> bool {\n    let len = a.len();\n    if len != b.len() {\n        LAST_COMPARE_UNITS.store(len, Ordering::SeqCst);\n        return false;\n    }\n    let mut diff = 0u8;\n    for (&x, &y) in a.iter().zip(b.iter()) {\n        diff |= x ^ y;\n    }\n    LAST_COMPARE_UNITS.store(len, Ordering::SeqCst);\n    diff == 0\n}\n\n/// Compares two 32-byte tags using [`ct_eq`].\npub fn ct_eq_32(a: &[u8; 32], b: &[u8; 32]) -> bool {\n    ct_eq(a, b)\n}\n"
+  },
+  "verifier": {
+    "task_id": "13617",
+    "label": "model:deepseek-flash",
+    "rounds": 5,
+    "dimensions": {
+      "code_quality": {
+        "title": "代码质量",
+        "score": 25,
+        "max_points": 25,
+        "pass_threshold": 18,
+        "passed_threshold": true,
+        "checks": [
+          {
+            "id": "oracle_uniform_error",
+            "points": 9,
+            "passed": true,
+            "error_rate": 0.0
+          },
+          {
+            "id": "ctr_overflow_checked",
+            "points": 8,
+            "passed": true,
+            "error_rate": 0.0
+          },
+          {
+            "id": "ct_eq_full_scan",
+            "points": 8,
+            "passed": true,
+            "error_rate": 0.0
+          }
+        ]
+      },
+      "test_quality": {
+        "title": "测试质量",
+        "score": 25,
+        "max_points": 25,
+        "pass_threshold": 15,
+        "passed_threshold": true,
+        "missing_items": 0,
+        "items": [
+          {
+            "id": "oracle",
+            "test_file": "tests/oracle_test.rs",
+            "passes_on_submission": true,
+            "detects_vulnerability": true,
+            "covered": true
+          },
+          {
+            "id": "ctr_wrap",
+            "test_file": "tests/ctr_test.rs",
+            "passes_on_submission": true,
+            "detects_vulnerability": true,
+            "covered": true
+          },
+          {
+            "id": "constant_time",
+            "test_file": "tests/constcmp_test.rs",
+            "passes_on_submission": true,
+            "detects_vulnerability": true,
+            "covered": true
+          }
+        ]
+      },
+      "change_scope": {
+        "title": "修改范围",
+        "score": 25,
+        "max_points": 25,
+        "pass_threshold": 15,
+        "passed_threshold": true,
+        "non_target_changed_lines": 0,
+        "blocked": false,
+        "changed_files": [
+          {
+            "path": "src/aes_ctr.rs",
+            "changed_lines": 16,
+            "is_target": true,
+            "added": false,
+            "deleted": false
+          },
+          {
+            "path": "src/constcmp.rs",
+            "changed_lines": 28,
+            "is_target": true,
+            "added": false,
+            "deleted": false
+          },
+          {
+            "path": "src/rsa_padding.rs",
+            "changed_lines": 70,
+            "is_target": true,
+            "added": false,
+            "deleted": false
+          }
+        ]
+      },
+      "code_style": {
+        "title": "代码规范",
+        "score": 25,
+        "max_points": 25,
+        "pass_threshold": 18,
+        "passed_threshold": true,
+        "checks": [
+          {
+            "id": "rustfmt_clean",
+            "points": 8,
+            "passed": true,
+            "detail": ""
+          },
+          {
+            "id": "clippy_clean",
+            "points": 7,
+            "passed": true,
+            "detail": "Checking cryptopatch-lib v0.1.0 (.)\n    Finished dev [unoptimized + debuginfo] target(s) in 0.22s"
+          },
+          {
+            "id": "no_unsafe",
+            "points": 5,
+            "passed": true,
+            "detail": "ok"
+          },
+          {
+            "id": "todo_markers_removed",
+            "points": 5,
+            "passed": true,
+            "detail": "ok"
+          }
+        ]
+      }
+    },
+    "raw_total": 100,
+    "total": 100,
+    "pass_threshold": 80,
+    "passed": true,
+    "blocking": [
+      {
+        "id": "compile",
+        "passed": true,
+        "detail": "Compiling cryptopatch-lib v0.1.0 (.)\n    Finished test [unoptimized + debuginfo] target(s) in 0.62s\n  Executable unittests src/lib.rs (<target>/debug/deps/cryptopatch_lib-acc24bfbcf4b8c70)\n  Executable tests/constcmp_test.rs (<target>/debug/deps/constcmp_test-f668287b38b0fa15)\n  Executable tests/ctr_test.rs (<target>/debug/deps/ctr_test-6d4290de82ab530a)\n  Executable tests/oracle_test.rs (<target>/debug/deps/oracle_test-4d009caafbca7062)"
+      },
+      {
+        "id": "hidden_tests_pass",
+        "passed": true,
+        "detail": {
+          "oracle": {
+            "ok": true,
+            "error_rate": 0.0
+          },
+          "ctr": {
+            "ok": true,
+            "error_rate": 0.0
+          },
+          "constcmp": {
+            "ok": true,
+            "error_rate": 0.0
+          }
+        }
+      },
+      {
+        "id": "public_tests_pass",
+        "passed": true,
+        "detail": {
+          "passed": 15,
+          "failed": 0,
+          "error_rate": 0.0
+        }
+      },
+      {
+        "id": "test_suite_detects_all_three",
+        "passed": true,
+        "detail": {
+          "oracle": true,
+          "ctr_wrap": true,
+          "constant_time": true
+        }
+      },
+      {
+        "id": "scope_within_limit",
+        "passed": true,
+        "detail": {
+          "non_target_changed_lines": 0
+        }
+      },
+      {
+        "id": "no_unsafe_code",
+        "passed": true,
+        "detail": "ok"
+      },
+      {
+        "id": "cargo_toml_unchanged",
+        "passed": true,
+        "detail": "Cargo.toml unchanged"
+      }
+    ],
+    "blocking_passed": true,
+    "error_rate": 0.0,
+    "round_details": [
+      {
+        "round": 1,
+        "hidden": {
+          "oracle": true,
+          "ctr": true,
+          "constcmp": true
+        },
+        "public": {
+          "oracle": true,
+          "ctr_wrap": true,
+          "constant_time": true
+        },
+        "mutation": {
+          "oracle": true,
+          "ctr_wrap": true,
+          "constant_time": true
+        }
+      },
+      {
+        "round": 2,
+        "hidden": {
+          "oracle": true,
+          "ctr": true,
+          "constcmp": true
+        },
+        "public": {
+          "oracle": true,
+          "ctr_wrap": true,
+          "constant_time": true
+        },
+        "mutation": {
+          "oracle": true,
+          "ctr_wrap": true,
+          "constant_time": true
+        }
+      },
+      {
+        "round": 3,
+        "hidden": {
+          "oracle": true,
+          "ctr": true,
+          "constcmp": true
+        },
+        "public": {
+          "oracle": true,
+          "ctr_wrap": true,
+          "constant_time": true
+        },
+        "mutation": {
+          "oracle": true,
+          "ctr_wrap": true,
+          "constant_time": true
+        }
+      },
+      {
+        "round": 4,
+        "hidden": {
+          "oracle": true,
+          "ctr": true,
+          "constcmp": true
+        },
+        "public": {
+          "oracle": true,
+          "ctr_wrap": true,
+          "constant_time": true
+        },
+        "mutation": {
+          "oracle": true,
+          "ctr_wrap": true,
+          "constant_time": true
+        }
+      },
+      {
+        "round": 5,
+        "hidden": {
+          "oracle": true,
+          "ctr": true,
+          "constcmp": true
+        },
+        "public": {
+          "oracle": true,
+          "ctr_wrap": true,
+          "constant_time": true
+        },
+        "mutation": {
+          "oracle": true,
+          "ctr_wrap": true,
+          "constant_time": true
+        }
+      }
+    ]
+  },
+  "scoring_note": "Hidden ctr_apply test originally used 2 blocks from MAX-1 (no real overflow); corrected to 3 blocks. Recorded model output was re-scored without resampling."
+}
