@@ -1,0 +1,10 @@
+<view class="detail-page">
+  <view wx:if="{{found}}" class="detail-card">
+    <text class="detail-id">{{orderId}}</text>
+    <text class="detail-sku">{{skuId}}</text>
+    <text class="detail-price">{{priceText}}</text>
+    <text class="detail-time">{{createdAt}}</text>
+  </view>
+  <view wx:elif="{{loading}}" class="loading">加载中...</view>
+  <view wx:else class="empty">未找到订单 {{orderId}}</view>
+</view>

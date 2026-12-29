@@ -1,0 +1,6 @@
+.page { display: flex; flex-direction: column; height: 100vh; }
+.header { padding: 24rpx; display: flex; justify-content: space-between; }
+.order-scroll { flex: 1; }
+.order-item { padding: 20rpx; display: flex; justify-content: space-between; border-bottom: 1px solid #eee; }
+.order-price { color: #d9480f; }
+.loading { text-align: center; padding: 24rpx; color: #888; }

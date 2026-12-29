@@ -1,0 +1,12 @@
+{
+  "description": "微信小程序性能优化练习：订单列表页",
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "wx_perf_order_trace",
+  "miniprogramRoot": "./",
+  "setting": {
+    "es6": true,
+    "postcss": true,
+    "minified": false
+  }
+}
