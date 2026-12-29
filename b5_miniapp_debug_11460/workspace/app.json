@@ -1,0 +1,11 @@
+{
+  "pages": [
+    "pages/order/order"
+  ],
+  "window": {
+    "navigationBarTitleText": "订单详情",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black"
+  },
+  "style": "v2"
+}

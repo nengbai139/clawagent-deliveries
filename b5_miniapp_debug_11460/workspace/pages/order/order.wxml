@@ -1,0 +1,31 @@
+<view class="order-page">
+  <view class="order-header">
+    <text>订单详情</text>
+  </view>
+
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+
+  <view class="order-card" wx:if="{{order}}">
+    <view class="row">
+      <text class="label">订单号</text>
+      <text class="value">{{order.orderId}}</text>
+    </view>
+    <view class="row">
+      <text class="label">商品</text>
+      <text class="value">{{order.title}}</text>
+    </view>
+    <view class="row">
+      <text class="label">金额</text>
+      <text class="value">¥{{order.amount}}</text>
+    </view>
+    <view class="row">
+      <text class="label">状态</text>
+      <text class="value">{{order.status}}</text>
+    </view>
+  </view>
+
+  <view class="receipt-section">
+    <image wx:if="{{receiptUrl}}" src="{{receiptUrl}}" class="receipt-preview" />
+    <button class="upload-btn" bindtap="onChooseReceiptTap">上传小票</button>
+  </view>
+</view>
