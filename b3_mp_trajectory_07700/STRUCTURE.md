@@ -21,7 +21,7 @@ b3_mp_trajectory_07700/
 │       ├── engine.py                    # 多进程 Player 实例模拟与落盘
 │       └── run.py                       # 命令行入口
 ├── trajectory/
-│   ├── frame_log.csv                    # 帧号、时间戳(ms)、场景 ID、玩家 ID、ClientId
+│   ├── frame_log.csv                    # 帧号、时间戳(ms)、场景 ID、玩家 ID、ClientId、坐标、动画状态（画面层）
 │   ├── input_log.csv                    # 时间戳(ms)、场景 ID、玩家 ID、键位、事件类型
 │   ├── result_log.json                  # 对局 ID、胜负、分数、时长、版本号
 │   └── align_check.py                   # 对齐/版本校验脚本（ALIGN_OK / ALIGN_FAIL / VERSION_MISSING）
@@ -48,6 +48,9 @@ CSV，UTF-8，逗号分隔，首行为表头，共 18000 条数据行。
 | `scene_id` | string | 场景 ID：`lobby` / `room` / `match` |
 | `player_id` | string | 玩家 ID：`player-1` ~ `player-4` |
 | `client_id` | int | 虚拟 ClientId，每局每玩家唯一 |
+| `pos_x` | float（2 位小数） | 画面层：玩家在该帧的世界坐标 X（0~100，确定性随机游走） |
+| `pos_y` | float（2 位小数） | 画面层：玩家在该帧的世界坐标 Y（0~100，确定性随机游走） |
+| `anim_state` | string | 画面层：该帧动画/移动状态 `run` / `idle` |
 
 ### 2.2 `trajectory/input_log.csv`
 
@@ -80,10 +83,15 @@ JSON 对象，`schema = b3.result_log.v1`，`results` 数组长度 10。
 | `results[].version` | string | 版本号，关联 `meta/version_history.md` |
 | `results[].result_status` | string | 固定 `completed` |
 
+说明：模拟器（`project/simulator.py`）把 10 局结果聚合写入 `trajectory/result_log.json`；
+Unity 版 `ResultLogger.cs` 按局写入 `trajectory/result_<matchId>.json`（字段与本表一致，`winner_client_id` 为字符串形式），
+两种载体字段口径一致。
+
 结果字段名一览：`match_id`、`match_no`、`scene_ids`、`players`、`winner`、`winner_client_id`、`score`、`duration_ms`、`version`、`result_status`。
 
 ## 3. 对齐规则
 
+0. **三要素对应**：画面层 = `frame_log.csv` 逐帧状态（`pos_x`/`pos_y`/`anim_state` + 场景/玩家/时间戳）；操作层 = `input_log.csv` 输入事件；结果层 = `result_log.json` 对局结果。三层共用 `match_id`、`scene_id`、`timestamp_ms` 对齐。
 1. **时间戳口径**：`frame_log.csv` 与 `input_log.csv` 共用对局内相对毫秒时间戳；
    同一帧所有玩家共享同一 `frame_no` 与 `timestamp_ms`。
 2. **归并键**：输入事件按 `(match_id, scene_id, player_id)` 分组，与同组帧时间戳归并。

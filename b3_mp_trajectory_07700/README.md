@@ -7,7 +7,7 @@
 ## 技术栈与环境
 
 - 运行时：Python 3.10+（实测 Python 3.12.3），仅使用标准库（`csv` / `json` / `multiprocessing`）；
-- 测试：pytest 9.2.0（`/usr/bin/python3` 或项目 venv）；
+- 测试：pytest >= 8.0（实测 9.2.0；按下方快速开始安装到当前 Python 环境）；
 - 工程源码：Unity 2021.3 LTS + Netcode for GameObjects 1.2.0（C# 源码见 `project/UnityProject/`）；
 - 无外部账号、无数据库、无网络依赖；无 pandas 硬依赖（轨迹读写用标准库 `csv`）。
 
@@ -27,8 +27,10 @@ python3 trajectory/align_check.py
 
 # 3. 跑自动化测试（回到仓库根目录）
 cd ..
-python3 -m pytest -v tests/b3_trajectory
+python3 -m pytest --noconftest -v tests/b3_trajectory
 ```
+
+> 说明：仓库根 `tests/conftest.py` 属于同仓库既有的 IAM 示例（依赖 fastapi/fakeredis 等）；本交付的 b3 测试自包含、不使用任何夹具，因此加 `--noconftest` 后只需 pytest 即可运行。
 
 Unity 工程 Play Mode 启动步骤见 `project/README.md`（需本地安装 Unity 2021.3 LTS + Netcode 1.2.0；
 无 Unity 环境时使用上面的 `project/simulator.py` 本地多进程兜底，日志格式完全一致）。
@@ -73,7 +75,7 @@ b3_mp_trajectory_07700/
 ├── LICENSE.md
 ├── requirements.txt
 ├── project/                  # 可运行工程（Unity 源码 + 多进程模拟器兜底）
-├── trajectory/               # frame_log.csv / input_log.csv / result_log.json / align_check.py
+├── trajectory/               # frame_log.csv（画面层：逐帧坐标/动画状态）/ input_log.csv（操作层）/ result_log.json（结果层）/ align_check.py
 ├── review/                   # playtest_report.md / bug_repro.md
 └── meta/                     # version_history.md / scene_map.md / seed.json
 ```

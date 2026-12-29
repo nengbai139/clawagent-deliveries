@@ -9,7 +9,7 @@ namespace B3MpTrajectory
 {
     /// <summary>
     /// 大厅 → 房间 → 对局 三幕状态机（Unity 2021.3 LTS + Netcode for GameObjects 1.2.0）。
-    /// 对局结束时调用 ResultLogger.WriteResult() 落盘 result_log.json。
+    /// 对局结束时调用 ResultLogger.WriteResult() 落盘对局结果 JSON（result_<matchId>.json）。
     /// </summary>
     public class GameManager : NetworkBehaviour
     {
@@ -37,6 +37,7 @@ namespace B3MpTrajectory
         private readonly List<PlayerController> _players = new List<PlayerController>();
         private int _matchNo;
         private int _frameNo;
+        private bool _finished;
         private string _matchId;
         private int _matchStartMs;
 
@@ -46,6 +47,7 @@ namespace B3MpTrajectory
             _matchNo = ReadConfiguredMatchNo();
             _matchId = $"M-{_matchNo:D4}";
             _matchStartMs = NowMs();
+            _finished = false;
             EnterStage(MatchStage.Lobby);
         }
 
@@ -80,7 +82,7 @@ namespace B3MpTrajectory
 
         private void Update()
         {
-            if (!IsServer) return;
+            if (!IsServer || _finished) return;
             if (_frameNo >= StageStartFrame(MatchStage.Match) + framesPerScene)
             {
                 FinishMatch();
@@ -104,6 +106,7 @@ namespace B3MpTrajectory
 
         private void FinishMatch()
         {
+            _finished = true;
             string version = CurrentVersionFromHistory();
             var outcome = ScoreBoard.Compute(_players);
             ResultLogger.WriteResult(

@@ -8,22 +8,22 @@
         {
           "client_id": 1011,
           "player_id": "player-1",
-          "score": 1
+          "score": 16
         },
         {
           "client_id": 1012,
           "player_id": "player-2",
-          "score": 19
+          "score": 3
         },
         {
           "client_id": 1013,
           "player_id": "player-3",
-          "score": 1
+          "score": 20
         },
         {
           "client_id": 1014,
           "player_id": "player-4",
-          "score": 17
+          "score": 16
         }
       ],
       "result_status": "completed",
@@ -32,10 +32,10 @@
         "room",
         "match"
       ],
-      "score": 19,
+      "score": 20,
       "version": "v1.0.0",
-      "winner": "player-2",
-      "winner_client_id": 1012
+      "winner": "player-3",
+      "winner_client_id": 1013
     },
     {
       "duration_ms": 9000,
@@ -45,59 +45,22 @@
         {
           "client_id": 1021,
           "player_id": "player-1",
-          "score": 9
+          "score": 12
         },
         {
           "client_id": 1022,
           "player_id": "player-2",
-          "score": 6
+          "score": 10
         },
         {
           "client_id": 1023,
           "player_id": "player-3",
-          "score": 12
+          "score": 2
         },
         {
           "client_id": 1024,
           "player_id": "player-4",
-          "score": 6
-        }
-      ],
-      "result_status": "completed",
-      "scene_ids": [
-        "lobby",
-        "room",
-        "match"
-      ],
-      "score": 12,
-      "version": "v1.0.0",
-      "winner": "player-3",
-      "winner_client_id": 1023
-    },
-    {
-      "duration_ms": 9000,
-      "match_id": "M-0003",
-      "match_no": 3,
-      "players": [
-        {
-          "client_id": 1031,
-          "player_id": "player-1",
-          "score": 6
-        },
-        {
-          "client_id": 1032,
-          "player_id": "player-2",
           "score": 15
-        },
-        {
-          "client_id": 1033,
-          "player_id": "player-3",
-          "score": 0
-        },
-        {
-          "client_id": 1034,
-          "player_id": "player-4",
-          "score": 6
         }
       ],
       "result_status": "completed",
@@ -107,6 +70,43 @@
         "match"
       ],
       "score": 15,
+      "version": "v1.0.0",
+      "winner": "player-4",
+      "winner_client_id": 1024
+    },
+    {
+      "duration_ms": 9000,
+      "match_id": "M-0003",
+      "match_no": 3,
+      "players": [
+        {
+          "client_id": 1031,
+          "player_id": "player-1",
+          "score": 10
+        },
+        {
+          "client_id": 1032,
+          "player_id": "player-2",
+          "score": 20
+        },
+        {
+          "client_id": 1033,
+          "player_id": "player-3",
+          "score": 9
+        },
+        {
+          "client_id": 1034,
+          "player_id": "player-4",
+          "score": 12
+        }
+      ],
+      "result_status": "completed",
+      "scene_ids": [
+        "lobby",
+        "room",
+        "match"
+      ],
+      "score": 20,
       "version": "v1.0.0",
       "winner": "player-2",
       "winner_client_id": 1032
@@ -119,22 +119,59 @@
         {
           "client_id": 1041,
           "player_id": "player-1",
-          "score": 1
+          "score": 18
         },
         {
           "client_id": 1042,
           "player_id": "player-2",
-          "score": 20
+          "score": 6
         },
         {
           "client_id": 1043,
           "player_id": "player-3",
-          "score": 2
+          "score": 14
         },
         {
           "client_id": 1044,
           "player_id": "player-4",
-          "score": 3
+          "score": 17
+        }
+      ],
+      "result_status": "completed",
+      "scene_ids": [
+        "lobby",
+        "room",
+        "match"
+      ],
+      "score": 18,
+      "version": "v1.0.0",
+      "winner": "player-1",
+      "winner_client_id": 1041
+    },
+    {
+      "duration_ms": 9000,
+      "match_id": "M-0005",
+      "match_no": 5,
+      "players": [
+        {
+          "client_id": 1051,
+          "player_id": "player-1",
+          "score": 13
+        },
+        {
+          "client_id": 1052,
+          "player_id": "player-2",
+          "score": 8
+        },
+        {
+          "client_id": 1053,
+          "player_id": "player-3",
+          "score": 20
+        },
+        {
+          "client_id": 1054,
+          "player_id": "player-4",
+          "score": 16
         }
       ],
       "result_status": "completed",
@@ -145,45 +182,8 @@
       ],
       "score": 20,
       "version": "v1.0.0",
-      "winner": "player-2",
-      "winner_client_id": 1042
-    },
-    {
-      "duration_ms": 9000,
-      "match_id": "M-0005",
-      "match_no": 5,
-      "players": [
-        {
-          "client_id": 1051,
-          "player_id": "player-1",
-          "score": 10
-        },
-        {
-          "client_id": 1052,
-          "player_id": "player-2",
-          "score": 17
-        },
-        {
-          "client_id": 1053,
-          "player_id": "player-3",
-          "score": 2
-        },
-        {
-          "client_id": 1054,
-          "player_id": "player-4",
-          "score": 7
-        }
-      ],
-      "result_status": "completed",
-      "scene_ids": [
-        "lobby",
-        "room",
-        "match"
-      ],
-      "score": 17,
-      "version": "v1.0.0",
-      "winner": "player-2",
-      "winner_client_id": 1052
+      "winner": "player-3",
+      "winner_client_id": 1053
     },
     {
       "duration_ms": 9000,
@@ -193,17 +193,17 @@
         {
           "client_id": 1061,
           "player_id": "player-1",
-          "score": 18
+          "score": 3
         },
         {
           "client_id": 1062,
           "player_id": "player-2",
-          "score": 1
+          "score": 19
         },
         {
           "client_id": 1063,
           "player_id": "player-3",
-          "score": 18
+          "score": 11
         },
         {
           "client_id": 1064,
@@ -217,10 +217,10 @@
         "room",
         "match"
       ],
-      "score": 18,
+      "score": 19,
       "version": "v1.0.0",
-      "winner": "player-1",
-      "winner_client_id": 1061
+      "winner": "player-2",
+      "winner_client_id": 1062
     },
     {
       "duration_ms": 9000,
@@ -230,22 +230,22 @@
         {
           "client_id": 1071,
           "player_id": "player-1",
-          "score": 12
+          "score": 9
         },
         {
           "client_id": 1072,
           "player_id": "player-2",
-          "score": 18
+          "score": 12
         },
         {
           "client_id": 1073,
           "player_id": "player-3",
-          "score": 18
+          "score": 1
         },
         {
           "client_id": 1074,
           "player_id": "player-4",
-          "score": 17
+          "score": 0
         }
       ],
       "result_status": "completed",
@@ -254,7 +254,7 @@
         "room",
         "match"
       ],
-      "score": 18,
+      "score": 12,
       "version": "v1.0.0",
       "winner": "player-2",
       "winner_client_id": 1072
@@ -267,22 +267,22 @@
         {
           "client_id": 1081,
           "player_id": "player-1",
-          "score": 15
+          "score": 5
         },
         {
           "client_id": 1082,
           "player_id": "player-2",
-          "score": 6
+          "score": 12
         },
         {
           "client_id": 1083,
           "player_id": "player-3",
-          "score": 15
+          "score": 6
         },
         {
           "client_id": 1084,
           "player_id": "player-4",
-          "score": 6
+          "score": 10
         }
       ],
       "result_status": "completed",
@@ -291,10 +291,10 @@
         "room",
         "match"
       ],
-      "score": 15,
+      "score": 12,
       "version": "v1.0.0",
-      "winner": "player-1",
-      "winner_client_id": 1081
+      "winner": "player-2",
+      "winner_client_id": 1082
     },
     {
       "duration_ms": 9000,
@@ -304,22 +304,22 @@
         {
           "client_id": 1091,
           "player_id": "player-1",
-          "score": 7
+          "score": 11
         },
         {
           "client_id": 1092,
           "player_id": "player-2",
-          "score": 5
+          "score": 20
         },
         {
           "client_id": 1093,
           "player_id": "player-3",
-          "score": 16
+          "score": 8
         },
         {
           "client_id": 1094,
           "player_id": "player-4",
-          "score": 0
+          "score": 1
         }
       ],
       "result_status": "completed",
@@ -328,10 +328,10 @@
         "room",
         "match"
       ],
-      "score": 16,
+      "score": 20,
       "version": "v1.0.0",
-      "winner": "player-3",
-      "winner_client_id": 1093
+      "winner": "player-2",
+      "winner_client_id": 1092
     },
     {
       "duration_ms": 9000,
@@ -341,17 +341,17 @@
         {
           "client_id": 1101,
           "player_id": "player-1",
-          "score": 2
+          "score": 18
         },
         {
           "client_id": 1102,
           "player_id": "player-2",
-          "score": 18
+          "score": 2
         },
         {
           "client_id": 1103,
           "player_id": "player-3",
-          "score": 11
+          "score": 18
         },
         {
           "client_id": 1104,
@@ -367,8 +367,8 @@
       ],
       "score": 18,
       "version": "v1.0.0",
-      "winner": "player-2",
-      "winner_client_id": 1102
+      "winner": "player-1",
+      "winner_client_id": 1101
     }
   ],
   "schema": "b3.result_log.v1",

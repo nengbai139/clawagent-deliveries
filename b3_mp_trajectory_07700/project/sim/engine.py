@@ -25,6 +25,9 @@ FRAME_FIELDS = [
     "scene_id",
     "player_id",
     "client_id",
+    "pos_x",
+    "pos_y",
+    "anim_state",
 ]
 INPUT_FIELDS = [
     "match_id",
@@ -73,9 +76,17 @@ def _simulate_player(task: PlayerTask) -> PlayerResult:
     inputs: list[tuple[Any, ...]] = []
 
     for scene_index, scene_id in enumerate(task.scenes):
+        # 画面层逐帧状态：每幕一个确定性起点，按帧做有界随机游走。
+        pos_x = round(rng.uniform(0.0, 100.0), 2)
+        pos_y = round(rng.uniform(0.0, 100.0), 2)
         for local_frame in range(task.frames_per_scene):
             frame_no = scene_index * task.frames_per_scene + local_frame
             timestamp_ms = frame_no * task.frame_interval_ms
+            dx = rng.uniform(-1.5, 1.5)
+            dy = rng.uniform(-1.5, 1.5)
+            pos_x = round(min(100.0, max(0.0, pos_x + dx)), 2)
+            pos_y = round(min(100.0, max(0.0, pos_y + dy)), 2)
+            anim_state = "run" if abs(dx) + abs(dy) >= 1.0 else "idle"
             frames.append(
                 (
                     task.match_id,
@@ -84,6 +95,9 @@ def _simulate_player(task: PlayerTask) -> PlayerResult:
                     scene_id,
                     task.player_id,
                     task.client_id,
+                    pos_x,
+                    pos_y,
+                    anim_state,
                 )
             )
 

@@ -30,6 +30,9 @@ FRAME_FIELDS = (
     "scene_id",
     "player_id",
     "client_id",
+    "pos_x",
+    "pos_y",
+    "anim_state",
 )
 INPUT_FIELDS = (
     "match_id",

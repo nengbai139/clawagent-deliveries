@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using Unity.Netcode;
@@ -23,6 +24,7 @@ namespace B3MpTrajectory
         public string PlayerId => playerId;
         public int VirtualClientId => baseClientId + (_matchNo * 10) + playerIndex;
         public int Score { get; private set; }
+        public string AnimState { get; private set; } = "idle";
 
         private int _matchNo = 1;
         private int playerIndex = 1;
@@ -43,12 +45,16 @@ namespace B3MpTrajectory
             if (_frameWriter == null) OpenWriters();
             if (_lastFrameNo == frameNo) return;
             _lastFrameNo = frameNo;
+            string posX = transform.position.x.ToString("0.00", CultureInfo.InvariantCulture);
+            string posY = transform.position.y.ToString("0.00", CultureInfo.InvariantCulture);
             _frameWriter.WriteLine(
-                $"{matchId},{frameNo},{timestampMs},{sceneId},{playerId},{VirtualClientId}");
+                $"{matchId},{frameNo},{timestampMs},{sceneId},{playerId},{VirtualClientId},{posX},{posY},{AnimState}");
+            AnimState = "idle";
         }
 
         public void OnInputEvent(long timestampMs, string key, string eventType)
         {
+            AnimState = "run";
             if (_inputWriter == null) OpenWriters();
             string matchId = _gameManager != null ? _gameManager.CurrentMatchId : "M-0001";
             string sceneId = _gameManager != null ? _gameManager.CurrentSceneId : "lobby";
