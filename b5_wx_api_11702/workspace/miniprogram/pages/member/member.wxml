@@ -1,0 +1,12 @@
+<view class="page">
+  <view class="card">
+    <text class="label">会员 openid</text>
+    <input
+      class="input"
+      value="{{openid}}"
+      placeholder="例如 openid-demo-001"
+      bindinput="onInput"
+    />
+    <button class="btn" bindtap="onQuery">查询等级</button>
+  </view>
+</view>
