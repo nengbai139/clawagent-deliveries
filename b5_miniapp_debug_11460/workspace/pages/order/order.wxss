@@ -1,0 +1,47 @@
+.order-page {
+  padding: 24rpx;
+  background-color: #f6f7f9;
+  min-height: 100vh;
+}
+
+.order-header {
+  font-size: 36rpx;
+  font-weight: 600;
+  margin-bottom: 24rpx;
+}
+
+.error {
+  color: #d93025;
+  margin-bottom: 16rpx;
+}
+
+.order-card {
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12rpx 0;
+}
+
+.label {
+  color: #666666;
+}
+
+.receipt-section {
+  margin-top: 32rpx;
+}
+
+.receipt-preview {
+  width: 320rpx;
+  height: 320rpx;
+  margin-bottom: 16rpx;
+}
+
+.upload-btn {
+  background-color: #1677ff;
+  color: #ffffff;
+}

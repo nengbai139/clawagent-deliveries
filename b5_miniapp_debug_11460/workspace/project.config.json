@@ -1,0 +1,15 @@
+{
+  "description": "订单助手小程序（虚构练习项目）",
+  "projectname": "b5-miniapp-debug-11460",
+  "appid": "touristappid",
+  "compileType": "miniprogram",
+  "miniprogramRoot": "./",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": false
+  },
+  "libVersion": "3.4.0"
+}

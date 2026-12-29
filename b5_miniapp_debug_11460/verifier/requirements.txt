@@ -1,0 +1,2 @@
+# verifier 仅使用 Python 标准库，无第三方 Python 依赖。
+# 另需 Node.js >= 18（运行 verifier/harness.js 做行为模拟，不依赖微信开发者工具或真机）。
