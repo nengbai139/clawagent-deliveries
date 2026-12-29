@@ -1,0 +1,59 @@
+{
+  "config_version": "1.0.0",
+  "fixed_timestep": 0.02,
+  "max_ticks_per_frame": 5,
+  "trace_input_fps": 10,
+  "trace_screenshot_interval_frames": 20,
+  "trace_alignment_tolerance_frames": 1,
+  "enemy_path_length": 24.0,
+  "towers": [
+    {
+      "type": "pulse",
+      "display_name": "脉冲炮台",
+      "cost": 60,
+      "upgrade_cost": 55,
+      "range": 3.5,
+      "damage": 12.0,
+      "fire_rate": 1.5,
+      "priority": "first",
+      "slow_factor": 0.0,
+      "chain_targets": 1
+    },
+    {
+      "type": "arc",
+      "display_name": "电弧链塔",
+      "cost": 90,
+      "upgrade_cost": 75,
+      "range": 3.0,
+      "damage": 9.0,
+      "fire_rate": 1.2,
+      "priority": "nearest",
+      "slow_factor": 0.0,
+      "chain_targets": 3
+    },
+    {
+      "type": "rail",
+      "display_name": "磁轨狙击塔",
+      "cost": 120,
+      "upgrade_cost": 95,
+      "range": 5.5,
+      "damage": 46.0,
+      "fire_rate": 0.55,
+      "priority": "strongest",
+      "slow_factor": 0.0,
+      "chain_targets": 1
+    },
+    {
+      "type": "cryo",
+      "display_name": "霜冻阻滞塔",
+      "cost": 80,
+      "upgrade_cost": 65,
+      "range": 2.75,
+      "damage": 6.0,
+      "fire_rate": 1.0,
+      "priority": "first",
+      "slow_factor": 0.35,
+      "chain_targets": 1
+    }
+  ]
+}

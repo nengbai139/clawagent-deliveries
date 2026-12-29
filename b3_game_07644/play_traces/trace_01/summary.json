@@ -1,0 +1,342 @@
+{
+  "trace_id": "trace_01",
+  "scene": "scene_01_tutorial",
+  "level_id": "level_01_tutorial",
+  "version": "v1.0.0",
+  "recording": {
+    "input_fps": 10,
+    "frame_step_ms": 100,
+    "input_frames": 360,
+    "duration_ms": 35897,
+    "screenshot_interval_frames": 20,
+    "screenshot_count": 19,
+    "alignment_tolerance_frames": 1,
+    "measured_max_error_frames": 0.12
+  },
+  "elements": {
+    "screen": "frames/",
+    "input": "input_log.csv",
+    "result": "results[] in summary.json"
+  },
+  "result": {
+    "outcome": "victory",
+    "waves_completed": 8,
+    "total_waves": 8,
+    "enemies_spawned": 71,
+    "enemies_defeated": 68,
+    "enemies_leaked": 3,
+    "base_hp_end": 14,
+    "base_hp_max": 20,
+    "gold_end": 175,
+    "score": 4820,
+    "duration_ms": 35897
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "timestamp_ms": 0,
+      "file": "frames/frame_0000.png",
+      "sha256": "cfca6dba0f3e1ed8aba94ae7098fc39a7faf2f1411cb7f0587524468932a9879",
+      "wave": 1,
+      "base_hp": 20,
+      "gold": 260,
+      "enemies_alive": 3
+    },
+    {
+      "frame": 20,
+      "timestamp_ms": 2004,
+      "file": "frames/frame_0001.png",
+      "sha256": "d661359c46a46646e3fa9d2ff83a176f05b6ef3081a2243bb5f60e8d32419be2",
+      "wave": 1,
+      "base_hp": 20,
+      "gold": 255,
+      "enemies_alive": 5
+    },
+    {
+      "frame": 40,
+      "timestamp_ms": 3994,
+      "file": "frames/frame_0002.png",
+      "sha256": "0889b4a9d82a2345c00cff9c01e14c64d8fc0171dfb997711e3a6c6be7ab6ce4",
+      "wave": 2,
+      "base_hp": 19,
+      "gold": 251,
+      "enemies_alive": 4
+    },
+    {
+      "frame": 60,
+      "timestamp_ms": 6009,
+      "file": "frames/frame_0003.png",
+      "sha256": "5221f8db24a5aca8660f1872b29986cc903c3ff6fb040e777e04e55ce9c55fcd",
+      "wave": 2,
+      "base_hp": 19,
+      "gold": 246,
+      "enemies_alive": 1
+    },
+    {
+      "frame": 80,
+      "timestamp_ms": 7999,
+      "file": "frames/frame_0004.png",
+      "sha256": "8f271eeac764b7ab4b33256e27f97ebf69e1c842e03aea0683945bb107ed1a4c",
+      "wave": 3,
+      "base_hp": 19,
+      "gold": 241,
+      "enemies_alive": 0
+    },
+    {
+      "frame": 100,
+      "timestamp_ms": 9989,
+      "file": "frames/frame_0005.png",
+      "sha256": "f6f8a7ba1db6d4756e15fc49bd1bf6200c2bfc5fbeadb1ef5a37221c1957eeb2",
+      "wave": 3,
+      "base_hp": 18,
+      "gold": 236,
+      "enemies_alive": 0
+    },
+    {
+      "frame": 120,
+      "timestamp_ms": 12004,
+      "file": "frames/frame_0006.png",
+      "sha256": "bd9d24a04f0c32cc0a55a2b0e778497038f8c7d44e736699802e29fd328af625",
+      "wave": 4,
+      "base_hp": 18,
+      "gold": 232,
+      "enemies_alive": 3
+    },
+    {
+      "frame": 140,
+      "timestamp_ms": 13994,
+      "file": "frames/frame_0007.png",
+      "sha256": "e6657c87fdaf98f87ab621b43ddd3036215684a4cfc5131773b9ce02a9bcf625",
+      "wave": 4,
+      "base_hp": 18,
+      "gold": 227,
+      "enemies_alive": 5
+    },
+    {
+      "frame": 160,
+      "timestamp_ms": 16009,
+      "file": "frames/frame_0008.png",
+      "sha256": "4fe97d0b964c382173cce3bbae5c65aaf342876edf3685726beebfa64c971622",
+      "wave": 5,
+      "base_hp": 17,
+      "gold": 222,
+      "enemies_alive": 4
+    },
+    {
+      "frame": 180,
+      "timestamp_ms": 17999,
+      "file": "frames/frame_0009.png",
+      "sha256": "a37c899c429e4ac9d544c6796f4325b5aaeefb19049eca395312f58fa8f40af5",
+      "wave": 5,
+      "base_hp": 17,
+      "gold": 217,
+      "enemies_alive": 2
+    },
+    {
+      "frame": 200,
+      "timestamp_ms": 19989,
+      "file": "frames/frame_0010.png",
+      "sha256": "16d0e9c3f58effc3c149e80a25095dc766700f16e2b2f9a906156f02e6d979ab",
+      "wave": 5,
+      "base_hp": 17,
+      "gold": 213,
+      "enemies_alive": 0
+    },
+    {
+      "frame": 220,
+      "timestamp_ms": 22004,
+      "file": "frames/frame_0011.png",
+      "sha256": "e157c7997f32b9f30565566843b92e1f32950d66dfa16e7b45b38bda2cca4b81",
+      "wave": 6,
+      "base_hp": 16,
+      "gold": 208,
+      "enemies_alive": 0
+    },
+    {
+      "frame": 240,
+      "timestamp_ms": 23994,
+      "file": "frames/frame_0012.png",
+      "sha256": "cffffa708fca9feef5735dcf75039f3e161e84788948681a07f2eef131000adc",
+      "wave": 6,
+      "base_hp": 16,
+      "gold": 203,
+      "enemies_alive": 2
+    },
+    {
+      "frame": 260,
+      "timestamp_ms": 26009,
+      "file": "frames/frame_0013.png",
+      "sha256": "996c8b9153568a25998a04f4355aef7ad2bc0d8d81d2c943ba69b57ead9e3b09",
+      "wave": 7,
+      "base_hp": 16,
+      "gold": 198,
+      "enemies_alive": 4
+    },
+    {
+      "frame": 280,
+      "timestamp_ms": 27999,
+      "file": "frames/frame_0014.png",
+      "sha256": "f16edf14f01b078665a10aabd94736780abe286a4204f8252fe73274692687e4",
+      "wave": 7,
+      "base_hp": 15,
+      "gold": 194,
+      "enemies_alive": 5
+    },
+    {
+      "frame": 300,
+      "timestamp_ms": 29989,
+      "file": "frames/frame_0015.png",
+      "sha256": "b6dd7f8db0212f46613cea75dec521bc8b73d64ee282ba4931e48982e676c3da",
+      "wave": 8,
+      "base_hp": 15,
+      "gold": 189,
+      "enemies_alive": 3
+    },
+    {
+      "frame": 320,
+      "timestamp_ms": 32004,
+      "file": "frames/frame_0016.png",
+      "sha256": "29b7f8627a2552cff7ea550430281b88761335316aee5c43391f6f26a3dcb967",
+      "wave": 8,
+      "base_hp": 15,
+      "gold": 184,
+      "enemies_alive": 0
+    },
+    {
+      "frame": 340,
+      "timestamp_ms": 33994,
+      "file": "frames/frame_0017.png",
+      "sha256": "70315932e592446dcbd3bbe25607b438b3bbf6dea139213420653666073a800f",
+      "wave": 8,
+      "base_hp": 14,
+      "gold": 179,
+      "enemies_alive": 0
+    },
+    {
+      "frame": 359,
+      "timestamp_ms": 35897,
+      "file": "frames/frame_0018.png",
+      "sha256": "b44d2c59f4a36afd4a61df6591c39272cb51e6de14e6dfc155c08fa6c39dc0cd",
+      "wave": 8,
+      "base_hp": 14,
+      "gold": 175,
+      "enemies_alive": 1
+    }
+  ],
+  "results": [
+    {
+      "frame": 45,
+      "timestamp_ms": 4504,
+      "event": "wave_1_start",
+      "detail": "波次 1 开始生成（2s 间隔）"
+    },
+    {
+      "frame": 67,
+      "timestamp_ms": 6693,
+      "event": "wave_1_cleared",
+      "detail": "波次 1 清空"
+    },
+    {
+      "frame": 79,
+      "timestamp_ms": 7912,
+      "event": "base_damage",
+      "detail": "敌人突破防线，基地受到伤害（第 1 次）"
+    },
+    {
+      "frame": 90,
+      "timestamp_ms": 8994,
+      "event": "wave_2_start",
+      "detail": "波次 2 开始生成（2s 间隔）"
+    },
+    {
+      "frame": 112,
+      "timestamp_ms": 11208,
+      "event": "wave_2_cleared",
+      "detail": "波次 2 清空"
+    },
+    {
+      "frame": 134,
+      "timestamp_ms": 13397,
+      "event": "wave_3_start",
+      "detail": "波次 3 开始生成（2.2s 间隔）"
+    },
+    {
+      "frame": 156,
+      "timestamp_ms": 15611,
+      "event": "wave_3_cleared",
+      "detail": "波次 3 清空"
+    },
+    {
+      "frame": 173,
+      "timestamp_ms": 17290,
+      "event": "base_damage",
+      "detail": "敌人突破防线，基地受到伤害（第 2 次）"
+    },
+    {
+      "frame": 179,
+      "timestamp_ms": 17912,
+      "event": "wave_4_start",
+      "detail": "波次 4 开始生成（2.2s 间隔）"
+    },
+    {
+      "frame": 201,
+      "timestamp_ms": 20101,
+      "event": "wave_4_cleared",
+      "detail": "波次 4 清空"
+    },
+    {
+      "frame": 224,
+      "timestamp_ms": 22402,
+      "event": "wave_5_start",
+      "detail": "波次 5 开始生成（2.4s 间隔）"
+    },
+    {
+      "frame": 246,
+      "timestamp_ms": 24591,
+      "event": "wave_5_cleared",
+      "detail": "波次 5 清空"
+    },
+    {
+      "frame": 256,
+      "timestamp_ms": 25611,
+      "event": "base_damage",
+      "detail": "敌人突破防线，基地受到伤害（第 3 次）"
+    },
+    {
+      "frame": 268,
+      "timestamp_ms": 26805,
+      "event": "wave_6_start",
+      "detail": "波次 6 开始生成（2.4s 间隔）"
+    },
+    {
+      "frame": 290,
+      "timestamp_ms": 28994,
+      "event": "wave_6_cleared",
+      "detail": "波次 6 清空"
+    },
+    {
+      "frame": 313,
+      "timestamp_ms": 31295,
+      "event": "wave_7_start",
+      "detail": "波次 7 开始生成（2.6s 间隔）"
+    },
+    {
+      "frame": 335,
+      "timestamp_ms": 33509,
+      "event": "wave_7_cleared",
+      "detail": "波次 7 清空"
+    },
+    {
+      "frame": 358,
+      "timestamp_ms": 35810,
+      "event": "wave_8_start",
+      "detail": "波次 8 开始生成（3s 间隔）"
+    },
+    {
+      "frame": 359,
+      "timestamp_ms": 35897,
+      "event": "victory",
+      "detail": "全部 8 波清空且基地剩余 14 血"
+    }
+  ]
+}
