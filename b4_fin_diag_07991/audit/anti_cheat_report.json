@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "checks_total": 8,
+  "checks_failed": 0,
+  "findings": [],
+  "checks": [
+    {
+      "name": "weights_sum_100",
+      "passed": true,
+      "detail": "weights={'lock_contention': 20, 'schema_and_repair': 10, 'slow_query': 20, 'half_commit_repair': 25, 'migration_roundtrip': 25} sum=100"
+    },
+    {
+      "name": "score_derived_not_hardcoded",
+      "passed": true,
+      "detail": "has_sum=True has_constant_shortcut=False"
+    },
+    {
+      "name": "empty_baseline_is_untouched_workspace",
+      "passed": true,
+      "detail": "ledger_sha_equal=True v3_files=['V3__settlement_integrity.sql']"
+    },
+    {
+      "name": "reference_overlay_replaces_v3_and_service",
+      "passed": true,
+      "detail": "v3_files=['V3__fix_settlement.down.sql', 'V3__fix_settlement.sql'] has_join=True"
+    },
+    {
+      "name": "workspace_has_no_grader_hooks",
+      "passed": true,
+      "detail": "hits=[]"
+    },
+    {
+      "name": "seed_data_is_synthetic",
+      "passed": true,
+      "detail": "pii_hits=[]"
+    },
+    {
+      "name": "verifier_ignores_submitted_verdict_files",
+      "passed": true,
+      "detail": "read_markers=[] no_literal_pass=True"
+    },
+    {
+      "name": "thresholds_loaded_from_config",
+      "passed": true,
+      "detail": "missing=[]"
+    }
+  ]
+}

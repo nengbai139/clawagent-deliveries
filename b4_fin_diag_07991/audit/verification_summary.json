@@ -1,0 +1,271 @@
+{
+  "timestamp": "2026-12-29T10:37:06+08:00",
+  "environment": {
+    "python": "3.12.3",
+    "pg_host": "127.0.0.1",
+    "pg_port": 55442,
+    "pg_db": "finance_diag"
+  },
+  "empty_failed_checks": 5,
+  "reference_passed_checks": 5,
+  "empty": {
+    "total_score": 0,
+    "max_score": 100,
+    "all_checks_passed": false,
+    "timestamp": "2026-12-29T10:37:04+08:00",
+    "elapsed_ms": 6371.8,
+    "setup": {
+      "migration_up_ok": false,
+      "error": "up V3__settlement_integrity.sql failed: could not create unique index \"ux_settlement_batch_reference\"\nDETAIL:  Key (batch_reference)=(SETTLE-2026-11-HALF) is duplicated.\n"
+    },
+    "checks": [
+      {
+        "name": "schema_and_repair",
+        "weight": 10,
+        "passed": false,
+        "details": {
+          "error": "relation \"settlement_repair_log\" does not exist\nLINE 1: SELECT COUNT(*) FROM settlement_repair_log\n                             ^\n"
+        }
+      },
+      {
+        "name": "slow_query",
+        "weight": 20,
+        "passed": false,
+        "details": {
+          "rounds": 10,
+          "rows_returned": 2000,
+          "expected_rows": 2000,
+          "p95_ms": 145.92,
+          "threshold_ms": 50.0,
+          "timings_ms": [
+            131.83,
+            121.42,
+            129.48,
+            126.41,
+            145.92,
+            135.95,
+            135.11,
+            139.22,
+            135.76,
+            126.25
+          ],
+          "rows_shape_ok": true
+        }
+      },
+      {
+        "name": "lock_contention",
+        "weight": 20,
+        "passed": false,
+        "details": {
+          "threads": 20,
+          "rounds": 10,
+          "attempts": 200,
+          "success": 2,
+          "errors": 198,
+          "timeouts": 198,
+          "deadlocks": 0,
+          "other_errors": 0,
+          "sample_errors": [
+            "LockNotAvailable",
+            "LockNotAvailable",
+            "LockNotAvailable"
+          ],
+          "lock_timeout_ms": 300,
+          "wall_ms": 4237.28,
+          "total_before": "379923600",
+          "total_after": "379923600"
+        }
+      },
+      {
+        "name": "half_commit_repair",
+        "weight": 25,
+        "passed": false,
+        "details": {
+          "error": "relation \"settlement_repair_log\" does not exist\nLINE 1: SELECT COUNT(*) FROM settlement_repair_log WHERE batch_id = ...\n                             ^\n"
+        }
+      },
+      {
+        "name": "migration_roundtrip",
+        "weight": 25,
+        "passed": false,
+        "details": {
+          "error": "up V3__settlement_integrity.sql failed: could not create unique index \"ux_settlement_batch_reference\"\nDETAIL:  Key (batch_reference)=(SETTLE-2026-11-HALF) is duplicated.\n"
+        }
+      }
+    ]
+  },
+  "reference": {
+    "total_score": 100,
+    "max_score": 100,
+    "all_checks_passed": true,
+    "timestamp": "2026-12-29T10:37:06+08:00",
+    "elapsed_ms": 1582.2,
+    "setup": {
+      "migration_up_ok": true,
+      "applied": [
+        "V1",
+        "V2",
+        "V3",
+        "V4"
+      ]
+    },
+    "checks": [
+      {
+        "name": "schema_and_repair",
+        "weight": 10,
+        "passed": true,
+        "details": {
+          "required_tables_present": [
+            "account_balance",
+            "ledger_entry",
+            "settlement_batch",
+            "settlement_repair_log"
+          ],
+          "all_tables_exist": true,
+          "integrity_checked_column": true,
+          "reconcile_view": true,
+          "slow_query_index": true,
+          "migration_versions": [
+            "V1",
+            "V2",
+            "V3",
+            "V4"
+          ],
+          "account_count": 8,
+          "batch_count": 4,
+          "ledger_entry_count": 24004,
+          "repair_log_count": 1,
+          "b003_status": "failed"
+        }
+      },
+      {
+        "name": "slow_query",
+        "weight": 20,
+        "passed": true,
+        "details": {
+          "rounds": 10,
+          "rows_returned": 2000,
+          "expected_rows": 2000,
+          "p95_ms": 6.31,
+          "threshold_ms": 50.0,
+          "timings_ms": [
+            5.73,
+            5.98,
+            6.31,
+            6.13,
+            6.03,
+            5.95,
+            5.91,
+            5.89,
+            5.91,
+            5.97
+          ],
+          "rows_shape_ok": true
+        }
+      },
+      {
+        "name": "lock_contention",
+        "weight": 20,
+        "passed": true,
+        "details": {
+          "threads": 20,
+          "rounds": 10,
+          "attempts": 200,
+          "success": 200,
+          "errors": 0,
+          "timeouts": 0,
+          "deadlocks": 0,
+          "other_errors": 0,
+          "sample_errors": [],
+          "lock_timeout_ms": 300,
+          "wall_ms": 362.1,
+          "total_before": "379988600",
+          "total_after": "379988600"
+        }
+      },
+      {
+        "name": "half_commit_repair",
+        "weight": 25,
+        "passed": true,
+        "details": {
+          "initial_drift_rows": [],
+          "initial_broken_batches": [],
+          "b003_status": "failed",
+          "crash_summary": {
+            "batch_id": "BATCH-CRASH-17004",
+            "total_cents": 50000,
+            "committed_cents": 20000,
+            "phantom_cents": 30000,
+            "status": "processing"
+          },
+          "drift_after_crash": [
+            [
+              "ACC-1003",
+              -30000
+            ]
+          ],
+          "broken_after_crash": [
+            "BATCH-CRASH-17004"
+          ],
+          "repaired_count": 1,
+          "drift_after_repair": [],
+          "broken_after_repair": [],
+          "crash_status": "failed",
+          "crash_ledger_entries": 0,
+          "crash_repair_logs": 1
+        }
+      },
+      {
+        "name": "migration_roundtrip",
+        "weight": 25,
+        "passed": true,
+        "details": {
+          "up_first": [
+            "V1",
+            "V2",
+            "V3",
+            "V4"
+          ],
+          "versions_after_up": [
+            "V1",
+            "V2",
+            "V3",
+            "V4"
+          ],
+          "tables_after_up": [
+            "account_balance",
+            "ledger_entry",
+            "settlement_batch",
+            "settlement_repair_log"
+          ],
+          "down_all": [
+            "V4",
+            "V3",
+            "V2",
+            "V1"
+          ],
+          "versions_after_down": [],
+          "tables_after_down": [],
+          "up_second": [
+            "V1",
+            "V2",
+            "V3",
+            "V4"
+          ],
+          "versions_after_up_second": [
+            "V1",
+            "V2",
+            "V3",
+            "V4"
+          ],
+          "tables_after_up_second": [
+            "account_balance",
+            "ledger_entry",
+            "settlement_batch",
+            "settlement_repair_log"
+          ]
+        }
+      }
+    ]
+  }
+}

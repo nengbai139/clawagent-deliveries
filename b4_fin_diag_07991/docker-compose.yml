@@ -1,0 +1,22 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: b4-fin-diag-postgres
+    environment:
+      POSTGRES_USER: ${B4_PG_USER:-finance}
+      POSTGRES_PASSWORD: ${B4_PG_PASSWORD:-finance_local}
+      POSTGRES_DB: ${B4_PG_DB:-finance_diag}
+    ports:
+      - "${B4_PG_PORT:-55442}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${B4_PG_USER:-finance} -d ${B4_PG_DB:-finance_diag}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - b4_fin_diag_pgdata:/var/lib/postgresql/data
+
+volumes:
+  b4_fin_diag_pgdata:

@@ -1,0 +1,11 @@
+[project]
+name = "b4-fin-diag-07991"
+version = "1.0.0"
+description = "Harbor 任务环境：财务中台·故障诊断与恢复（订单 17004）"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+filterwarnings = ["ignore::DeprecationWarning"]
