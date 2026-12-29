@@ -1,0 +1,14 @@
+{
+  "seed": 7700,
+  "version": "v1.0.0",
+  "matches": 10,
+  "players": 4,
+  "frames_per_scene": 150,
+  "frame_interval_ms": 20,
+  "input_events_per_scene": 3,
+  "input_jitter_max_ms": 4,
+  "align_tolerance_ms": 5,
+  "scenes": ["lobby", "room", "match"],
+  "keys": ["W", "A", "S", "D", "SPACE", "E"],
+  "event_types": ["key_down", "key_up"]
+}

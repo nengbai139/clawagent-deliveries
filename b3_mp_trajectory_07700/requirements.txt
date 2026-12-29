@@ -1,0 +1,3 @@
+# 运行时仅使用 Python 3.10+ 标准库（csv / json / multiprocessing / pathlib）
+# 测试依赖：
+pytest>=8.0
