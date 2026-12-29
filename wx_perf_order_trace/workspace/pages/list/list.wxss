@@ -1,0 +1,4 @@
+.detail-page { padding: 24rpx; }
+.detail-card { display: flex; flex-direction: column; gap: 12rpx; }
+.detail-price { color: #d9480f; font-size: 36rpx; }
+.loading, .empty { color: #888; padding: 24rpx; }
