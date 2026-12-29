@@ -1,0 +1,11 @@
+<view class="member-page">
+  <view wx:if="{{loading}}" class="loading">加载中...</view>
+  <view wx:elif="{{error}}" class="error">{{error}}</view>
+  <view wx:elif="{{member}}" class="member-card">
+    <view class="name">{{member.name}}</view>
+    <view class="tier">{{member.tier}}</view>
+    <view class="expired-at">有效期至：{{member.expired_at}}</view>
+    <button class="upgrade-btn" data-tier="silver" bindtap="onUpgradeTap">升级会员</button>
+    <button class="privilege-btn" bindtap="onPrivilegeTap">查看权益说明</button>
+  </view>
+</view>

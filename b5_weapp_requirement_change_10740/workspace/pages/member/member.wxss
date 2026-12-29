@@ -1,0 +1,24 @@
+.member-page {
+  padding: 24rpx;
+}
+.member-card {
+  background: #ffffff;
+  border-radius: 16rpx;
+  padding: 32rpx;
+}
+.name {
+  font-size: 40rpx;
+  font-weight: 600;
+}
+.tier {
+  margin-top: 12rpx;
+  color: #646a73;
+}
+.expired-at {
+  margin-top: 12rpx;
+  color: #646a73;
+}
+.upgrade-btn,
+.privilege-btn {
+  margin-top: 24rpx;
+}

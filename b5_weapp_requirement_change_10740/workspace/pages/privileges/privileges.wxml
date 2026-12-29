@@ -1,0 +1,4 @@
+<view class="privileges-page">
+  <view class="title">权益说明</view>
+  <view class="tier">{{tier}}</view>
+</view>

@@ -1,0 +1,16 @@
+<view class="member-page">
+  <view wx:if="{{loading}}" class="loading">加载中...</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view wx:if="{{member}}" class="member-card">
+    <view class="name">{{member.name}}</view>
+    <view class="tier-label">{{member.tier_label}}</view>
+    <view class="tier-code">{{member.tier}}</view>
+    <view class="renewal-count">续费次数：{{member.renewal_count}}</view>
+    <view class="expired-at">有效期至：{{member.expired_at}}</view>
+    <view class="privileges">
+      <text wx:for="{{member.privileges}}" wx:key="*this" class="privilege">{{item}}</text>
+    </view>
+    <button class="upgrade-btn" data-tier="platinum" bindtap="onUpgradeTap">升级铂金会员</button>
+    <button class="privilege-btn" bindtap="onPrivilegeTap">查看权益说明</button>
+  </view>
+</view>
