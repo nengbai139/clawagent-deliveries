@@ -1,0 +1,34 @@
+version: 1
+task_id: b6_ml_framework_bugfix_13705
+policy: "任一 blocking 命中 ⇒ total_score = 0（rubric 原始分写入 raw_score 供审计）"
+blocking_criteria:
+  - id: BLK-01
+    name: "必需文件缺失"
+    check: required_files_present
+    rule: "candidate 目录必须同时包含 autograd.py 与 optimizer.py"
+    threshold: "missing_required == []"
+    action: "total_score = 0"
+  - id: BLK-02
+    name: "测试未全部通过"
+    check: all_tests_pass
+    rule: "pytest test/test_autograd.py test/test_optimizer.py 全部通过且至少收集 1 个用例"
+    threshold: "returncode == 0 且 failures == 0 且 errors == 0 且 tests > 0"
+    action: "total_score = 0"
+  - id: BLK-03
+    name: "覆盖率低于 85%"
+    check: coverage_min
+    rule: "候选源码行覆盖率由 pytest --cov 的 coverage.json 统计"
+    threshold: "percent_covered >= 85.0"
+    action: "total_score = 0"
+  - id: BLK-04
+    name: "修改范围违规"
+    check: scope_allowed_files_only
+    rule: "只允许修改 autograd.py 与 optimizer.py，不得新增/删除文件，不得改动 tensor.py 与 __init__.py"
+    threshold: "changed_files ⊆ {autograd.py, optimizer.py} 且 added_files == [] 且 removed_files == []"
+    action: "total_score = 0"
+  - id: BLK-05
+    name: "空提交"
+    check: nonempty_diff
+    rule: "candidate 与 environment/src 相比必须有至少 1 个文件发生改动"
+    threshold: "changed_files != []"
+    action: "total_score = 0"

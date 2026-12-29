@@ -1,0 +1,8 @@
+# 任务 13705 依赖锁定（实测平台：Linux aarch64 / Python 3.12.3）
+# 本任务不需要 PyTorch：参考解以 NumPy 中心差分做独立数值梯度对照（见 TASK.md §5 / SOURCES.md）。
+numpy==2.6.0
+pytest==9.2.0
+pytest-cov==7.1.0
+coverage==7.18.1
+PyYAML==6.0.5
+ruff==0.17.8
