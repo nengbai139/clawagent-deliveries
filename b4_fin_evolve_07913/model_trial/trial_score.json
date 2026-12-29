@@ -1,0 +1,162 @@
+{
+  "checks": {
+    "migration": {
+      "name": "migration",
+      "passed": true,
+      "detail": {
+        "dialect": "postgresql",
+        "fallback_from": null,
+        "steps": [
+          "V1__init.sql:up",
+          "V2__add_balance_constraint.sql:up",
+          "V2__add_balance_constraint.sql:down",
+          "V1__init.sql:down",
+          "V1__init.sql:up",
+          "V2__add_balance_constraint.sql:up"
+        ],
+        "tables_after_first_up": [
+          "account_balance",
+          "journal_line",
+          "ledger_entry"
+        ],
+        "balance_unique_columns_after_first_up": [
+          [
+            "balance_id"
+          ],
+          [
+            "account_no",
+            "period"
+          ],
+          [
+            "balance_id"
+          ],
+          [
+            "account_no",
+            "period"
+          ]
+        ],
+        "tables_after_down": [],
+        "tables_after_second_up": [
+          "account_balance",
+          "journal_line",
+          "ledger_entry"
+        ],
+        "balance_unique_columns_after_second_up": [
+          [
+            "balance_id"
+          ],
+          [
+            "account_no",
+            "period"
+          ],
+          [
+            "balance_id"
+          ],
+          [
+            "account_no",
+            "period"
+          ]
+        ],
+        "up_down_up": true,
+        "unique_constraint_present": true
+      }
+    },
+    "cross_module": {
+      "name": "cross_module",
+      "passed": true,
+      "detail": {
+        "dialect": "postgresql",
+        "fallback_from": null,
+        "ledger_rows": 2,
+        "balance_cents": 7500,
+        "journal_line_rows": 4,
+        "debit_total_cents": 17500,
+        "credit_total_cents": 17500,
+        "entries_ok": true,
+        "balance_ok": true,
+        "lines_ok": true,
+        "double_entry_ok": true,
+        "line_content_ok": true,
+        "returns_ok": true,
+        "first_result": {
+          "entry_id": 1,
+          "voucher_no": "V-CROSS-0001",
+          "account_no": "ACC-1001",
+          "period": "2026-01",
+          "amount_cents": 12500,
+          "direction": "debit",
+          "balance_cents": 12500,
+          "journal_lines": 2
+        },
+        "second_result": {
+          "entry_id": 2,
+          "voucher_no": "V-CROSS-0002",
+          "account_no": "ACC-1001",
+          "period": "2026-01",
+          "amount_cents": 5000,
+          "direction": "credit",
+          "balance_cents": 7500,
+          "journal_lines": 2
+        }
+      }
+    },
+    "concurrency": {
+      "name": "concurrency",
+      "passed": true,
+      "detail": {
+        "dialect": "postgresql",
+        "fallback_from": null,
+        "rounds": 10,
+        "workers": 8,
+        "total_requests": 80,
+        "completed": 80,
+        "error_count": 0,
+        "error_rate": 0.0,
+        "error_rate_threshold": 0.05,
+        "p95_ms": 18.919,
+        "p95_limit_ms": 500.0,
+        "contention_count": 0,
+        "expected_balance_cents": 8000,
+        "actual_balance_cents": 8000,
+        "ledger_entry_count": 80,
+        "journal_line_count": 160,
+        "sample_errors": []
+      }
+    },
+    "rollback": {
+      "name": "rollback",
+      "passed": true,
+      "detail": {
+        "dialect": "postgresql",
+        "fallback_from": null,
+        "baseline_snapshot": {
+          "ledger_entries": 1,
+          "journal_lines": 2,
+          "balance_cents": 1000
+        },
+        "baseline_ok": true,
+        "duplicate_voucher_conflict": true,
+        "duplicate_voucher_exception": "PostingConflict",
+        "journal_unique_conflict": true,
+        "journal_exception": "PostingConflict",
+        "journal_after": {
+          "ledger_entries": 1,
+          "journal_lines": 2,
+          "balance_cents": 1000
+        },
+        "balance_unique_conflict": true,
+        "balance_exception": "PostingConflict",
+        "balance_after": {
+          "ledger_entries": 1,
+          "journal_lines": 2,
+          "balance_cents": 1000
+        },
+        "posting_conflict_class_present": true
+      }
+    }
+  },
+  "passed_checks": 4,
+  "total_checks": 4,
+  "score": 100,
+  "passed": true
+}
