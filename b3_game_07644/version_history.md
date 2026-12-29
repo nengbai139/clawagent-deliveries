@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- |
 | v0.1.0 | `f660398` | feat(game): 搭建 StarportWardens 基础循环与关卡 1 | `scene_01_tutorial` | 新增 GameLoop 固定步长循环、WaveSpawner 波次读取、GameConfig 配置加载、Packages/ProjectSettings；建立 `level_01_tutorial` 与 `scene_01_tutorial` |
 | v0.2.0 | `96065b0` | feat(game): 补齐美术音效素材与关卡 2 | `scene_01_tutorial`, `scene_02_refinery` | 新增 13 个自制 PNG 素材、6 个自制 WAV 音效/BGM、`level_02_refinery` 与 `scene_02_refinery`、`design_draft.md` 三关卡难度曲线与逐波表 |
-| v1.0.0 | `0000000` | release(game): 发布版三场景、轨迹与试玩评审 | `scene_01_tutorial`, `scene_02_refinery`, `scene_03_citadel` | 新增 `scene_03_citadel`/`level_03_citadel`、3 个预制体、EditorBuildSettings、三条游玩轨迹（trace_01/02/03）、两位试玩评审（reviewer_a/b）、MANIFEST/SOURCES 与确定性生成脚本 |
+| v1.0.0 | `07efe33` | release(game): 发布版三场景、轨迹与试玩评审 | `scene_01_tutorial`, `scene_02_refinery`, `scene_03_citadel` | 新增 `scene_03_citadel`/`level_03_citadel`、3 个预制体、EditorBuildSettings、三条游玩轨迹（trace_01/02/03）、两位试玩评审（reviewer_a/b）、MANIFEST/SOURCES 与确定性生成脚本 |
 
 ## 场景与版本映射（机器可校验）
 
