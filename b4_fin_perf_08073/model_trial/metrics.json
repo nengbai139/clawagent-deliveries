@@ -1,0 +1,138 @@
+{
+  "model": "deepseek-flash",
+  "session_id": "bb6984f2-33a5-49a0-9aa8-18d3b20b24ef",
+  "num_turns": 19,
+  "trial_started_at": "2026-12-29T02:55:22Z",
+  "trial_ended_at": "2026-12-29T02:55:58Z",
+  "wait_duration_ms": 36236,
+  "reported_duration_ms": 35219,
+  "reported_api_duration_ms": 34783,
+  "tokens": {
+    "input_tokens": 25039,
+    "output_tokens": 9884,
+    "cache_read_input_tokens": 280192,
+    "cache_creation_input_tokens": 0,
+    "total_tokens": 315115
+  },
+  "trial_score": 100,
+  "trial_passed_checks": "4/4",
+  "overlap": {
+    "src/ledger_service.py": {
+      "reference_lines": 133,
+      "trial_lines": 128,
+      "shared_lines": 76,
+      "line_jaccard": 0.539,
+      "sequence_ratio": 0.5977,
+      "identical_sha256": false,
+      "reference_sha256": "99873d41aea3",
+      "trial_sha256": "366dfd1ed8b4"
+    },
+    "src/balance_service.py": {
+      "reference_lines": 60,
+      "trial_lines": 53,
+      "shared_lines": 33,
+      "line_jaccard": 0.66,
+      "sequence_ratio": 0.8496,
+      "identical_sha256": false,
+      "reference_sha256": "e87a76db1eb1",
+      "trial_sha256": "a50428ccccc2"
+    },
+    "src/db.py": {
+      "reference_lines": 139,
+      "trial_lines": 115,
+      "shared_lines": 91,
+      "line_jaccard": 0.7222,
+      "sequence_ratio": 0.8189,
+      "identical_sha256": false,
+      "reference_sha256": "07e17ebea57e",
+      "trial_sha256": "ccf4ebd5dfd8"
+    },
+    "migrations/V2__add_balance_index.sql": {
+      "reference_lines": 4,
+      "trial_lines": 5,
+      "shared_lines": 4,
+      "line_jaccard": 0.8,
+      "sequence_ratio": 0.6667,
+      "identical_sha256": false,
+      "reference_sha256": "472340cbab9c",
+      "trial_sha256": "b2628dcb4570"
+    }
+  },
+  "overlap_all_files": {
+    "src/ledger_service.py": {
+      "reference_lines": 133,
+      "trial_lines": 128,
+      "shared_lines": 76,
+      "line_jaccard": 0.539,
+      "sequence_ratio": 0.5977,
+      "identical_sha256": false,
+      "reference_sha256": "99873d41aea3",
+      "trial_sha256": "366dfd1ed8b4"
+    },
+    "src/balance_service.py": {
+      "reference_lines": 60,
+      "trial_lines": 53,
+      "shared_lines": 33,
+      "line_jaccard": 0.66,
+      "sequence_ratio": 0.8496,
+      "identical_sha256": false,
+      "reference_sha256": "e87a76db1eb1",
+      "trial_sha256": "a50428ccccc2"
+    },
+    "src/db.py": {
+      "reference_lines": 139,
+      "trial_lines": 115,
+      "shared_lines": 91,
+      "line_jaccard": 0.7222,
+      "sequence_ratio": 0.8189,
+      "identical_sha256": false,
+      "reference_sha256": "07e17ebea57e",
+      "trial_sha256": "ccf4ebd5dfd8"
+    },
+    "src/cache.py": {
+      "reference_lines": 50,
+      "trial_lines": 50,
+      "shared_lines": 45,
+      "line_jaccard": 1.0,
+      "sequence_ratio": 1.0,
+      "identical_sha256": true,
+      "reference_sha256": "9057877fbd23",
+      "trial_sha256": "9057877fbd23"
+    },
+    "src/models.py": {
+      "reference_lines": 28,
+      "trial_lines": 28,
+      "shared_lines": 28,
+      "line_jaccard": 1.0,
+      "sequence_ratio": 1.0,
+      "identical_sha256": true,
+      "reference_sha256": "8d353b213922",
+      "trial_sha256": "8d353b213922"
+    },
+    "migrations/V1__init.sql": {
+      "reference_lines": 19,
+      "trial_lines": 19,
+      "shared_lines": 16,
+      "line_jaccard": 1.0,
+      "sequence_ratio": 1.0,
+      "identical_sha256": true,
+      "reference_sha256": "069cb28b3aa9",
+      "trial_sha256": "069cb28b3aa9"
+    },
+    "migrations/V2__add_balance_index.sql": {
+      "reference_lines": 4,
+      "trial_lines": 5,
+      "shared_lines": 4,
+      "line_jaccard": 0.8,
+      "sequence_ratio": 0.6667,
+      "identical_sha256": false,
+      "reference_sha256": "472340cbab9c",
+      "trial_sha256": "b2628dcb4570"
+    }
+  },
+  "trial_forbidden_marker_hits": [],
+  "workspace_reference_solution_mentions": [],
+  "trial_reference_identical": false,
+  "trial_concurrency_p95_ms": 46.891207006410696,
+  "trial_perf_p95_ms": 0.3020110016223043
+}

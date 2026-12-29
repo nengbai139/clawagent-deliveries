@@ -1,0 +1,19 @@
+mutation_report
+generated_at: 2026-12-29T03:01:21+00:00
+source: reference_solution/src/ledger_service.py
+tested_by: concurrency check (10 workers x 10 rounds + duplicate/credit/batch)
+total_mutants: 6
+killed: 6
+survived: 0
+errors: 0
+kill_rate: 100.00%
+min_kill_rate: 80.00%
+operator_classes: arithmetic, boolean, delete-statement, index-deletion
+
+id | operator | description | status | reason
+M01 | arithmetic | credit 方向符号取反（-amount_cents -> amount_cents） | killed | credit_ok=false; batch_ok=false
+M02 | boolean | 方向校验取反（valid direction 反而抛 ValueError） | killed | duplicate_exception=ValueError; credit_ok=false; batch_ok=false; balance=0!=expected=10000; errors=100
+M03 | delete-statement | 删除 post_entry 的 balance_service.apply_delta 调用（余额不更新） | killed | duplicate_exception=NameError; credit_ok=false; batch_ok=false; balance=0!=expected=10000; errors=100
+M04 | delete-statement | 删除 post_entry 的 entry_id 赋值语句（返回值缺少 entry_id） | killed | duplicate_exception=NameError; credit_ok=false; batch_ok=false; balance=0!=expected=10000; errors=100
+M05 | index-deletion | post_entries 行元组下标 row[0] 改为 int(row)（索引删除） | killed | batch_ok=false
+M06 | boolean | 金额校验边界取反（amount_cents <= 0 -> > 0） | killed | duplicate_exception=ValueError; credit_ok=false; batch_ok=false; balance=0!=expected=10000; errors=100

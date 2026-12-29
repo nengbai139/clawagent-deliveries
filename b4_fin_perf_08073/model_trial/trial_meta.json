@@ -1,0 +1,10 @@
+{
+  "started_at": "2026-12-29T02:55:22Z",
+  "ended_at": "2026-12-29T02:55:58Z",
+  "elapsed_ms": 36236,
+  "trial_score": 100,
+  "trial_passed_checks": "4/4",
+  "trial_concurrency_p95_ms": 46.891207006410696,
+  "trial_perf_p95_ms": 0.3020110016223043,
+  "trial_summary": "4 项检查全部 PASS：migration / concurrency / perf / cache"
+}
