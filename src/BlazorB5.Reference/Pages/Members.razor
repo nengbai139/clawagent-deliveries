@@ -1,0 +1,81 @@
+@page "/members"
+@inject IHttpClientFactory HttpClientFactory
+
+<PageTitle>Members</PageTitle>
+
+<h1>Members</h1>
+
+@if (errorMessage is not null)
+{
+    <p data-testid="error">@errorMessage</p>
+}
+else if (result is null)
+{
+    <p data-testid="loading">Loading...</p>
+}
+else
+{
+    <p data-testid="summary">Page @result.Page of @PageCount · total @result.Total</p>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Tier</th>
+                <th>Joined</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var member in result.Items)
+            {
+                <tr data-testid="member-row" data-member-id="@member.Id">
+                    <td>@member.Id</td>
+                    <td>@member.Name</td>
+                    <td>@member.Email</td>
+                    <td>@member.Tier</td>
+                    <td>@member.JoinedAt.ToString("yyyy-MM-dd")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <nav>
+        @if (result.Page > 1)
+        {
+            <a data-testid="prev-page" href="/members?page=@(result.Page - 1)">Previous</a>
+        }
+        @if (result.Page < PageCount)
+        {
+            <a data-testid="next-page" href="/members?page=@(result.Page + 1)">Next</a>
+        }
+    </nav>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "page")]
+    public int? Page { get; set; }
+
+    private PageResult<Member>? result;
+    private string? errorMessage;
+
+    private int CurrentPage => Page is > 0 ? Page.Value : 1;
+
+    private int PageCount => result is null || result.Total == 0
+        ? 0
+        : (int)Math.Ceiling(result.Total / (double)result.PageSize);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        errorMessage = null;
+        var client = HttpClientFactory.CreateClient("api");
+        var response = await client.GetAsync($"/api/members?page={CurrentPage}");
+        if (!response.IsSuccessStatusCode)
+        {
+            result = null;
+            errorMessage = $"Failed to load members (HTTP {(int)response.StatusCode}).";
+            return;
+        }
+
+        result = await response.Content.ReadFromJsonAsync<PageResult<Member>>();
+    }
+}
