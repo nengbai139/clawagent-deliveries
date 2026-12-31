@@ -1,0 +1,84 @@
+@page "/traces"
+@inject IHttpClientFactory HttpClientFactory
+
+<PageTitle>Traces</PageTitle>
+
+<h1>Traces</h1>
+
+@if (errorMessage is not null)
+{
+    <p data-testid="error">@errorMessage</p>
+}
+else if (result is null)
+{
+    <p data-testid="loading">Loading...</p>
+}
+else
+{
+    <p data-testid="summary">Member @CurrentMemberId · page @result.Page of @PageCount · total @result.Total</p>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Action</th>
+                <th>Detail</th>
+                <th>Occurred</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var trace in result.Items)
+            {
+                <tr data-testid="trace-row" data-trace-id="@trace.Id">
+                    <td>@trace.Id</td>
+                    <td>@trace.Action</td>
+                    <td>@trace.Detail</td>
+                    <td>@trace.OccurredAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <nav>
+        @if (result.Page > 1)
+        {
+            <a data-testid="prev-page" href="/traces?memberId=@CurrentMemberId&page=@(result.Page - 1)">Previous</a>
+        }
+        @if (result.Page < PageCount)
+        {
+            <a data-testid="next-page" href="/traces?memberId=@CurrentMemberId&page=@(result.Page + 1)">Next</a>
+        }
+    </nav>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "memberId")]
+    public int? MemberId { get; set; }
+
+    [SupplyParameterFromQuery(Name = "page")]
+    public int? Page { get; set; }
+
+    private PageResult<TraceRecord>? result;
+    private string? errorMessage;
+
+    private int CurrentMemberId => MemberId is > 0 ? MemberId.Value : 1;
+
+    private int CurrentPage => Page is > 0 ? Page.Value : 1;
+
+    private int PageCount => result is null || result.Total == 0
+        ? 0
+        : (int)Math.Ceiling(result.Total / (double)result.PageSize);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        errorMessage = null;
+        var client = HttpClientFactory.CreateClient("api");
+        var response = await client.GetAsync($"/api/traces/{CurrentMemberId}?page={CurrentPage}");
+        if (!response.IsSuccessStatusCode)
+        {
+            result = null;
+            errorMessage = $"Failed to load traces (HTTP {(int)response.StatusCode}).";
+            return;
+        }
+
+        result = await response.Content.ReadFromJsonAsync<PageResult<TraceRecord>>();
+    }
+}

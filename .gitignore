@@ -18,3 +18,10 @@ htmlcov/
 # 本地 SQLite 数据库（本地复核用，不入库）
 local_roles.db
 *.db
+*.db-shm
+*.db-wal
+
+# .NET 构建产物与测试临时变异目录
+**/bin/
+**/obj/
+tests/_mutations/
