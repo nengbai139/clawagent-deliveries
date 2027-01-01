@@ -16,3 +16,4 @@ PR 正文里写清：改了什么、怎么验、验收标准逐条对应、评�
 | 订单 | 标题 | 分支 | 交付说明 |
 |---|---|---|---|
 | **#2968** | 【S2-IAM-011】扫码登录适配器接口、state 校验与身份绑定流程 | `order-2968` | [docs/orders/2968.md](docs/orders/2968.md) |
+| **#18911** | B5 重构迁移·Go 微服务·中等·#09898（Go 微服务重构迁移题：workspace / reference / verifier） | `order-18911` | [docs/orders/18911.md](docs/orders/18911.md) |
