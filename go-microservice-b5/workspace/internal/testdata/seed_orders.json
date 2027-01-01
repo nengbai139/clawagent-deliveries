@@ -1,0 +1,7 @@
+[
+  {"order_no": "ORD-SEED-0001", "customer_name": "虚构客户甲", "amount_cents": 12800, "currency": "CNY"},
+  {"order_no": "ORD-SEED-0002", "customer_name": "虚构客户乙", "amount_cents": 2599, "currency": "CNY"},
+  {"order_no": "ORD-SEED-0003", "customer_name": "虚构客户丙", "amount_cents": 9900, "currency": "USD"},
+  {"order_no": "ORD-SEED-0004", "customer_name": "虚构客户丁", "amount_cents": 0, "currency": "CNY"},
+  {"order_no": "ORD-SEED-0005", "customer_name": "虚构客户戊", "amount_cents": 50000, "currency": "CNY"}
+]
