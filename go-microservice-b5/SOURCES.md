@@ -19,6 +19,10 @@
 | `workspace/go.sum` | 自动生成（Go 工具链） | MIT | 依赖校验和 |
 | `workspace/cmd/server/main.go` | 自写（Go 标准库） | MIT | HTTP 服务入口 |
 | `workspace/cmd/migrate/main.go` | 自写（Go 标准库） | MIT | `up / down / seed` 迁移命令入口 |
+| `workspace/cmd/inventory/main.go` | 自写（Go 标准库） | MIT | 库存服务入口（初始缺陷版：order 不调用它） |
+| `workspace/internal/inventory/store.go` | 自写（Go 标准库） | MIT | 库存仓储（内存，并发安全） |
+| `workspace/internal/inventory/handler.go` | 自写（Go 标准库） | MIT | 库存服务 HTTP 路由 |
+| `workspace/internal/inventoryclient/client.go` | 自写（Go 标准库） | MIT | 库存服务 HTTP 客户端（初始缺陷版未接线） |
 | `workspace/internal/config/config.go` | 自写（Go 标准库） | MIT | 环境变量配置读取 |
 | `workspace/internal/store/db.go` | 自写（Go 标准库 + modernc sqlite 驱动） | MIT | SQLite 连接与 schema 检查 |
 | `workspace/internal/store/order.go` | 自写（Go 标准库） | MIT | 领域模型、校验与错误定义 |
@@ -36,6 +40,10 @@
 | `reference/go.sum` | 自动生成（Go 工具链） | MIT | 依赖校验和 |
 | `reference/cmd/server/main.go` | 自写（Go 标准库） | MIT | HTTP 服务入口 |
 | `reference/cmd/migrate/main.go` | 自写（Go 标准库） | MIT | `up / down / seed` 迁移命令入口 |
+| `reference/cmd/inventory/main.go` | 自写（Go 标准库） | MIT | 库存服务入口 |
+| `reference/internal/inventory/store.go` | 自写（Go 标准库） | MIT | 库存仓储（内存，并发安全） |
+| `reference/internal/inventory/handler.go` | 自写（Go 标准库） | MIT | 库存服务 HTTP 路由 |
+| `reference/internal/inventoryclient/client.go` | 自写（Go 标准库） | MIT | 库存服务 HTTP 客户端（order 创建订单前预占库存） |
 | `reference/internal/config/config.go` | 自写（Go 标准库） | MIT | 环境变量配置读取 |
 | `reference/internal/config/config_test.go` | 自写（Go 标准库 testing） | MIT | 配置默认值/覆盖测试 |
 | `reference/internal/store/db.go` | 自写（Go 标准库 + modernc sqlite 驱动） | MIT | SQLite 连接与 schema 检查 |
@@ -56,7 +64,7 @@
 | `verifier/go.sum` | 自动生成（Go 工具链） | MIT | 依赖校验和 |
 | `verifier/verify.sh` | 自写 | MIT | verifier 启动脚本 |
 | `verifier/main.go` | 自写（Go 标准库） | MIT | verifier CLI 与汇总输出 |
-| `verifier/verify.go` | 自写（Go 标准库 + modernc sqlite 驱动） | MIT | 7 条独立检查与 HTTP/DB 断言 |
+| `verifier/verify.go` | 自写（Go 标准库 + modernc sqlite 驱动） | MIT | 8 条独立检查（含服务间通信）与 HTTP/DB 断言 |
 | `verifier/acceptance_test.go` | 自写（Go 标准库 testing） | MIT | 验收标准测试（工件/启动/通过/拒绝/替代实现/来源） |
 
 第三方依赖（非本仓库文件，经 Go module proxy 获取，未修改）：

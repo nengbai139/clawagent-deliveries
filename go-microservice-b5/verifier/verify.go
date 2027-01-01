@@ -41,10 +41,11 @@ type checkResult struct {
 }
 
 type harness struct {
-	targetDir  string
-	workDir    string
-	serverBin  string
-	migrateBin string
+	targetDir    string
+	workDir      string
+	serverBin    string
+	migrateBin   string
+	inventoryBin string
 }
 
 type orderResponse struct {
@@ -103,11 +104,13 @@ func withEnv(base []string, kv ...string) []string {
 func buildTarget(ctx context.Context, targetDir, workDir string) (*harness, error) {
 	serverBin := filepath.Join(workDir, "orders-server")
 	migrateBin := filepath.Join(workDir, "orders-migrate")
+	inventoryBin := filepath.Join(workDir, "inventory-server")
 	env := withEnv(os.Environ(), "CGO_ENABLED", "0")
 
 	for _, item := range []struct{ out, pkg string }{
 		{serverBin, "./cmd/server"},
 		{migrateBin, "./cmd/migrate"},
+		{inventoryBin, "./cmd/inventory"},
 	} {
 		cmd := exec.CommandContext(ctx, "go", "build", "-o", item.out, item.pkg)
 		cmd.Dir = targetDir
@@ -120,10 +123,11 @@ func buildTarget(ctx context.Context, targetDir, workDir string) (*harness, erro
 	}
 
 	return &harness{
-		targetDir:  targetDir,
-		workDir:    workDir,
-		serverBin:  serverBin,
-		migrateBin: migrateBin,
+		targetDir:    targetDir,
+		workDir:      workDir,
+		serverBin:    serverBin,
+		migrateBin:   migrateBin,
+		inventoryBin: inventoryBin,
 	}, nil
 }
 
@@ -148,6 +152,7 @@ type runningServer struct {
 	logs    *syncBuffer
 	done    chan struct{}
 	once    sync.Once
+	stopInv func()
 }
 
 func freePort() (int, error) {
@@ -159,9 +164,89 @@ func freePort() (int, error) {
 	return ln.Addr().(*net.TCPAddr).Port, nil
 }
 
-func (h *harness) startServer(ctx context.Context, dbPath string) (*runningServer, error) {
+// startInventory 启动库存服务，返回它的 baseURL 与停止函数。
+func (h *harness) startInventory(ctx context.Context, stock map[string]int) (string, func(), error) {
 	port, err := freePort()
 	if err != nil {
+		return "", nil, fmt.Errorf("allocate inventory port: %v", err)
+	}
+	addr := fmt.Sprintf("127.0.0.1:%d", port)
+
+	stockPairs := make([]string, 0, len(stock))
+	for k, v := range stock {
+		stockPairs = append(stockPairs, fmt.Sprintf("%s=%d", k, v))
+	}
+
+	cmd := exec.Command(h.inventoryBin)
+	cmd.Dir = h.targetDir
+	logs := &syncBuffer{}
+	cmd.Stdout = logs
+	cmd.Stderr = logs
+	cmd.Env = withEnv(os.Environ(), "INVENTORY_ADDR", addr, "INVENTORY_SKU_STOCK", strings.Join(stockPairs, ","))
+	if err := cmd.Start(); err != nil {
+		return "", nil, fmt.Errorf("start inventory: %v", err)
+	}
+	done := make(chan struct{})
+	go func() {
+		_ = cmd.Wait()
+		close(done)
+	}()
+	stop := func() {
+		_ = cmd.Process.Signal(syscall.SIGTERM)
+		select {
+		case <-done:
+		case <-time.After(3 * time.Second):
+			_ = cmd.Process.Kill()
+			<-done
+		}
+	}
+
+	baseURL := "http://" + addr
+	client := &http.Client{Timeout: 500 * time.Millisecond}
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		if time.Now().After(deadline) {
+			stop()
+			return "", nil, fmt.Errorf("inventory on %s did not become healthy: %s", addr, strings.TrimSpace(logs.String()))
+		}
+		select {
+		case <-ctx.Done():
+			stop()
+			return "", nil, ctx.Err()
+		default:
+		}
+		req, _ := http.NewRequestWithContext(ctx, http.MethodGet, baseURL+"/healthz", nil)
+		resp, err := client.Do(req)
+		if err == nil {
+			_, _ = io.Copy(io.Discard, resp.Body)
+			_ = resp.Body.Close()
+			if resp.StatusCode == http.StatusOK {
+				return baseURL, stop, nil
+			}
+		}
+		time.Sleep(40 * time.Millisecond)
+	}
+}
+
+// startServer 启动订单服务。若提供了 inventoryBaseURL，则订单服务会通过
+// INVENTORY_BASE_URL 调用库存服务（微服务间通信）；若为空，则自动启动一个
+// 充足库存的 inventory 服务并连接（保证普通检查不会因库存耗尽失败）。
+func (h *harness) startServer(ctx context.Context, dbPath string, inventoryBaseURL string) (*runningServer, error) {
+	var stopInv func()
+	if inventoryBaseURL == "" {
+		invURL, stop, err := h.startInventory(ctx, map[string]int{"SKU-DEFAULT": 100000})
+		if err != nil {
+			return nil, fmt.Errorf("start inventory: %v", err)
+		}
+		inventoryBaseURL = invURL
+		stopInv = stop
+	}
+
+	port, err := freePort()
+	if err != nil {
+		if stopInv != nil {
+			stopInv()
+		}
 		return nil, fmt.Errorf("allocate port: %v", err)
 	}
 	addr := fmt.Sprintf("127.0.0.1:%d", port)
@@ -171,7 +256,11 @@ func (h *harness) startServer(ctx context.Context, dbPath string) (*runningServe
 	logs := &syncBuffer{}
 	cmd.Stdout = logs
 	cmd.Stderr = logs
-	cmd.Env = withEnv(os.Environ(), "ORDERS_ADDR", addr, "ORDERS_DB_PATH", dbPath)
+	cmdEnv := withEnv(os.Environ(), "ORDERS_ADDR", addr, "ORDERS_DB_PATH", dbPath)
+	if inventoryBaseURL != "" {
+		cmdEnv = withEnv(cmdEnv, "INVENTORY_BASE_URL", inventoryBaseURL)
+	}
+	cmd.Env = cmdEnv
 	if err := cmd.Start(); err != nil {
 		return nil, fmt.Errorf("start server: %v", err)
 	}
@@ -180,7 +269,7 @@ func (h *harness) startServer(ctx context.Context, dbPath string) (*runningServe
 		_ = cmd.Wait()
 		close(done)
 	}()
-	srv := &runningServer{cmd: cmd, baseURL: "http://" + addr, logs: logs, done: done}
+	srv := &runningServer{cmd: cmd, baseURL: "http://" + addr, logs: logs, done: done, stopInv: stopInv}
 
 	client := &http.Client{Timeout: 500 * time.Millisecond}
 	deadline := time.Now().Add(5 * time.Second)
@@ -220,6 +309,9 @@ func (s *runningServer) stop() {
 				_ = s.cmd.Process.Kill()
 			}
 			<-s.done
+		}
+		if s.stopInv != nil {
+			s.stopInv()
 		}
 	})
 }
@@ -507,7 +599,7 @@ func (h *harness) checkCorrectnessCreateGet(ctx context.Context) checkResult {
 	if err := h.prepareSchema(ctx, dbPath); err != nil {
 		return failResult("%v", err)
 	}
-	srv, err := h.startServer(ctx, dbPath)
+	srv, err := h.startServer(ctx, dbPath, "")
 	if err != nil {
 		return failResult("%v", err)
 	}
@@ -617,7 +709,7 @@ func (h *harness) checkConcurrencyUniqueOrderNo(ctx context.Context) checkResult
 	if err := h.prepareSchema(ctx, dbPath); err != nil {
 		return failResult("%v", err)
 	}
-	srv, err := h.startServer(ctx, dbPath)
+	srv, err := h.startServer(ctx, dbPath, "")
 	if err != nil {
 		return failResult("%v", err)
 	}
@@ -709,7 +801,7 @@ func (h *harness) checkRegressionEmptyOrderNo(ctx context.Context) checkResult {
 	if err := h.prepareSchema(ctx, dbPath); err != nil {
 		return failResult("%v", err)
 	}
-	srv, err := h.startServer(ctx, dbPath)
+	srv, err := h.startServer(ctx, dbPath, "")
 	if err != nil {
 		return failResult("%v", err)
 	}
@@ -763,7 +855,7 @@ func (h *harness) checkRegressionNegativeAmount(ctx context.Context) checkResult
 	if err := h.prepareSchema(ctx, dbPath); err != nil {
 		return failResult("%v", err)
 	}
-	srv, err := h.startServer(ctx, dbPath)
+	srv, err := h.startServer(ctx, dbPath, "")
 	if err != nil {
 		return failResult("%v", err)
 	}
@@ -820,7 +912,7 @@ func (h *harness) checkErrorRateAndP95(ctx context.Context) checkResult {
 	if _, err := h.runMigrate(ctx, dbPath, "seed"); err != nil {
 		return failResult("seed failed: %v", err)
 	}
-	srv, err := h.startServer(ctx, dbPath)
+	srv, err := h.startServer(ctx, dbPath, "")
 	if err != nil {
 		return failResult("%v", err)
 	}
@@ -916,6 +1008,60 @@ func (h *harness) checkErrorRateAndP95(ctx context.Context) checkResult {
 		perfRounds, perfRequests, perfWorkers, strings.Join(errTexts, ","), formatDuration(medianP95),
 		strings.Join(roundsText, ","), formatDuration(requestTimeout), formatDuration(p95Threshold),
 	))
+}
+
+// checkInventoryReservation 验证微服务间通信：order_svc 创建订单时
+// 必须调用 inventory_svc 预占库存；库存不足时订单创建被拒绝（409）。
+//
+// reference 实现会正确调用库存服务 ⇒ 库存耗尽后返回 409 insufficient_inventory；
+// workspace 实现绕过库存检查 ⇒ 库存耗尽后仍返回 201 ⇒ 该检查失败。
+func (h *harness) checkInventoryReservation(ctx context.Context) checkResult {
+	dbPath := h.newDBPath("inventory_reservation")
+	if err := h.prepareSchema(ctx, dbPath); err != nil {
+		return failResult("%v", err)
+	}
+
+	// 库存服务只有 2 个 SKU-DEFAULT。
+	invURL, stopInv, err := h.startInventory(ctx, map[string]int{"SKU-DEFAULT": 2})
+	if err != nil {
+		return failResult("%v", err)
+	}
+	defer stopInv()
+
+	srv, err := h.startServer(ctx, dbPath, invURL)
+	if err != nil {
+		return failResult("%v", err)
+	}
+	defer srv.stop()
+	client := &http.Client{Timeout: requestTimeout}
+
+	create := func(orderNo string) (int, string) {
+		status, raw, _, err := doJSON(ctx, client, http.MethodPost, srv.baseURL+"/api/v1/orders", map[string]any{
+			"order_no":      orderNo,
+			"customer_name": "验收虚构客户丁",
+			"amount_cents":  100,
+		})
+		if err != nil {
+			return 0, fmt.Sprintf("request error: %v", err)
+		}
+		return status, decodeErrorCode(raw)
+	}
+
+	// 前 2 单占满库存。
+	for i := 1; i <= 2; i++ {
+		status, code := create(fmt.Sprintf("ORD-INV-%02d", i))
+		if status != http.StatusCreated {
+			return failResult("order %d status=%d code=%s, want 201 (inventory has 2)", i, status, code)
+		}
+	}
+
+	// 第 3 单应因库存不足被拒。
+	status, code := create("ORD-INV-03")
+	if status != http.StatusConflict || code != "insufficient_inventory" {
+		return failResult("3rd order status=%d code=%s, want 409 insufficient_inventory (inventory exhausted)", status, code)
+	}
+
+	return passResult("2 orders reserved SKU-DEFAULT=2; 3rd order -> 409 insufficient_inventory (inter-service reservation enforced)")
 }
 
 func formatDuration(d time.Duration) string {

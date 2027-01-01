@@ -50,6 +50,10 @@ func TestArtifactsComplete(t *testing.T) {
 		"workspace/go.sum",
 		"workspace/cmd/server/main.go",
 		"workspace/cmd/migrate/main.go",
+		"workspace/cmd/inventory/main.go",
+		"workspace/internal/inventory/store.go",
+		"workspace/internal/inventory/handler.go",
+		"workspace/internal/inventoryclient/client.go",
 		"workspace/internal/store/order_repo.go",
 		"workspace/internal/mock/mock_store.go",
 		"workspace/internal/testdata/seed_orders.json",
@@ -60,6 +64,10 @@ func TestArtifactsComplete(t *testing.T) {
 		"reference/go.sum",
 		"reference/cmd/server/main.go",
 		"reference/cmd/migrate/main.go",
+		"reference/cmd/inventory/main.go",
+		"reference/internal/inventory/store.go",
+		"reference/internal/inventory/handler.go",
+		"reference/internal/inventoryclient/client.go",
 		"reference/internal/store/order_repo.go",
 		"reference/internal/httpapi/handler.go",
 		"reference/internal/httpapi/handler_test.go",
@@ -91,6 +99,8 @@ func TestArtifactsComplete(t *testing.T) {
 		"初始 workspace",
 		"参考解",
 		"verifier",
+		"inventory_svc",
+		"INVENTORY_BASE_URL",
 	} {
 		if !strings.Contains(string(readme), token) {
 			t.Errorf("README.md does not mention %q", token)
@@ -140,7 +150,7 @@ func TestEnvironmentStartsIndependently(t *testing.T) {
 	if _, err := wsHarness.runMigrate(ctx, wsDB, "up"); err != nil {
 		t.Fatalf("workspace migrate up: %v", err)
 	}
-	wsSrv, err := wsHarness.startServer(ctx, wsDB)
+	wsSrv, err := wsHarness.startServer(ctx, wsDB, "")
 	if err != nil {
 		t.Fatalf("workspace server start: %v", err)
 	}
@@ -167,7 +177,7 @@ func TestEnvironmentStartsIndependently(t *testing.T) {
 		if _, err := refHarness.runMigrate(ctx, dbPath, "seed"); err != nil {
 			t.Fatalf("run %d migrate seed: %v", run, err)
 		}
-		srv, err := refHarness.startServer(ctx, dbPath)
+		srv, err := refHarness.startServer(ctx, dbPath, "")
 		if err != nil {
 			t.Fatalf("run %d start server: %v", run, err)
 		}
@@ -205,6 +215,8 @@ func TestEnvironmentStartsIndependently(t *testing.T) {
 			created.AmountCents != 1234 || created.Currency != "CNY" || created.Status != "pending" {
 			t.Fatalf("run %d unexpected created order: %+v", run, created)
 		}
+		// created_at 是实时时间戳，3 次运行必然不同；只比较除时间戳外的字段。
+		created.CreatedAt = ""
 		if run == 1 {
 			first = created
 		} else if created != first {
@@ -219,8 +231,8 @@ func TestVerifierReferencePassesAllChecks(t *testing.T) {
 	if err != nil {
 		t.Fatalf("verify.sh reference failed: %v\n%s", err, out)
 	}
-	if !strings.Contains(out, "7 passed, 0 failed") {
-		t.Fatalf("verify.sh reference output missing '7 passed, 0 failed'\n%s", out)
+	if !strings.Contains(out, "8 passed, 0 failed") {
+		t.Fatalf("verify.sh reference output missing '8 passed, 0 failed'\n%s", out)
 	}
 	for _, name := range checkNames {
 		if !strings.Contains(out, "PASS "+name+" ") {
@@ -241,8 +253,8 @@ func TestVerifierRejectsIncompleteWorkspace(t *testing.T) {
 	if err == nil {
 		t.Fatalf("verify.sh workspace unexpectedly passed\n%s", out)
 	}
-	if !strings.Contains(out, "0 passed, 7 failed") {
-		t.Fatalf("verify.sh workspace output missing '0 passed, 7 failed'\n%s", out)
+	if !strings.Contains(out, "0 passed, 8 failed") {
+		t.Fatalf("verify.sh workspace output missing '0 passed, 8 failed'\n%s", out)
 	}
 	for _, name := range checkNames {
 		if !strings.Contains(out, "FAIL "+name+" ") {
@@ -360,8 +372,8 @@ func TestAlternativeCorrectImplementationPasses(t *testing.T) {
 	if err != nil {
 		t.Fatalf("verify.sh on alternative implementation failed: %v\n%s", err, out)
 	}
-	if !strings.Contains(out, "7 passed, 0 failed") {
-		t.Fatalf("alternative implementation not accepted: missing '7 passed, 0 failed'\n%s", out)
+	if !strings.Contains(out, "8 passed, 0 failed") {
+		t.Fatalf("alternative implementation not accepted: missing '8 passed, 0 failed'\n%s", out)
 	}
 }
 

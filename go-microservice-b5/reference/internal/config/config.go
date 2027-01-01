@@ -12,12 +12,14 @@ import (
 )
 
 const (
-	EnvAddr          = "ORDERS_ADDR"
-	EnvDBPath        = "ORDERS_DB_PATH"
-	EnvBusyTimeoutMS = "ORDERS_BUSY_TIMEOUT_MS"
-	EnvMaxOpenConns  = "ORDERS_MAX_OPEN_CONNS"
+	EnvAddr           = "ORDERS_ADDR"
+	EnvDBPath         = "ORDERS_DB_PATH"
+	EnvBusyTimeoutMS  = "ORDERS_BUSY_TIMEOUT_MS"
+	EnvMaxOpenConns   = "ORDERS_MAX_OPEN_CONNS"
+	EnvInventoryURL   = "INVENTORY_BASE_URL"
 
 	DefaultAddr          = "127.0.0.1:8080"
+	DefaultInventoryURL  = "http://127.0.0.1:8081"
 	DefaultDBPath        = "./orders.db"
 	DefaultBusyTimeoutMS = 5000
 	DefaultMaxOpenConns  = 8
@@ -25,19 +27,21 @@ const (
 
 // Config 是一次进程启动的配置快照。
 type Config struct {
-	Addr          string
-	DBPath        string
+	Addr         string
+	DBPath       string
 	BusyTimeoutMS int
-	MaxOpenConns  int
+	MaxOpenConns int
+	InventoryURL string
 }
 
 // FromEnv 读取环境变量；未设置的项使用 Default* 默认值（回滚值）。
 func FromEnv() (Config, error) {
 	cfg := Config{
-		Addr:          DefaultAddr,
-		DBPath:        DefaultDBPath,
+		Addr:         DefaultAddr,
+		DBPath:       DefaultDBPath,
 		BusyTimeoutMS: DefaultBusyTimeoutMS,
-		MaxOpenConns:  DefaultMaxOpenConns,
+		MaxOpenConns: DefaultMaxOpenConns,
+		InventoryURL: DefaultInventoryURL,
 	}
 
 	if v := strings.TrimSpace(os.Getenv(EnvAddr)); v != "" {
@@ -52,6 +56,9 @@ func FromEnv() (Config, error) {
 			return Config{}, err
 		}
 		cfg.BusyTimeoutMS = n
+	}
+	if v := strings.TrimSpace(os.Getenv(EnvInventoryURL)); v != "" {
+		cfg.InventoryURL = v
 	}
 	if v := strings.TrimSpace(os.Getenv(EnvMaxOpenConns)); v != "" {
 		n, err := parseIntPositive(EnvMaxOpenConns, v)

@@ -7,15 +7,23 @@ import (
 	"net/http"
 	"strconv"
 
+	"example.com/ordersvc/internal/inventoryclient"
 	"example.com/ordersvc/internal/store"
 )
 
 // NewRouter 注册 HTTP 路由（Go 1.22 ServeMux 方法/路径模式）。
-func NewRouter(repo store.Repository, logger *slog.Logger) http.Handler {
+//
+// inv 是库存服务的 HTTP 客户端（可选）：传入后，创建订单会先调用 inventory_svc
+// 预占库存，库存不足返回 409 insufficient_inventory。这是 order_svc 与
+// inventory_svc 之间的微服务间通信。
+func NewRouter(repo store.Repository, logger *slog.Logger, inv ...*inventoryclient.Client) http.Handler {
 	if logger == nil {
 		logger = slog.Default()
 	}
 	h := &handler{repo: repo, logger: logger}
+	if len(inv) > 0 {
+		h.inv = inv[0]
+	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", h.healthz)
 	mux.HandleFunc("POST /api/v1/orders", h.createOrder)
@@ -26,6 +34,7 @@ func NewRouter(repo store.Repository, logger *slog.Logger) http.Handler {
 type handler struct {
 	repo   store.Repository
 	logger *slog.Logger
+	inv    *inventoryclient.Client
 }
 
 type createOrderRequest struct {
@@ -55,6 +64,20 @@ func (h *handler) createOrder(w http.ResponseWriter, r *http.Request) {
 	if req.AmountCents == nil {
 		writeError(w, http.StatusBadRequest, "invalid_amount", "amount_cents is required")
 		return
+	}
+
+	// 微服务间通信：先调用 inventory_svc 预占库存（每单占 1 个 SKU-DEFAULT）。
+	if h.inv != nil {
+		if err := h.inv.Reserve(r.Context(), "SKU-DEFAULT", 1); err != nil {
+			var insufficient *inventoryclient.ErrInsufficientInventory
+			if errors.As(err, &insufficient) {
+				writeError(w, http.StatusConflict, "insufficient_inventory", "not enough inventory")
+				return
+			}
+			h.logger.Error("inventory reserve failed", "err", err)
+			writeError(w, http.StatusServiceUnavailable, "inventory_unavailable", "inventory service unavailable")
+			return
+		}
 	}
 
 	order, err := h.repo.CreateOrder(r.Context(), store.CreateOrderInput{

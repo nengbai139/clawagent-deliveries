@@ -12,6 +12,7 @@ import (
 
 	"example.com/ordersvc/internal/config"
 	"example.com/ordersvc/internal/httpapi"
+	"example.com/ordersvc/internal/inventoryclient"
 	"example.com/ordersvc/internal/store"
 )
 
@@ -37,9 +38,10 @@ func main() {
 	}
 
 	repo := store.NewOrderRepo(db)
+	inv := inventoryclient.New(cfg.InventoryURL)
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           httpapi.NewRouter(repo, logger),
+		Handler:           httpapi.NewRouter(repo, logger, inv),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      15 * time.Second,

@@ -18,6 +18,7 @@ var checkNames = []string{
 	"regression_empty_order_no",
 	"regression_negative_amount",
 	"error_rate_and_p95",
+	"inventory_reservation",
 }
 
 func main() {
@@ -78,6 +79,7 @@ func runAll(ctx context.Context, targetDir string) []checkResult {
 		{"regression_empty_order_no", h.checkRegressionEmptyOrderNo},
 		{"regression_negative_amount", h.checkRegressionNegativeAmount},
 		{"error_rate_and_p95", h.checkErrorRateAndP95},
+		{"inventory_reservation", h.checkInventoryReservation},
 	}
 
 	results := make([]checkResult, 0, len(checks))
