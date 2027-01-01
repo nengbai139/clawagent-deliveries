@@ -1,0 +1,18 @@
+[versions]
+# Toolchain versions locked for reproducible builds.
+gradle = "8.5"
+kotlin = "1.9.22"
+junit = "5.10.2"
+junitPlatform = "1.10.2"
+jvmTarget = "17"
+# Android API levels modelled by the SDK-free preflight pipeline.
+androidCompileSdk = "34"
+androidMinSdk = "26"
+androidTargetSdk = "34"
+
+[libraries]
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junitPlatform" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
