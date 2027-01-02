@@ -1,0 +1,1 @@
+-- Initial workspace migration: rollback intentionally not implemented.
