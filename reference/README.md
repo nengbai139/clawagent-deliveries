@@ -12,10 +12,11 @@
 ```bash
 cd reference
 npm install
-node scripts/migrate.mjs up --db data/app.db
-node scripts/seed.mjs --db data/app.db --products 200 --orders 500 --items-per-order 50 --seed 20328
+DB="$PWD/data/app.db"
+node scripts/migrate.mjs up --db "$DB"
+node scripts/seed.mjs --db "$DB" --products 200 --orders 500 --items-per-order 50 --seed 20328
 npm run build
-DATABASE_PATH=data/app.db PORT=5173 HOST=127.0.0.1 node build
+DATABASE_PATH="$DB" PORT=5173 HOST=127.0.0.1 node build
 ```
 
 ## 验证
