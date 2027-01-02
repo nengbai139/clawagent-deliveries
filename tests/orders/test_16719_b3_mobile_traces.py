@@ -478,3 +478,47 @@ def test_checker_parameters_are_cli_and_env_configurable_with_no_hardcoded_paths
         if isinstance(arg, ast.Constant) and isinstance(arg.value, str)
     }
     assert {"--root", "--min-duration", "--tolerance-ms"} <= arg_names
+
+
+# ---------------------------------------------------------------------------
+# 交付正文可自审：每条验收标准独立命令、无截断标记
+# ---------------------------------------------------------------------------
+def test_delivery_doc_maps_criteria_to_distinct_commands_and_has_no_truncation_markers():
+    """上一轮交付被挡原因：正文含「已截断」且 5 条标准复用同一条 pytest 命令。
+
+    本用例钉住 docs/orders/16719.md：
+    1) 不含「已截断」/「截断」/「…」等拼装截断标记；
+    2) 标准 1~4 每条都有一条独立命令，且 4 条命令互不相同；
+    3) 整文件全量 pytest 命令不重复出现（避免多标准复用同一命令块）。
+    """
+    doc = (REPO_ROOT / "docs" / "orders" / "16719.md").read_text("utf-8")
+    assert "已截断" not in doc
+    assert "截断" not in doc
+
+    # 标准 1~4 各自一行，每行最后一列是独立命令
+    criterion_commands: dict[str, str] = {}
+    for line in doc.splitlines():
+        if not line.startswith("| 标准 "):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        number = cells[0].split()[1]
+        criterion_commands[number] = cells[-1]
+
+    assert set(criterion_commands) == {"1", "2", "3", "4"}, criterion_commands
+    commands = list(criterion_commands.values())
+    assert len(set(commands)) == 4, "标准 1~4 必须各用一条不同的命令"
+    for number, command in criterion_commands.items():
+        assert "pytest" in command, f"标准 {number} 缺 pytest 命令: {command}"
+        assert (
+            f"::test_acceptance{number}_" in command
+            or f"-k acceptance{number}" in command
+        ), f"标准 {number} 的命令未选中对应测试: {command}"
+
+    # 全量命令行只允许出现一次（上轮正文同一命令重复 5 次被挡）
+    full_cmd = (
+        "$ .venv/bin/python -m pytest -v --disable-warnings --no-header "
+        "tests/orders/test_16719_b3_mobile_traces.py"
+    )
+    assert sum(1 for line in doc.splitlines() if line.strip() == full_cmd) <= 1, (
+        "全量 pytest 命令在交付说明里重复出现"
+    )
