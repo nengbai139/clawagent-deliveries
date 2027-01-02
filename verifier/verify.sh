@@ -64,7 +64,12 @@ ADAPTER="$TARGET_DIR/src/lib/db/adapter.mjs"
 MIG_PROBE="$SCRIPT_DIR/lib/mig_probe.mjs"
 HTTP_CHECKS="$SCRIPT_DIR/lib/http_checks.mjs"
 
-echo "[INFO] verifier target=$TARGET_DIR port=$PORT threshold=${THRESHOLD}ms rounds=$ROUNDS requests=$REQUESTS seed=$SEED"
+# 输出仓库相对路径（避免把构建机绝对路径带进交付证据）
+case "$TARGET_DIR" in
+  "$ROOT_DIR"/*) TARGET_LABEL="${TARGET_DIR#"$ROOT_DIR"/}" ;;
+  *) TARGET_LABEL="$(basename "$TARGET_DIR")" ;;
+esac
+echo "[INFO] verifier target=$TARGET_LABEL port=$PORT threshold=${THRESHOLD}ms rounds=$ROUNDS requests=$REQUESTS seed=$SEED"
 
 if [ ! -d "$TARGET_DIR/node_modules" ]; then
   echo "[INFO] node_modules missing; running npm install"
