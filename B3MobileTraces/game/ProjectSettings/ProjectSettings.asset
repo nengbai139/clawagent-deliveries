@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 26
+  productGUID: 8f4e2d1c0b9a48779685746352413020
+  companyName: FictionalStudio
+  productName: B3MobileTraces
+  bundleVersion: 1.0.0
+  defaultScreenOrientation: 0
+  defaultScreenWidth: 1080
+  defaultScreenHeight: 1920
+  defaultScreenWidthWeb: 1080
+  defaultScreenHeightWeb: 1920
+  runInBackground: 1
+  usePlayerLog: 1
+  resizableWindow: 0
+  fullscreenMode: 0
+  m_ShowUnitySplashScreen: 0
+  androidBuildNumber: 1
+  androidBundleVersionCode: 1
+  iOSTargetOSVersionString: 12.0
+  scriptingBackend:
+    Standalone: 0
+  apiCompatibilityLevelPerPlatform:
+    Standalone: 6
+    Android: 6
+    iPhonePlayer: 6
+  activeInputHandler: 0
+  m_SupportedAspectRatios:
+    4:3: 0
+    5:4: 0
+    16:10: 0
+    16:9: 0
+    Others: 1

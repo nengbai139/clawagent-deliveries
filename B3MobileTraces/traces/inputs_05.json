@@ -1,0 +1,2352 @@
+{
+  "trace_id": "trace_05",
+  "version": "1.0.0",
+  "scene": "暗涌水道",
+  "scene_en": "UndercurrentChannel",
+  "difficulty": "expert",
+  "platform": "mobile",
+  "orientation": "portrait",
+  "resolution": {
+    "width": 1080,
+    "height": 1920
+  },
+  "fps": 30,
+  "duration_ms": 90000,
+  "sample_interval_frames": 10,
+  "required_duration_ms": 90000,
+  "completed": true,
+  "events": [
+    {
+      "seq": 1,
+      "frame_no": 10,
+      "timestamp_ms": 333,
+      "action": "tap",
+      "x": 580,
+      "y": 1540
+    },
+    {
+      "seq": 2,
+      "frame_no": 20,
+      "timestamp_ms": 667,
+      "action": "swipe",
+      "x": 154,
+      "y": 707,
+      "end_x": 0,
+      "end_y": 236
+    },
+    {
+      "seq": 3,
+      "frame_no": 30,
+      "timestamp_ms": 1000,
+      "action": "hold",
+      "x": 561,
+      "y": 625
+    },
+    {
+      "seq": 4,
+      "frame_no": 40,
+      "timestamp_ms": 1333,
+      "action": "tap",
+      "x": 159,
+      "y": 842
+    },
+    {
+      "seq": 5,
+      "frame_no": 50,
+      "timestamp_ms": 1667,
+      "action": "swipe",
+      "x": 573,
+      "y": 1399,
+      "end_x": 419,
+      "end_y": 940
+    },
+    {
+      "seq": 6,
+      "frame_no": 60,
+      "timestamp_ms": 2000,
+      "action": "hold",
+      "x": 135,
+      "y": 1656
+    },
+    {
+      "seq": 7,
+      "frame_no": 70,
+      "timestamp_ms": 2333,
+      "action": "tap",
+      "x": 420,
+      "y": 1645
+    },
+    {
+      "seq": 8,
+      "frame_no": 80,
+      "timestamp_ms": 2667,
+      "action": "swipe",
+      "x": 448,
+      "y": 1312,
+      "end_x": 372,
+      "end_y": 743
+    },
+    {
+      "seq": 9,
+      "frame_no": 90,
+      "timestamp_ms": 3000,
+      "action": "hold",
+      "x": 641,
+      "y": 413
+    },
+    {
+      "seq": 10,
+      "frame_no": 100,
+      "timestamp_ms": 3333,
+      "action": "tap",
+      "x": 720,
+      "y": 488
+    },
+    {
+      "seq": 11,
+      "frame_no": 110,
+      "timestamp_ms": 3667,
+      "action": "swipe",
+      "x": 545,
+      "y": 526,
+      "end_x": 818,
+      "end_y": 167
+    },
+    {
+      "seq": 12,
+      "frame_no": 120,
+      "timestamp_ms": 4000,
+      "action": "hold",
+      "x": 179,
+      "y": 1526
+    },
+    {
+      "seq": 13,
+      "frame_no": 130,
+      "timestamp_ms": 4333,
+      "action": "tap",
+      "x": 225,
+      "y": 839
+    },
+    {
+      "seq": 14,
+      "frame_no": 140,
+      "timestamp_ms": 4667,
+      "action": "swipe",
+      "x": 421,
+      "y": 670,
+      "end_x": 411,
+      "end_y": 440
+    },
+    {
+      "seq": 15,
+      "frame_no": 150,
+      "timestamp_ms": 5000,
+      "action": "hold",
+      "x": 681,
+      "y": 633
+    },
+    {
+      "seq": 16,
+      "frame_no": 160,
+      "timestamp_ms": 5333,
+      "action": "tap",
+      "x": 563,
+      "y": 600
+    },
+    {
+      "seq": 17,
+      "frame_no": 170,
+      "timestamp_ms": 5667,
+      "action": "swipe",
+      "x": 719,
+      "y": 1452,
+      "end_x": 489,
+      "end_y": 1244
+    },
+    {
+      "seq": 18,
+      "frame_no": 180,
+      "timestamp_ms": 6000,
+      "action": "hold",
+      "x": 562,
+      "y": 278
+    },
+    {
+      "seq": 19,
+      "frame_no": 190,
+      "timestamp_ms": 6333,
+      "action": "tap",
+      "x": 612,
+      "y": 1754
+    },
+    {
+      "seq": 20,
+      "frame_no": 200,
+      "timestamp_ms": 6667,
+      "action": "swipe",
+      "x": 857,
+      "y": 237,
+      "end_x": 1079,
+      "end_y": 816
+    },
+    {
+      "seq": 21,
+      "frame_no": 210,
+      "timestamp_ms": 7000,
+      "action": "hold",
+      "x": 722,
+      "y": 1526
+    },
+    {
+      "seq": 22,
+      "frame_no": 220,
+      "timestamp_ms": 7333,
+      "action": "tap",
+      "x": 354,
+      "y": 1256
+    },
+    {
+      "seq": 23,
+      "frame_no": 230,
+      "timestamp_ms": 7667,
+      "action": "swipe",
+      "x": 424,
+      "y": 661,
+      "end_x": 362,
+      "end_y": 1120
+    },
+    {
+      "seq": 24,
+      "frame_no": 240,
+      "timestamp_ms": 8000,
+      "action": "hold",
+      "x": 357,
+      "y": 543
+    },
+    {
+      "seq": 25,
+      "frame_no": 250,
+      "timestamp_ms": 8333,
+      "action": "tap",
+      "x": 238,
+      "y": 393
+    },
+    {
+      "seq": 26,
+      "frame_no": 260,
+      "timestamp_ms": 8667,
+      "action": "swipe",
+      "x": 375,
+      "y": 520,
+      "end_x": 508,
+      "end_y": 325
+    },
+    {
+      "seq": 27,
+      "frame_no": 270,
+      "timestamp_ms": 9000,
+      "action": "hold",
+      "x": 676,
+      "y": 1374
+    },
+    {
+      "seq": 28,
+      "frame_no": 280,
+      "timestamp_ms": 9333,
+      "action": "tap",
+      "x": 395,
+      "y": 306
+    },
+    {
+      "seq": 29,
+      "frame_no": 290,
+      "timestamp_ms": 9667,
+      "action": "swipe",
+      "x": 413,
+      "y": 183,
+      "end_x": 594,
+      "end_y": 143
+    },
+    {
+      "seq": 30,
+      "frame_no": 300,
+      "timestamp_ms": 10000,
+      "action": "hold",
+      "x": 928,
+      "y": 215
+    },
+    {
+      "seq": 31,
+      "frame_no": 310,
+      "timestamp_ms": 10333,
+      "action": "tap",
+      "x": 873,
+      "y": 321
+    },
+    {
+      "seq": 32,
+      "frame_no": 320,
+      "timestamp_ms": 10667,
+      "action": "swipe",
+      "x": 508,
+      "y": 1623,
+      "end_x": 750,
+      "end_y": 1683
+    },
+    {
+      "seq": 33,
+      "frame_no": 330,
+      "timestamp_ms": 11000,
+      "action": "hold",
+      "x": 716,
+      "y": 1057
+    },
+    {
+      "seq": 34,
+      "frame_no": 340,
+      "timestamp_ms": 11333,
+      "action": "tap",
+      "x": 213,
+      "y": 840
+    },
+    {
+      "seq": 35,
+      "frame_no": 350,
+      "timestamp_ms": 11667,
+      "action": "swipe",
+      "x": 728,
+      "y": 505,
+      "end_x": 539,
+      "end_y": 916
+    },
+    {
+      "seq": 36,
+      "frame_no": 360,
+      "timestamp_ms": 12000,
+      "action": "hold",
+      "x": 172,
+      "y": 603
+    },
+    {
+      "seq": 37,
+      "frame_no": 370,
+      "timestamp_ms": 12333,
+      "action": "tap",
+      "x": 243,
+      "y": 494
+    },
+    {
+      "seq": 38,
+      "frame_no": 380,
+      "timestamp_ms": 12667,
+      "action": "swipe",
+      "x": 594,
+      "y": 910,
+      "end_x": 787,
+      "end_y": 1542
+    },
+    {
+      "seq": 39,
+      "frame_no": 390,
+      "timestamp_ms": 13000,
+      "action": "hold",
+      "x": 697,
+      "y": 1028
+    },
+    {
+      "seq": 40,
+      "frame_no": 400,
+      "timestamp_ms": 13333,
+      "action": "tap",
+      "x": 795,
+      "y": 492
+    },
+    {
+      "seq": 41,
+      "frame_no": 410,
+      "timestamp_ms": 13667,
+      "action": "swipe",
+      "x": 709,
+      "y": 553,
+      "end_x": 689,
+      "end_y": 306
+    },
+    {
+      "seq": 42,
+      "frame_no": 420,
+      "timestamp_ms": 14000,
+      "action": "hold",
+      "x": 240,
+      "y": 557
+    },
+    {
+      "seq": 43,
+      "frame_no": 430,
+      "timestamp_ms": 14333,
+      "action": "tap",
+      "x": 222,
+      "y": 1363
+    },
+    {
+      "seq": 44,
+      "frame_no": 440,
+      "timestamp_ms": 14667,
+      "action": "swipe",
+      "x": 677,
+      "y": 707,
+      "end_x": 598,
+      "end_y": 1193
+    },
+    {
+      "seq": 45,
+      "frame_no": 450,
+      "timestamp_ms": 15000,
+      "action": "hold",
+      "x": 425,
+      "y": 531
+    },
+    {
+      "seq": 46,
+      "frame_no": 460,
+      "timestamp_ms": 15333,
+      "action": "tap",
+      "x": 387,
+      "y": 940
+    },
+    {
+      "seq": 47,
+      "frame_no": 470,
+      "timestamp_ms": 15667,
+      "action": "swipe",
+      "x": 805,
+      "y": 528,
+      "end_x": 481,
+      "end_y": 215
+    },
+    {
+      "seq": 48,
+      "frame_no": 480,
+      "timestamp_ms": 16000,
+      "action": "hold",
+      "x": 661,
+      "y": 521
+    },
+    {
+      "seq": 49,
+      "frame_no": 490,
+      "timestamp_ms": 16333,
+      "action": "tap",
+      "x": 296,
+      "y": 1545
+    },
+    {
+      "seq": 50,
+      "frame_no": 500,
+      "timestamp_ms": 16667,
+      "action": "swipe",
+      "x": 679,
+      "y": 742,
+      "end_x": 902,
+      "end_y": 554
+    },
+    {
+      "seq": 51,
+      "frame_no": 510,
+      "timestamp_ms": 17000,
+      "action": "hold",
+      "x": 363,
+      "y": 1076
+    },
+    {
+      "seq": 52,
+      "frame_no": 520,
+      "timestamp_ms": 17333,
+      "action": "tap",
+      "x": 163,
+      "y": 873
+    },
+    {
+      "seq": 53,
+      "frame_no": 530,
+      "timestamp_ms": 17667,
+      "action": "swipe",
+      "x": 456,
+      "y": 1717,
+      "end_x": 735,
+      "end_y": 1919
+    },
+    {
+      "seq": 54,
+      "frame_no": 540,
+      "timestamp_ms": 18000,
+      "action": "hold",
+      "x": 782,
+      "y": 1019
+    },
+    {
+      "seq": 55,
+      "frame_no": 550,
+      "timestamp_ms": 18333,
+      "action": "tap",
+      "x": 734,
+      "y": 909
+    },
+    {
+      "seq": 56,
+      "frame_no": 560,
+      "timestamp_ms": 18667,
+      "action": "swipe",
+      "x": 247,
+      "y": 632,
+      "end_x": 539,
+      "end_y": 595
+    },
+    {
+      "seq": 57,
+      "frame_no": 570,
+      "timestamp_ms": 19000,
+      "action": "hold",
+      "x": 931,
+      "y": 283
+    },
+    {
+      "seq": 58,
+      "frame_no": 580,
+      "timestamp_ms": 19333,
+      "action": "tap",
+      "x": 841,
+      "y": 971
+    },
+    {
+      "seq": 59,
+      "frame_no": 590,
+      "timestamp_ms": 19667,
+      "action": "swipe",
+      "x": 763,
+      "y": 1228,
+      "end_x": 925,
+      "end_y": 1267
+    },
+    {
+      "seq": 60,
+      "frame_no": 600,
+      "timestamp_ms": 20000,
+      "action": "hold",
+      "x": 622,
+      "y": 1578
+    },
+    {
+      "seq": 61,
+      "frame_no": 610,
+      "timestamp_ms": 20333,
+      "action": "tap",
+      "x": 424,
+      "y": 1500
+    },
+    {
+      "seq": 62,
+      "frame_no": 620,
+      "timestamp_ms": 20667,
+      "action": "swipe",
+      "x": 276,
+      "y": 803,
+      "end_x": 124,
+      "end_y": 561
+    },
+    {
+      "seq": 63,
+      "frame_no": 630,
+      "timestamp_ms": 21000,
+      "action": "hold",
+      "x": 934,
+      "y": 563
+    },
+    {
+      "seq": 64,
+      "frame_no": 640,
+      "timestamp_ms": 21333,
+      "action": "tap",
+      "x": 969,
+      "y": 1298
+    },
+    {
+      "seq": 65,
+      "frame_no": 650,
+      "timestamp_ms": 21667,
+      "action": "swipe",
+      "x": 617,
+      "y": 1585,
+      "end_x": 955,
+      "end_y": 1914
+    },
+    {
+      "seq": 66,
+      "frame_no": 660,
+      "timestamp_ms": 22000,
+      "action": "hold",
+      "x": 111,
+      "y": 419
+    },
+    {
+      "seq": 67,
+      "frame_no": 670,
+      "timestamp_ms": 22333,
+      "action": "tap",
+      "x": 416,
+      "y": 1314
+    },
+    {
+      "seq": 68,
+      "frame_no": 680,
+      "timestamp_ms": 22667,
+      "action": "swipe",
+      "x": 416,
+      "y": 536,
+      "end_x": 573,
+      "end_y": 56
+    },
+    {
+      "seq": 69,
+      "frame_no": 690,
+      "timestamp_ms": 23000,
+      "action": "hold",
+      "x": 435,
+      "y": 1421
+    },
+    {
+      "seq": 70,
+      "frame_no": 700,
+      "timestamp_ms": 23333,
+      "action": "tap",
+      "x": 637,
+      "y": 1184
+    },
+    {
+      "seq": 71,
+      "frame_no": 710,
+      "timestamp_ms": 23667,
+      "action": "swipe",
+      "x": 273,
+      "y": 246,
+      "end_x": 44,
+      "end_y": 176
+    },
+    {
+      "seq": 72,
+      "frame_no": 720,
+      "timestamp_ms": 24000,
+      "action": "hold",
+      "x": 748,
+      "y": 1409
+    },
+    {
+      "seq": 73,
+      "frame_no": 730,
+      "timestamp_ms": 24333,
+      "action": "tap",
+      "x": 125,
+      "y": 320
+    },
+    {
+      "seq": 74,
+      "frame_no": 740,
+      "timestamp_ms": 24667,
+      "action": "swipe",
+      "x": 780,
+      "y": 533,
+      "end_x": 478,
+      "end_y": 1068
+    },
+    {
+      "seq": 75,
+      "frame_no": 750,
+      "timestamp_ms": 25000,
+      "action": "hold",
+      "x": 507,
+      "y": 829
+    },
+    {
+      "seq": 76,
+      "frame_no": 760,
+      "timestamp_ms": 25333,
+      "action": "tap",
+      "x": 357,
+      "y": 429
+    },
+    {
+      "seq": 77,
+      "frame_no": 770,
+      "timestamp_ms": 25667,
+      "action": "swipe",
+      "x": 392,
+      "y": 1363,
+      "end_x": 126,
+      "end_y": 1919
+    },
+    {
+      "seq": 78,
+      "frame_no": 780,
+      "timestamp_ms": 26000,
+      "action": "hold",
+      "x": 97,
+      "y": 1706
+    },
+    {
+      "seq": 79,
+      "frame_no": 790,
+      "timestamp_ms": 26333,
+      "action": "tap",
+      "x": 270,
+      "y": 1007
+    },
+    {
+      "seq": 80,
+      "frame_no": 800,
+      "timestamp_ms": 26667,
+      "action": "swipe",
+      "x": 407,
+      "y": 854,
+      "end_x": 203,
+      "end_y": 1205
+    },
+    {
+      "seq": 81,
+      "frame_no": 810,
+      "timestamp_ms": 27000,
+      "action": "hold",
+      "x": 417,
+      "y": 1151
+    },
+    {
+      "seq": 82,
+      "frame_no": 820,
+      "timestamp_ms": 27333,
+      "action": "tap",
+      "x": 989,
+      "y": 1309
+    },
+    {
+      "seq": 83,
+      "frame_no": 830,
+      "timestamp_ms": 27667,
+      "action": "swipe",
+      "x": 209,
+      "y": 1695,
+      "end_x": 10,
+      "end_y": 1532
+    },
+    {
+      "seq": 84,
+      "frame_no": 840,
+      "timestamp_ms": 28000,
+      "action": "hold",
+      "x": 279,
+      "y": 1331
+    },
+    {
+      "seq": 85,
+      "frame_no": 850,
+      "timestamp_ms": 28333,
+      "action": "tap",
+      "x": 203,
+      "y": 648
+    },
+    {
+      "seq": 86,
+      "frame_no": 860,
+      "timestamp_ms": 28667,
+      "action": "swipe",
+      "x": 682,
+      "y": 1043,
+      "end_x": 947,
+      "end_y": 1577
+    },
+    {
+      "seq": 87,
+      "frame_no": 870,
+      "timestamp_ms": 29000,
+      "action": "hold",
+      "x": 748,
+      "y": 484
+    },
+    {
+      "seq": 88,
+      "frame_no": 880,
+      "timestamp_ms": 29333,
+      "action": "tap",
+      "x": 550,
+      "y": 779
+    },
+    {
+      "seq": 89,
+      "frame_no": 890,
+      "timestamp_ms": 29667,
+      "action": "swipe",
+      "x": 602,
+      "y": 721,
+      "end_x": 569,
+      "end_y": 1343
+    },
+    {
+      "seq": 90,
+      "frame_no": 900,
+      "timestamp_ms": 30000,
+      "action": "hold",
+      "x": 985,
+      "y": 970
+    },
+    {
+      "seq": 91,
+      "frame_no": 910,
+      "timestamp_ms": 30333,
+      "action": "tap",
+      "x": 294,
+      "y": 897
+    },
+    {
+      "seq": 92,
+      "frame_no": 920,
+      "timestamp_ms": 30667,
+      "action": "swipe",
+      "x": 234,
+      "y": 177,
+      "end_x": 315,
+      "end_y": 59
+    },
+    {
+      "seq": 93,
+      "frame_no": 930,
+      "timestamp_ms": 31000,
+      "action": "hold",
+      "x": 401,
+      "y": 825
+    },
+    {
+      "seq": 94,
+      "frame_no": 940,
+      "timestamp_ms": 31333,
+      "action": "tap",
+      "x": 610,
+      "y": 1749
+    },
+    {
+      "seq": 95,
+      "frame_no": 950,
+      "timestamp_ms": 31667,
+      "action": "swipe",
+      "x": 237,
+      "y": 1025,
+      "end_x": 69,
+      "end_y": 561
+    },
+    {
+      "seq": 96,
+      "frame_no": 960,
+      "timestamp_ms": 32000,
+      "action": "hold",
+      "x": 323,
+      "y": 995
+    },
+    {
+      "seq": 97,
+      "frame_no": 970,
+      "timestamp_ms": 32333,
+      "action": "tap",
+      "x": 665,
+      "y": 1456
+    },
+    {
+      "seq": 98,
+      "frame_no": 980,
+      "timestamp_ms": 32667,
+      "action": "swipe",
+      "x": 908,
+      "y": 1319,
+      "end_x": 776,
+      "end_y": 1175
+    },
+    {
+      "seq": 99,
+      "frame_no": 990,
+      "timestamp_ms": 33000,
+      "action": "hold",
+      "x": 546,
+      "y": 1365
+    },
+    {
+      "seq": 100,
+      "frame_no": 1000,
+      "timestamp_ms": 33333,
+      "action": "tap",
+      "x": 961,
+      "y": 1340
+    },
+    {
+      "seq": 101,
+      "frame_no": 1010,
+      "timestamp_ms": 33667,
+      "action": "swipe",
+      "x": 655,
+      "y": 1699,
+      "end_x": 247,
+      "end_y": 1919
+    },
+    {
+      "seq": 102,
+      "frame_no": 1020,
+      "timestamp_ms": 34000,
+      "action": "hold",
+      "x": 232,
+      "y": 913
+    },
+    {
+      "seq": 103,
+      "frame_no": 1030,
+      "timestamp_ms": 34333,
+      "action": "tap",
+      "x": 720,
+      "y": 382
+    },
+    {
+      "seq": 104,
+      "frame_no": 1040,
+      "timestamp_ms": 34667,
+      "action": "swipe",
+      "x": 133,
+      "y": 1694,
+      "end_x": 265,
+      "end_y": 1663
+    },
+    {
+      "seq": 105,
+      "frame_no": 1050,
+      "timestamp_ms": 35000,
+      "action": "hold",
+      "x": 911,
+      "y": 726
+    },
+    {
+      "seq": 106,
+      "frame_no": 1060,
+      "timestamp_ms": 35333,
+      "action": "tap",
+      "x": 912,
+      "y": 933
+    },
+    {
+      "seq": 107,
+      "frame_no": 1070,
+      "timestamp_ms": 35667,
+      "action": "swipe",
+      "x": 415,
+      "y": 675,
+      "end_x": 133,
+      "end_y": 637
+    },
+    {
+      "seq": 108,
+      "frame_no": 1080,
+      "timestamp_ms": 36000,
+      "action": "hold",
+      "x": 124,
+      "y": 923
+    },
+    {
+      "seq": 109,
+      "frame_no": 1090,
+      "timestamp_ms": 36333,
+      "action": "tap",
+      "x": 213,
+      "y": 1411
+    },
+    {
+      "seq": 110,
+      "frame_no": 1100,
+      "timestamp_ms": 36667,
+      "action": "swipe",
+      "x": 490,
+      "y": 323,
+      "end_x": 752,
+      "end_y": 946
+    },
+    {
+      "seq": 111,
+      "frame_no": 1110,
+      "timestamp_ms": 37000,
+      "action": "hold",
+      "x": 376,
+      "y": 1719
+    },
+    {
+      "seq": 112,
+      "frame_no": 1120,
+      "timestamp_ms": 37333,
+      "action": "tap",
+      "x": 812,
+      "y": 351
+    },
+    {
+      "seq": 113,
+      "frame_no": 1130,
+      "timestamp_ms": 37667,
+      "action": "swipe",
+      "x": 858,
+      "y": 1157,
+      "end_x": 448,
+      "end_y": 1343
+    },
+    {
+      "seq": 114,
+      "frame_no": 1140,
+      "timestamp_ms": 38000,
+      "action": "hold",
+      "x": 469,
+      "y": 1369
+    },
+    {
+      "seq": 115,
+      "frame_no": 1150,
+      "timestamp_ms": 38333,
+      "action": "tap",
+      "x": 536,
+      "y": 715
+    },
+    {
+      "seq": 116,
+      "frame_no": 1160,
+      "timestamp_ms": 38667,
+      "action": "swipe",
+      "x": 698,
+      "y": 732,
+      "end_x": 740,
+      "end_y": 227
+    },
+    {
+      "seq": 117,
+      "frame_no": 1170,
+      "timestamp_ms": 39000,
+      "action": "hold",
+      "x": 335,
+      "y": 898
+    },
+    {
+      "seq": 118,
+      "frame_no": 1180,
+      "timestamp_ms": 39333,
+      "action": "tap",
+      "x": 615,
+      "y": 772
+    },
+    {
+      "seq": 119,
+      "frame_no": 1190,
+      "timestamp_ms": 39667,
+      "action": "swipe",
+      "x": 891,
+      "y": 1389,
+      "end_x": 1079,
+      "end_y": 1256
+    },
+    {
+      "seq": 120,
+      "frame_no": 1200,
+      "timestamp_ms": 40000,
+      "action": "hold",
+      "x": 238,
+      "y": 266
+    },
+    {
+      "seq": 121,
+      "frame_no": 1210,
+      "timestamp_ms": 40333,
+      "action": "tap",
+      "x": 727,
+      "y": 1490
+    },
+    {
+      "seq": 122,
+      "frame_no": 1220,
+      "timestamp_ms": 40667,
+      "action": "swipe",
+      "x": 809,
+      "y": 1711,
+      "end_x": 876,
+      "end_y": 1145
+    },
+    {
+      "seq": 123,
+      "frame_no": 1230,
+      "timestamp_ms": 41000,
+      "action": "hold",
+      "x": 528,
+      "y": 459
+    },
+    {
+      "seq": 124,
+      "frame_no": 1240,
+      "timestamp_ms": 41333,
+      "action": "tap",
+      "x": 693,
+      "y": 1405
+    },
+    {
+      "seq": 125,
+      "frame_no": 1250,
+      "timestamp_ms": 41667,
+      "action": "swipe",
+      "x": 657,
+      "y": 1454,
+      "end_x": 266,
+      "end_y": 1653
+    },
+    {
+      "seq": 126,
+      "frame_no": 1260,
+      "timestamp_ms": 42000,
+      "action": "hold",
+      "x": 883,
+      "y": 1614
+    },
+    {
+      "seq": 127,
+      "frame_no": 1270,
+      "timestamp_ms": 42333,
+      "action": "tap",
+      "x": 109,
+      "y": 1260
+    },
+    {
+      "seq": 128,
+      "frame_no": 1280,
+      "timestamp_ms": 42667,
+      "action": "swipe",
+      "x": 751,
+      "y": 852,
+      "end_x": 1079,
+      "end_y": 316
+    },
+    {
+      "seq": 129,
+      "frame_no": 1290,
+      "timestamp_ms": 43000,
+      "action": "hold",
+      "x": 327,
+      "y": 481
+    },
+    {
+      "seq": 130,
+      "frame_no": 1300,
+      "timestamp_ms": 43333,
+      "action": "tap",
+      "x": 150,
+      "y": 189
+    },
+    {
+      "seq": 131,
+      "frame_no": 1310,
+      "timestamp_ms": 43667,
+      "action": "swipe",
+      "x": 685,
+      "y": 782,
+      "end_x": 418,
+      "end_y": 1090
+    },
+    {
+      "seq": 132,
+      "frame_no": 1320,
+      "timestamp_ms": 44000,
+      "action": "hold",
+      "x": 626,
+      "y": 169
+    },
+    {
+      "seq": 133,
+      "frame_no": 1330,
+      "timestamp_ms": 44333,
+      "action": "tap",
+      "x": 319,
+      "y": 1667
+    },
+    {
+      "seq": 134,
+      "frame_no": 1340,
+      "timestamp_ms": 44667,
+      "action": "swipe",
+      "x": 458,
+      "y": 1265,
+      "end_x": 541,
+      "end_y": 855
+    },
+    {
+      "seq": 135,
+      "frame_no": 1350,
+      "timestamp_ms": 45000,
+      "action": "hold",
+      "x": 826,
+      "y": 638
+    },
+    {
+      "seq": 136,
+      "frame_no": 1360,
+      "timestamp_ms": 45333,
+      "action": "tap",
+      "x": 185,
+      "y": 562
+    },
+    {
+      "seq": 137,
+      "frame_no": 1370,
+      "timestamp_ms": 45667,
+      "action": "swipe",
+      "x": 330,
+      "y": 660,
+      "end_x": 393,
+      "end_y": 793
+    },
+    {
+      "seq": 138,
+      "frame_no": 1380,
+      "timestamp_ms": 46000,
+      "action": "hold",
+      "x": 262,
+      "y": 1182
+    },
+    {
+      "seq": 139,
+      "frame_no": 1390,
+      "timestamp_ms": 46333,
+      "action": "tap",
+      "x": 80,
+      "y": 359
+    },
+    {
+      "seq": 140,
+      "frame_no": 1400,
+      "timestamp_ms": 46667,
+      "action": "swipe",
+      "x": 708,
+      "y": 1528,
+      "end_x": 818,
+      "end_y": 1843
+    },
+    {
+      "seq": 141,
+      "frame_no": 1410,
+      "timestamp_ms": 47000,
+      "action": "hold",
+      "x": 256,
+      "y": 1068
+    },
+    {
+      "seq": 142,
+      "frame_no": 1420,
+      "timestamp_ms": 47333,
+      "action": "tap",
+      "x": 517,
+      "y": 984
+    },
+    {
+      "seq": 143,
+      "frame_no": 1430,
+      "timestamp_ms": 47667,
+      "action": "swipe",
+      "x": 499,
+      "y": 1481,
+      "end_x": 94,
+      "end_y": 871
+    },
+    {
+      "seq": 144,
+      "frame_no": 1440,
+      "timestamp_ms": 48000,
+      "action": "hold",
+      "x": 979,
+      "y": 835
+    },
+    {
+      "seq": 145,
+      "frame_no": 1450,
+      "timestamp_ms": 48333,
+      "action": "tap",
+      "x": 614,
+      "y": 734
+    },
+    {
+      "seq": 146,
+      "frame_no": 1460,
+      "timestamp_ms": 48667,
+      "action": "swipe",
+      "x": 737,
+      "y": 468,
+      "end_x": 990,
+      "end_y": 915
+    },
+    {
+      "seq": 147,
+      "frame_no": 1470,
+      "timestamp_ms": 49000,
+      "action": "hold",
+      "x": 533,
+      "y": 1686
+    },
+    {
+      "seq": 148,
+      "frame_no": 1480,
+      "timestamp_ms": 49333,
+      "action": "tap",
+      "x": 399,
+      "y": 676
+    },
+    {
+      "seq": 149,
+      "frame_no": 1490,
+      "timestamp_ms": 49667,
+      "action": "swipe",
+      "x": 746,
+      "y": 405,
+      "end_x": 452,
+      "end_y": 227
+    },
+    {
+      "seq": 150,
+      "frame_no": 1500,
+      "timestamp_ms": 50000,
+      "action": "hold",
+      "x": 658,
+      "y": 967
+    },
+    {
+      "seq": 151,
+      "frame_no": 1510,
+      "timestamp_ms": 50333,
+      "action": "tap",
+      "x": 250,
+      "y": 946
+    },
+    {
+      "seq": 152,
+      "frame_no": 1520,
+      "timestamp_ms": 50667,
+      "action": "swipe",
+      "x": 372,
+      "y": 1678,
+      "end_x": 218,
+      "end_y": 1155
+    },
+    {
+      "seq": 153,
+      "frame_no": 1530,
+      "timestamp_ms": 51000,
+      "action": "hold",
+      "x": 977,
+      "y": 754
+    },
+    {
+      "seq": 154,
+      "frame_no": 1540,
+      "timestamp_ms": 51333,
+      "action": "tap",
+      "x": 224,
+      "y": 342
+    },
+    {
+      "seq": 155,
+      "frame_no": 1550,
+      "timestamp_ms": 51667,
+      "action": "swipe",
+      "x": 994,
+      "y": 629,
+      "end_x": 985,
+      "end_y": 2
+    },
+    {
+      "seq": 156,
+      "frame_no": 1560,
+      "timestamp_ms": 52000,
+      "action": "hold",
+      "x": 839,
+      "y": 245
+    },
+    {
+      "seq": 157,
+      "frame_no": 1570,
+      "timestamp_ms": 52333,
+      "action": "tap",
+      "x": 378,
+      "y": 1441
+    },
+    {
+      "seq": 158,
+      "frame_no": 1580,
+      "timestamp_ms": 52667,
+      "action": "swipe",
+      "x": 382,
+      "y": 1531,
+      "end_x": 0,
+      "end_y": 1218
+    },
+    {
+      "seq": 159,
+      "frame_no": 1590,
+      "timestamp_ms": 53000,
+      "action": "hold",
+      "x": 711,
+      "y": 1396
+    },
+    {
+      "seq": 160,
+      "frame_no": 1600,
+      "timestamp_ms": 53333,
+      "action": "tap",
+      "x": 765,
+      "y": 1244
+    },
+    {
+      "seq": 161,
+      "frame_no": 1610,
+      "timestamp_ms": 53667,
+      "action": "swipe",
+      "x": 998,
+      "y": 883,
+      "end_x": 1079,
+      "end_y": 383
+    },
+    {
+      "seq": 162,
+      "frame_no": 1620,
+      "timestamp_ms": 54000,
+      "action": "hold",
+      "x": 715,
+      "y": 955
+    },
+    {
+      "seq": 163,
+      "frame_no": 1630,
+      "timestamp_ms": 54333,
+      "action": "tap",
+      "x": 889,
+      "y": 1644
+    },
+    {
+      "seq": 164,
+      "frame_no": 1640,
+      "timestamp_ms": 54667,
+      "action": "swipe",
+      "x": 366,
+      "y": 1454,
+      "end_x": 741,
+      "end_y": 1110
+    },
+    {
+      "seq": 165,
+      "frame_no": 1650,
+      "timestamp_ms": 55000,
+      "action": "hold",
+      "x": 625,
+      "y": 1437
+    },
+    {
+      "seq": 166,
+      "frame_no": 1660,
+      "timestamp_ms": 55333,
+      "action": "tap",
+      "x": 642,
+      "y": 616
+    },
+    {
+      "seq": 167,
+      "frame_no": 1670,
+      "timestamp_ms": 55667,
+      "action": "swipe",
+      "x": 590,
+      "y": 341,
+      "end_x": 666,
+      "end_y": 438
+    },
+    {
+      "seq": 168,
+      "frame_no": 1680,
+      "timestamp_ms": 56000,
+      "action": "hold",
+      "x": 526,
+      "y": 650
+    },
+    {
+      "seq": 169,
+      "frame_no": 1690,
+      "timestamp_ms": 56333,
+      "action": "tap",
+      "x": 94,
+      "y": 1243
+    },
+    {
+      "seq": 170,
+      "frame_no": 1700,
+      "timestamp_ms": 56667,
+      "action": "swipe",
+      "x": 469,
+      "y": 1079,
+      "end_x": 79,
+      "end_y": 803
+    },
+    {
+      "seq": 171,
+      "frame_no": 1710,
+      "timestamp_ms": 57000,
+      "action": "hold",
+      "x": 941,
+      "y": 789
+    },
+    {
+      "seq": 172,
+      "frame_no": 1720,
+      "timestamp_ms": 57333,
+      "action": "tap",
+      "x": 267,
+      "y": 498
+    },
+    {
+      "seq": 173,
+      "frame_no": 1730,
+      "timestamp_ms": 57667,
+      "action": "swipe",
+      "x": 245,
+      "y": 315,
+      "end_x": 639,
+      "end_y": 412
+    },
+    {
+      "seq": 174,
+      "frame_no": 1740,
+      "timestamp_ms": 58000,
+      "action": "hold",
+      "x": 891,
+      "y": 1158
+    },
+    {
+      "seq": 175,
+      "frame_no": 1750,
+      "timestamp_ms": 58333,
+      "action": "tap",
+      "x": 568,
+      "y": 722
+    },
+    {
+      "seq": 176,
+      "frame_no": 1760,
+      "timestamp_ms": 58667,
+      "action": "swipe",
+      "x": 739,
+      "y": 1635,
+      "end_x": 759,
+      "end_y": 1472
+    },
+    {
+      "seq": 177,
+      "frame_no": 1770,
+      "timestamp_ms": 59000,
+      "action": "hold",
+      "x": 676,
+      "y": 1244
+    },
+    {
+      "seq": 178,
+      "frame_no": 1780,
+      "timestamp_ms": 59333,
+      "action": "tap",
+      "x": 667,
+      "y": 1143
+    },
+    {
+      "seq": 179,
+      "frame_no": 1790,
+      "timestamp_ms": 59667,
+      "action": "swipe",
+      "x": 468,
+      "y": 523,
+      "end_x": 394,
+      "end_y": 636
+    },
+    {
+      "seq": 180,
+      "frame_no": 1800,
+      "timestamp_ms": 60000,
+      "action": "hold",
+      "x": 1000,
+      "y": 854
+    },
+    {
+      "seq": 181,
+      "frame_no": 1810,
+      "timestamp_ms": 60333,
+      "action": "tap",
+      "x": 528,
+      "y": 788
+    },
+    {
+      "seq": 182,
+      "frame_no": 1820,
+      "timestamp_ms": 60667,
+      "action": "swipe",
+      "x": 543,
+      "y": 1748,
+      "end_x": 267,
+      "end_y": 1523
+    },
+    {
+      "seq": 183,
+      "frame_no": 1830,
+      "timestamp_ms": 61000,
+      "action": "hold",
+      "x": 289,
+      "y": 931
+    },
+    {
+      "seq": 184,
+      "frame_no": 1840,
+      "timestamp_ms": 61333,
+      "action": "tap",
+      "x": 888,
+      "y": 800
+    },
+    {
+      "seq": 185,
+      "frame_no": 1850,
+      "timestamp_ms": 61667,
+      "action": "swipe",
+      "x": 437,
+      "y": 1395,
+      "end_x": 522,
+      "end_y": 1100
+    },
+    {
+      "seq": 186,
+      "frame_no": 1860,
+      "timestamp_ms": 62000,
+      "action": "hold",
+      "x": 290,
+      "y": 1002
+    },
+    {
+      "seq": 187,
+      "frame_no": 1870,
+      "timestamp_ms": 62333,
+      "action": "tap",
+      "x": 927,
+      "y": 1408
+    },
+    {
+      "seq": 188,
+      "frame_no": 1880,
+      "timestamp_ms": 62667,
+      "action": "swipe",
+      "x": 994,
+      "y": 1222,
+      "end_x": 1079,
+      "end_y": 704
+    },
+    {
+      "seq": 189,
+      "frame_no": 1890,
+      "timestamp_ms": 63000,
+      "action": "hold",
+      "x": 391,
+      "y": 671
+    },
+    {
+      "seq": 190,
+      "frame_no": 1900,
+      "timestamp_ms": 63333,
+      "action": "tap",
+      "x": 960,
+      "y": 1690
+    },
+    {
+      "seq": 191,
+      "frame_no": 1910,
+      "timestamp_ms": 63667,
+      "action": "swipe",
+      "x": 639,
+      "y": 1097,
+      "end_x": 637,
+      "end_y": 574
+    },
+    {
+      "seq": 192,
+      "frame_no": 1920,
+      "timestamp_ms": 64000,
+      "action": "hold",
+      "x": 898,
+      "y": 870
+    },
+    {
+      "seq": 193,
+      "frame_no": 1930,
+      "timestamp_ms": 64333,
+      "action": "tap",
+      "x": 745,
+      "y": 330
+    },
+    {
+      "seq": 194,
+      "frame_no": 1940,
+      "timestamp_ms": 64667,
+      "action": "swipe",
+      "x": 515,
+      "y": 899,
+      "end_x": 186,
+      "end_y": 1196
+    },
+    {
+      "seq": 195,
+      "frame_no": 1950,
+      "timestamp_ms": 65000,
+      "action": "hold",
+      "x": 754,
+      "y": 794
+    },
+    {
+      "seq": 196,
+      "frame_no": 1960,
+      "timestamp_ms": 65333,
+      "action": "tap",
+      "x": 300,
+      "y": 1209
+    },
+    {
+      "seq": 197,
+      "frame_no": 1970,
+      "timestamp_ms": 65667,
+      "action": "swipe",
+      "x": 985,
+      "y": 375,
+      "end_x": 1079,
+      "end_y": 60
+    },
+    {
+      "seq": 198,
+      "frame_no": 1980,
+      "timestamp_ms": 66000,
+      "action": "hold",
+      "x": 731,
+      "y": 1506
+    },
+    {
+      "seq": 199,
+      "frame_no": 1990,
+      "timestamp_ms": 66333,
+      "action": "tap",
+      "x": 871,
+      "y": 1648
+    },
+    {
+      "seq": 200,
+      "frame_no": 2000,
+      "timestamp_ms": 66667,
+      "action": "swipe",
+      "x": 221,
+      "y": 880,
+      "end_x": 536,
+      "end_y": 1507
+    },
+    {
+      "seq": 201,
+      "frame_no": 2010,
+      "timestamp_ms": 67000,
+      "action": "hold",
+      "x": 359,
+      "y": 1681
+    },
+    {
+      "seq": 202,
+      "frame_no": 2020,
+      "timestamp_ms": 67333,
+      "action": "tap",
+      "x": 104,
+      "y": 1388
+    },
+    {
+      "seq": 203,
+      "frame_no": 2030,
+      "timestamp_ms": 67667,
+      "action": "swipe",
+      "x": 154,
+      "y": 1643,
+      "end_x": 296,
+      "end_y": 1668
+    },
+    {
+      "seq": 204,
+      "frame_no": 2040,
+      "timestamp_ms": 68000,
+      "action": "hold",
+      "x": 594,
+      "y": 678
+    },
+    {
+      "seq": 205,
+      "frame_no": 2050,
+      "timestamp_ms": 68333,
+      "action": "tap",
+      "x": 626,
+      "y": 530
+    },
+    {
+      "seq": 206,
+      "frame_no": 2060,
+      "timestamp_ms": 68667,
+      "action": "swipe",
+      "x": 229,
+      "y": 381,
+      "end_x": 607,
+      "end_y": 60
+    },
+    {
+      "seq": 207,
+      "frame_no": 2070,
+      "timestamp_ms": 69000,
+      "action": "hold",
+      "x": 355,
+      "y": 1653
+    },
+    {
+      "seq": 208,
+      "frame_no": 2080,
+      "timestamp_ms": 69333,
+      "action": "tap",
+      "x": 726,
+      "y": 905
+    },
+    {
+      "seq": 209,
+      "frame_no": 2090,
+      "timestamp_ms": 69667,
+      "action": "swipe",
+      "x": 704,
+      "y": 777,
+      "end_x": 632,
+      "end_y": 1169
+    },
+    {
+      "seq": 210,
+      "frame_no": 2100,
+      "timestamp_ms": 70000,
+      "action": "hold",
+      "x": 657,
+      "y": 1547
+    },
+    {
+      "seq": 211,
+      "frame_no": 2110,
+      "timestamp_ms": 70333,
+      "action": "tap",
+      "x": 581,
+      "y": 448
+    },
+    {
+      "seq": 212,
+      "frame_no": 2120,
+      "timestamp_ms": 70667,
+      "action": "swipe",
+      "x": 138,
+      "y": 888,
+      "end_x": 0,
+      "end_y": 406
+    },
+    {
+      "seq": 213,
+      "frame_no": 2130,
+      "timestamp_ms": 71000,
+      "action": "hold",
+      "x": 719,
+      "y": 565
+    },
+    {
+      "seq": 214,
+      "frame_no": 2140,
+      "timestamp_ms": 71333,
+      "action": "tap",
+      "x": 738,
+      "y": 313
+    },
+    {
+      "seq": 215,
+      "frame_no": 2150,
+      "timestamp_ms": 71667,
+      "action": "swipe",
+      "x": 162,
+      "y": 424,
+      "end_x": 434,
+      "end_y": 730
+    },
+    {
+      "seq": 216,
+      "frame_no": 2160,
+      "timestamp_ms": 72000,
+      "action": "hold",
+      "x": 612,
+      "y": 1104
+    },
+    {
+      "seq": 217,
+      "frame_no": 2170,
+      "timestamp_ms": 72333,
+      "action": "tap",
+      "x": 504,
+      "y": 1760
+    },
+    {
+      "seq": 218,
+      "frame_no": 2180,
+      "timestamp_ms": 72667,
+      "action": "swipe",
+      "x": 636,
+      "y": 1131,
+      "end_x": 349,
+      "end_y": 1334
+    },
+    {
+      "seq": 219,
+      "frame_no": 2190,
+      "timestamp_ms": 73000,
+      "action": "hold",
+      "x": 573,
+      "y": 1675
+    },
+    {
+      "seq": 220,
+      "frame_no": 2200,
+      "timestamp_ms": 73333,
+      "action": "tap",
+      "x": 584,
+      "y": 1731
+    },
+    {
+      "seq": 221,
+      "frame_no": 2210,
+      "timestamp_ms": 73667,
+      "action": "swipe",
+      "x": 750,
+      "y": 675,
+      "end_x": 402,
+      "end_y": 950
+    },
+    {
+      "seq": 222,
+      "frame_no": 2220,
+      "timestamp_ms": 74000,
+      "action": "hold",
+      "x": 626,
+      "y": 1020
+    },
+    {
+      "seq": 223,
+      "frame_no": 2230,
+      "timestamp_ms": 74333,
+      "action": "tap",
+      "x": 508,
+      "y": 1189
+    },
+    {
+      "seq": 224,
+      "frame_no": 2240,
+      "timestamp_ms": 74667,
+      "action": "swipe",
+      "x": 825,
+      "y": 1560,
+      "end_x": 1079,
+      "end_y": 1619
+    },
+    {
+      "seq": 225,
+      "frame_no": 2250,
+      "timestamp_ms": 75000,
+      "action": "hold",
+      "x": 95,
+      "y": 227
+    },
+    {
+      "seq": 226,
+      "frame_no": 2260,
+      "timestamp_ms": 75333,
+      "action": "tap",
+      "x": 213,
+      "y": 230
+    },
+    {
+      "seq": 227,
+      "frame_no": 2270,
+      "timestamp_ms": 75667,
+      "action": "swipe",
+      "x": 1000,
+      "y": 1495,
+      "end_x": 1079,
+      "end_y": 1240
+    },
+    {
+      "seq": 228,
+      "frame_no": 2280,
+      "timestamp_ms": 76000,
+      "action": "hold",
+      "x": 320,
+      "y": 1056
+    },
+    {
+      "seq": 229,
+      "frame_no": 2290,
+      "timestamp_ms": 76333,
+      "action": "tap",
+      "x": 143,
+      "y": 1719
+    },
+    {
+      "seq": 230,
+      "frame_no": 2300,
+      "timestamp_ms": 76667,
+      "action": "swipe",
+      "x": 160,
+      "y": 974,
+      "end_x": 49,
+      "end_y": 1437
+    },
+    {
+      "seq": 231,
+      "frame_no": 2310,
+      "timestamp_ms": 77000,
+      "action": "hold",
+      "x": 321,
+      "y": 552
+    },
+    {
+      "seq": 232,
+      "frame_no": 2320,
+      "timestamp_ms": 77333,
+      "action": "tap",
+      "x": 648,
+      "y": 408
+    },
+    {
+      "seq": 233,
+      "frame_no": 2330,
+      "timestamp_ms": 77667,
+      "action": "swipe",
+      "x": 878,
+      "y": 1296,
+      "end_x": 615,
+      "end_y": 1303
+    },
+    {
+      "seq": 234,
+      "frame_no": 2340,
+      "timestamp_ms": 78000,
+      "action": "hold",
+      "x": 933,
+      "y": 399
+    },
+    {
+      "seq": 235,
+      "frame_no": 2350,
+      "timestamp_ms": 78333,
+      "action": "tap",
+      "x": 320,
+      "y": 1087
+    },
+    {
+      "seq": 236,
+      "frame_no": 2360,
+      "timestamp_ms": 78667,
+      "action": "swipe",
+      "x": 921,
+      "y": 844,
+      "end_x": 1079,
+      "end_y": 387
+    },
+    {
+      "seq": 237,
+      "frame_no": 2370,
+      "timestamp_ms": 79000,
+      "action": "hold",
+      "x": 797,
+      "y": 410
+    },
+    {
+      "seq": 238,
+      "frame_no": 2380,
+      "timestamp_ms": 79333,
+      "action": "tap",
+      "x": 667,
+      "y": 1283
+    },
+    {
+      "seq": 239,
+      "frame_no": 2390,
+      "timestamp_ms": 79667,
+      "action": "swipe",
+      "x": 190,
+      "y": 1426,
+      "end_x": 477,
+      "end_y": 1477
+    },
+    {
+      "seq": 240,
+      "frame_no": 2400,
+      "timestamp_ms": 80000,
+      "action": "hold",
+      "x": 236,
+      "y": 1096
+    },
+    {
+      "seq": 241,
+      "frame_no": 2410,
+      "timestamp_ms": 80333,
+      "action": "tap",
+      "x": 229,
+      "y": 544
+    },
+    {
+      "seq": 242,
+      "frame_no": 2420,
+      "timestamp_ms": 80667,
+      "action": "swipe",
+      "x": 387,
+      "y": 1543,
+      "end_x": 190,
+      "end_y": 1919
+    },
+    {
+      "seq": 243,
+      "frame_no": 2430,
+      "timestamp_ms": 81000,
+      "action": "hold",
+      "x": 154,
+      "y": 705
+    },
+    {
+      "seq": 244,
+      "frame_no": 2440,
+      "timestamp_ms": 81333,
+      "action": "tap",
+      "x": 118,
+      "y": 180
+    },
+    {
+      "seq": 245,
+      "frame_no": 2450,
+      "timestamp_ms": 81667,
+      "action": "swipe",
+      "x": 229,
+      "y": 1552,
+      "end_x": 197,
+      "end_y": 1527
+    },
+    {
+      "seq": 246,
+      "frame_no": 2460,
+      "timestamp_ms": 82000,
+      "action": "hold",
+      "x": 625,
+      "y": 1047
+    },
+    {
+      "seq": 247,
+      "frame_no": 2470,
+      "timestamp_ms": 82333,
+      "action": "tap",
+      "x": 750,
+      "y": 1629
+    },
+    {
+      "seq": 248,
+      "frame_no": 2480,
+      "timestamp_ms": 82667,
+      "action": "swipe",
+      "x": 293,
+      "y": 332,
+      "end_x": 576,
+      "end_y": 597
+    },
+    {
+      "seq": 249,
+      "frame_no": 2490,
+      "timestamp_ms": 83000,
+      "action": "hold",
+      "x": 173,
+      "y": 872
+    },
+    {
+      "seq": 250,
+      "frame_no": 2500,
+      "timestamp_ms": 83333,
+      "action": "tap",
+      "x": 604,
+      "y": 956
+    },
+    {
+      "seq": 251,
+      "frame_no": 2510,
+      "timestamp_ms": 83667,
+      "action": "swipe",
+      "x": 684,
+      "y": 1757,
+      "end_x": 659,
+      "end_y": 1919
+    },
+    {
+      "seq": 252,
+      "frame_no": 2520,
+      "timestamp_ms": 84000,
+      "action": "hold",
+      "x": 116,
+      "y": 694
+    },
+    {
+      "seq": 253,
+      "frame_no": 2530,
+      "timestamp_ms": 84333,
+      "action": "tap",
+      "x": 243,
+      "y": 1384
+    },
+    {
+      "seq": 254,
+      "frame_no": 2540,
+      "timestamp_ms": 84667,
+      "action": "swipe",
+      "x": 149,
+      "y": 1688,
+      "end_x": 514,
+      "end_y": 1919
+    },
+    {
+      "seq": 255,
+      "frame_no": 2550,
+      "timestamp_ms": 85000,
+      "action": "hold",
+      "x": 931,
+      "y": 465
+    },
+    {
+      "seq": 256,
+      "frame_no": 2560,
+      "timestamp_ms": 85333,
+      "action": "tap",
+      "x": 931,
+      "y": 661
+    },
+    {
+      "seq": 257,
+      "frame_no": 2570,
+      "timestamp_ms": 85667,
+      "action": "swipe",
+      "x": 594,
+      "y": 1406,
+      "end_x": 346,
+      "end_y": 1861
+    },
+    {
+      "seq": 258,
+      "frame_no": 2580,
+      "timestamp_ms": 86000,
+      "action": "hold",
+      "x": 715,
+      "y": 1294
+    },
+    {
+      "seq": 259,
+      "frame_no": 2590,
+      "timestamp_ms": 86333,
+      "action": "tap",
+      "x": 384,
+      "y": 691
+    },
+    {
+      "seq": 260,
+      "frame_no": 2600,
+      "timestamp_ms": 86667,
+      "action": "swipe",
+      "x": 850,
+      "y": 1735,
+      "end_x": 888,
+      "end_y": 1219
+    },
+    {
+      "seq": 261,
+      "frame_no": 2610,
+      "timestamp_ms": 87000,
+      "action": "hold",
+      "x": 410,
+      "y": 1061
+    },
+    {
+      "seq": 262,
+      "frame_no": 2620,
+      "timestamp_ms": 87333,
+      "action": "tap",
+      "x": 620,
+      "y": 328
+    },
+    {
+      "seq": 263,
+      "frame_no": 2630,
+      "timestamp_ms": 87667,
+      "action": "swipe",
+      "x": 768,
+      "y": 314,
+      "end_x": 558,
+      "end_y": 51
+    },
+    {
+      "seq": 264,
+      "frame_no": 2640,
+      "timestamp_ms": 88000,
+      "action": "hold",
+      "x": 536,
+      "y": 374
+    },
+    {
+      "seq": 265,
+      "frame_no": 2650,
+      "timestamp_ms": 88333,
+      "action": "tap",
+      "x": 146,
+      "y": 1111
+    },
+    {
+      "seq": 266,
+      "frame_no": 2660,
+      "timestamp_ms": 88667,
+      "action": "swipe",
+      "x": 895,
+      "y": 494,
+      "end_x": 1079,
+      "end_y": 292
+    },
+    {
+      "seq": 267,
+      "frame_no": 2670,
+      "timestamp_ms": 89000,
+      "action": "hold",
+      "x": 266,
+      "y": 1746
+    },
+    {
+      "seq": 268,
+      "frame_no": 2680,
+      "timestamp_ms": 89333,
+      "action": "tap",
+      "x": 239,
+      "y": 1357
+    },
+    {
+      "seq": 269,
+      "frame_no": 2690,
+      "timestamp_ms": 89667,
+      "action": "swipe",
+      "x": 770,
+      "y": 897,
+      "end_x": 1058,
+      "end_y": 870
+    }
+  ]
+}
