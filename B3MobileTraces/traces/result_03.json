@@ -1,0 +1,2175 @@
+{
+  "trace_id": "trace_03",
+  "version": "1.0.0",
+  "scene": "冰面回旋",
+  "scene_en": "IceSpiral",
+  "trace_file": "trace_03.mp4",
+  "inputs_file": "inputs_03.json",
+  "fps": 30,
+  "duration_ms": 90000,
+  "result_initial": 0,
+  "total_operations": 269,
+  "error_count": 24,
+  "error_rate": 0.089219,
+  "p95_latency_ms": 1644,
+  "result_codes": {
+    "0": "成功",
+    "101": "无效点击",
+    "102": "越界操作",
+    "103": "操作超时"
+  },
+  "operations": [
+    {
+      "seq": 1,
+      "frame_no": 10,
+      "timestamp_ms": 333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 310
+    },
+    {
+      "seq": 2,
+      "frame_no": 20,
+      "timestamp_ms": 667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1743
+    },
+    {
+      "seq": 3,
+      "frame_no": 30,
+      "timestamp_ms": 1000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 225
+    },
+    {
+      "seq": 4,
+      "frame_no": 40,
+      "timestamp_ms": 1333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 182
+    },
+    {
+      "seq": 5,
+      "frame_no": 50,
+      "timestamp_ms": 1667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1361
+    },
+    {
+      "seq": 6,
+      "frame_no": 60,
+      "timestamp_ms": 2000,
+      "action": "tap",
+      "result": 103,
+      "duration_ms": 117
+    },
+    {
+      "seq": 7,
+      "frame_no": 70,
+      "timestamp_ms": 2333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 360
+    },
+    {
+      "seq": 8,
+      "frame_no": 80,
+      "timestamp_ms": 2667,
+      "action": "hold",
+      "result": 102,
+      "duration_ms": 1020
+    },
+    {
+      "seq": 9,
+      "frame_no": 90,
+      "timestamp_ms": 3000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 407
+    },
+    {
+      "seq": 10,
+      "frame_no": 100,
+      "timestamp_ms": 3333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 189
+    },
+    {
+      "seq": 11,
+      "frame_no": 110,
+      "timestamp_ms": 3667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 911
+    },
+    {
+      "seq": 12,
+      "frame_no": 120,
+      "timestamp_ms": 4000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 208
+    },
+    {
+      "seq": 13,
+      "frame_no": 130,
+      "timestamp_ms": 4333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 251
+    },
+    {
+      "seq": 14,
+      "frame_no": 140,
+      "timestamp_ms": 4667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1016
+    },
+    {
+      "seq": 15,
+      "frame_no": 150,
+      "timestamp_ms": 5000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 104
+    },
+    {
+      "seq": 16,
+      "frame_no": 160,
+      "timestamp_ms": 5333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 501
+    },
+    {
+      "seq": 17,
+      "frame_no": 170,
+      "timestamp_ms": 5667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1455
+    },
+    {
+      "seq": 18,
+      "frame_no": 180,
+      "timestamp_ms": 6000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 407
+    },
+    {
+      "seq": 19,
+      "frame_no": 190,
+      "timestamp_ms": 6333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 235
+    },
+    {
+      "seq": 20,
+      "frame_no": 200,
+      "timestamp_ms": 6667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1336
+    },
+    {
+      "seq": 21,
+      "frame_no": 210,
+      "timestamp_ms": 7000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 149
+    },
+    {
+      "seq": 22,
+      "frame_no": 220,
+      "timestamp_ms": 7333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 302
+    },
+    {
+      "seq": 23,
+      "frame_no": 230,
+      "timestamp_ms": 7667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 639
+    },
+    {
+      "seq": 24,
+      "frame_no": 240,
+      "timestamp_ms": 8000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 258
+    },
+    {
+      "seq": 25,
+      "frame_no": 250,
+      "timestamp_ms": 8333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 369
+    },
+    {
+      "seq": 26,
+      "frame_no": 260,
+      "timestamp_ms": 8667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 904
+    },
+    {
+      "seq": 27,
+      "frame_no": 270,
+      "timestamp_ms": 9000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 103
+    },
+    {
+      "seq": 28,
+      "frame_no": 280,
+      "timestamp_ms": 9333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 299
+    },
+    {
+      "seq": 29,
+      "frame_no": 290,
+      "timestamp_ms": 9667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 686
+    },
+    {
+      "seq": 30,
+      "frame_no": 300,
+      "timestamp_ms": 10000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 298
+    },
+    {
+      "seq": 31,
+      "frame_no": 310,
+      "timestamp_ms": 10333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 281
+    },
+    {
+      "seq": 32,
+      "frame_no": 320,
+      "timestamp_ms": 10667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1427
+    },
+    {
+      "seq": 33,
+      "frame_no": 330,
+      "timestamp_ms": 11000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 371
+    },
+    {
+      "seq": 34,
+      "frame_no": 340,
+      "timestamp_ms": 11333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 262
+    },
+    {
+      "seq": 35,
+      "frame_no": 350,
+      "timestamp_ms": 11667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1756
+    },
+    {
+      "seq": 36,
+      "frame_no": 360,
+      "timestamp_ms": 12000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 309
+    },
+    {
+      "seq": 37,
+      "frame_no": 370,
+      "timestamp_ms": 12333,
+      "action": "swipe",
+      "result": 101,
+      "duration_ms": 475
+    },
+    {
+      "seq": 38,
+      "frame_no": 380,
+      "timestamp_ms": 12667,
+      "action": "hold",
+      "result": 103,
+      "duration_ms": 1646
+    },
+    {
+      "seq": 39,
+      "frame_no": 390,
+      "timestamp_ms": 13000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 241
+    },
+    {
+      "seq": 40,
+      "frame_no": 400,
+      "timestamp_ms": 13333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 257
+    },
+    {
+      "seq": 41,
+      "frame_no": 410,
+      "timestamp_ms": 13667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 924
+    },
+    {
+      "seq": 42,
+      "frame_no": 420,
+      "timestamp_ms": 14000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 395
+    },
+    {
+      "seq": 43,
+      "frame_no": 430,
+      "timestamp_ms": 14333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 180
+    },
+    {
+      "seq": 44,
+      "frame_no": 440,
+      "timestamp_ms": 14667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 977
+    },
+    {
+      "seq": 45,
+      "frame_no": 450,
+      "timestamp_ms": 15000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 382
+    },
+    {
+      "seq": 46,
+      "frame_no": 460,
+      "timestamp_ms": 15333,
+      "action": "swipe",
+      "result": 101,
+      "duration_ms": 156
+    },
+    {
+      "seq": 47,
+      "frame_no": 470,
+      "timestamp_ms": 15667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1223
+    },
+    {
+      "seq": 48,
+      "frame_no": 480,
+      "timestamp_ms": 16000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 352
+    },
+    {
+      "seq": 49,
+      "frame_no": 490,
+      "timestamp_ms": 16333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 377
+    },
+    {
+      "seq": 50,
+      "frame_no": 500,
+      "timestamp_ms": 16667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 779
+    },
+    {
+      "seq": 51,
+      "frame_no": 510,
+      "timestamp_ms": 17000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 100
+    },
+    {
+      "seq": 52,
+      "frame_no": 520,
+      "timestamp_ms": 17333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 432
+    },
+    {
+      "seq": 53,
+      "frame_no": 530,
+      "timestamp_ms": 17667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1606
+    },
+    {
+      "seq": 54,
+      "frame_no": 540,
+      "timestamp_ms": 18000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 133
+    },
+    {
+      "seq": 55,
+      "frame_no": 550,
+      "timestamp_ms": 18333,
+      "action": "swipe",
+      "result": 101,
+      "duration_ms": 370
+    },
+    {
+      "seq": 56,
+      "frame_no": 560,
+      "timestamp_ms": 18667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1538
+    },
+    {
+      "seq": 57,
+      "frame_no": 570,
+      "timestamp_ms": 19000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 301
+    },
+    {
+      "seq": 58,
+      "frame_no": 580,
+      "timestamp_ms": 19333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 282
+    },
+    {
+      "seq": 59,
+      "frame_no": 590,
+      "timestamp_ms": 19667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1610
+    },
+    {
+      "seq": 60,
+      "frame_no": 600,
+      "timestamp_ms": 20000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 139
+    },
+    {
+      "seq": 61,
+      "frame_no": 610,
+      "timestamp_ms": 20333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 179
+    },
+    {
+      "seq": 62,
+      "frame_no": 620,
+      "timestamp_ms": 20667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1775
+    },
+    {
+      "seq": 63,
+      "frame_no": 630,
+      "timestamp_ms": 21000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 401
+    },
+    {
+      "seq": 64,
+      "frame_no": 640,
+      "timestamp_ms": 21333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 315
+    },
+    {
+      "seq": 65,
+      "frame_no": 650,
+      "timestamp_ms": 21667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1754
+    },
+    {
+      "seq": 66,
+      "frame_no": 660,
+      "timestamp_ms": 22000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 238
+    },
+    {
+      "seq": 67,
+      "frame_no": 670,
+      "timestamp_ms": 22333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 168
+    },
+    {
+      "seq": 68,
+      "frame_no": 680,
+      "timestamp_ms": 22667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 908
+    },
+    {
+      "seq": 69,
+      "frame_no": 690,
+      "timestamp_ms": 23000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 333
+    },
+    {
+      "seq": 70,
+      "frame_no": 700,
+      "timestamp_ms": 23333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 355
+    },
+    {
+      "seq": 71,
+      "frame_no": 710,
+      "timestamp_ms": 23667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 864
+    },
+    {
+      "seq": 72,
+      "frame_no": 720,
+      "timestamp_ms": 24000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 260
+    },
+    {
+      "seq": 73,
+      "frame_no": 730,
+      "timestamp_ms": 24333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 501
+    },
+    {
+      "seq": 74,
+      "frame_no": 740,
+      "timestamp_ms": 24667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 874
+    },
+    {
+      "seq": 75,
+      "frame_no": 750,
+      "timestamp_ms": 25000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 259
+    },
+    {
+      "seq": 76,
+      "frame_no": 760,
+      "timestamp_ms": 25333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 455
+    },
+    {
+      "seq": 77,
+      "frame_no": 770,
+      "timestamp_ms": 25667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1215
+    },
+    {
+      "seq": 78,
+      "frame_no": 780,
+      "timestamp_ms": 26000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 274
+    },
+    {
+      "seq": 79,
+      "frame_no": 790,
+      "timestamp_ms": 26333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 435
+    },
+    {
+      "seq": 80,
+      "frame_no": 800,
+      "timestamp_ms": 26667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1367
+    },
+    {
+      "seq": 81,
+      "frame_no": 810,
+      "timestamp_ms": 27000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 136
+    },
+    {
+      "seq": 82,
+      "frame_no": 820,
+      "timestamp_ms": 27333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 235
+    },
+    {
+      "seq": 83,
+      "frame_no": 830,
+      "timestamp_ms": 27667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 610
+    },
+    {
+      "seq": 84,
+      "frame_no": 840,
+      "timestamp_ms": 28000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 354
+    },
+    {
+      "seq": 85,
+      "frame_no": 850,
+      "timestamp_ms": 28333,
+      "action": "swipe",
+      "result": 101,
+      "duration_ms": 309
+    },
+    {
+      "seq": 86,
+      "frame_no": 860,
+      "timestamp_ms": 28667,
+      "action": "hold",
+      "result": 101,
+      "duration_ms": 847
+    },
+    {
+      "seq": 87,
+      "frame_no": 870,
+      "timestamp_ms": 29000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 338
+    },
+    {
+      "seq": 88,
+      "frame_no": 880,
+      "timestamp_ms": 29333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 496
+    },
+    {
+      "seq": 89,
+      "frame_no": 890,
+      "timestamp_ms": 29667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1093
+    },
+    {
+      "seq": 90,
+      "frame_no": 900,
+      "timestamp_ms": 30000,
+      "action": "tap",
+      "result": 103,
+      "duration_ms": 382
+    },
+    {
+      "seq": 91,
+      "frame_no": 910,
+      "timestamp_ms": 30333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 226
+    },
+    {
+      "seq": 92,
+      "frame_no": 920,
+      "timestamp_ms": 30667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1241
+    },
+    {
+      "seq": 93,
+      "frame_no": 930,
+      "timestamp_ms": 31000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 167
+    },
+    {
+      "seq": 94,
+      "frame_no": 940,
+      "timestamp_ms": 31333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 309
+    },
+    {
+      "seq": 95,
+      "frame_no": 950,
+      "timestamp_ms": 31667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1401
+    },
+    {
+      "seq": 96,
+      "frame_no": 960,
+      "timestamp_ms": 32000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 146
+    },
+    {
+      "seq": 97,
+      "frame_no": 970,
+      "timestamp_ms": 32333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 409
+    },
+    {
+      "seq": 98,
+      "frame_no": 980,
+      "timestamp_ms": 32667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 645
+    },
+    {
+      "seq": 99,
+      "frame_no": 990,
+      "timestamp_ms": 33000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 395
+    },
+    {
+      "seq": 100,
+      "frame_no": 1000,
+      "timestamp_ms": 33333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 419
+    },
+    {
+      "seq": 101,
+      "frame_no": 1010,
+      "timestamp_ms": 33667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 899
+    },
+    {
+      "seq": 102,
+      "frame_no": 1020,
+      "timestamp_ms": 34000,
+      "action": "tap",
+      "result": 103,
+      "duration_ms": 271
+    },
+    {
+      "seq": 103,
+      "frame_no": 1030,
+      "timestamp_ms": 34333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 434
+    },
+    {
+      "seq": 104,
+      "frame_no": 1040,
+      "timestamp_ms": 34667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1644
+    },
+    {
+      "seq": 105,
+      "frame_no": 1050,
+      "timestamp_ms": 35000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 213
+    },
+    {
+      "seq": 106,
+      "frame_no": 1060,
+      "timestamp_ms": 35333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 393
+    },
+    {
+      "seq": 107,
+      "frame_no": 1070,
+      "timestamp_ms": 35667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1434
+    },
+    {
+      "seq": 108,
+      "frame_no": 1080,
+      "timestamp_ms": 36000,
+      "action": "tap",
+      "result": 101,
+      "duration_ms": 291
+    },
+    {
+      "seq": 109,
+      "frame_no": 1090,
+      "timestamp_ms": 36333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 258
+    },
+    {
+      "seq": 110,
+      "frame_no": 1100,
+      "timestamp_ms": 36667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1091
+    },
+    {
+      "seq": 111,
+      "frame_no": 1110,
+      "timestamp_ms": 37000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 173
+    },
+    {
+      "seq": 112,
+      "frame_no": 1120,
+      "timestamp_ms": 37333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 459
+    },
+    {
+      "seq": 113,
+      "frame_no": 1130,
+      "timestamp_ms": 37667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1796
+    },
+    {
+      "seq": 114,
+      "frame_no": 1140,
+      "timestamp_ms": 38000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 135
+    },
+    {
+      "seq": 115,
+      "frame_no": 1150,
+      "timestamp_ms": 38333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 329
+    },
+    {
+      "seq": 116,
+      "frame_no": 1160,
+      "timestamp_ms": 38667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 923
+    },
+    {
+      "seq": 117,
+      "frame_no": 1170,
+      "timestamp_ms": 39000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 224
+    },
+    {
+      "seq": 118,
+      "frame_no": 1180,
+      "timestamp_ms": 39333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 270
+    },
+    {
+      "seq": 119,
+      "frame_no": 1190,
+      "timestamp_ms": 39667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 674
+    },
+    {
+      "seq": 120,
+      "frame_no": 1200,
+      "timestamp_ms": 40000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 366
+    },
+    {
+      "seq": 121,
+      "frame_no": 1210,
+      "timestamp_ms": 40333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 253
+    },
+    {
+      "seq": 122,
+      "frame_no": 1220,
+      "timestamp_ms": 40667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1712
+    },
+    {
+      "seq": 123,
+      "frame_no": 1230,
+      "timestamp_ms": 41000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 198
+    },
+    {
+      "seq": 124,
+      "frame_no": 1240,
+      "timestamp_ms": 41333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 306
+    },
+    {
+      "seq": 125,
+      "frame_no": 1250,
+      "timestamp_ms": 41667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1250
+    },
+    {
+      "seq": 126,
+      "frame_no": 1260,
+      "timestamp_ms": 42000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 254
+    },
+    {
+      "seq": 127,
+      "frame_no": 1270,
+      "timestamp_ms": 42333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 479
+    },
+    {
+      "seq": 128,
+      "frame_no": 1280,
+      "timestamp_ms": 42667,
+      "action": "hold",
+      "result": 103,
+      "duration_ms": 635
+    },
+    {
+      "seq": 129,
+      "frame_no": 1290,
+      "timestamp_ms": 43000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 168
+    },
+    {
+      "seq": 130,
+      "frame_no": 1300,
+      "timestamp_ms": 43333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 446
+    },
+    {
+      "seq": 131,
+      "frame_no": 1310,
+      "timestamp_ms": 43667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1645
+    },
+    {
+      "seq": 132,
+      "frame_no": 1320,
+      "timestamp_ms": 44000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 179
+    },
+    {
+      "seq": 133,
+      "frame_no": 1330,
+      "timestamp_ms": 44333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 226
+    },
+    {
+      "seq": 134,
+      "frame_no": 1340,
+      "timestamp_ms": 44667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1213
+    },
+    {
+      "seq": 135,
+      "frame_no": 1350,
+      "timestamp_ms": 45000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 311
+    },
+    {
+      "seq": 136,
+      "frame_no": 1360,
+      "timestamp_ms": 45333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 366
+    },
+    {
+      "seq": 137,
+      "frame_no": 1370,
+      "timestamp_ms": 45667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 879
+    },
+    {
+      "seq": 138,
+      "frame_no": 1380,
+      "timestamp_ms": 46000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 221
+    },
+    {
+      "seq": 139,
+      "frame_no": 1390,
+      "timestamp_ms": 46333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 259
+    },
+    {
+      "seq": 140,
+      "frame_no": 1400,
+      "timestamp_ms": 46667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1054
+    },
+    {
+      "seq": 141,
+      "frame_no": 1410,
+      "timestamp_ms": 47000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 247
+    },
+    {
+      "seq": 142,
+      "frame_no": 1420,
+      "timestamp_ms": 47333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 490
+    },
+    {
+      "seq": 143,
+      "frame_no": 1430,
+      "timestamp_ms": 47667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1661
+    },
+    {
+      "seq": 144,
+      "frame_no": 1440,
+      "timestamp_ms": 48000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 304
+    },
+    {
+      "seq": 145,
+      "frame_no": 1450,
+      "timestamp_ms": 48333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 215
+    },
+    {
+      "seq": 146,
+      "frame_no": 1460,
+      "timestamp_ms": 48667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1247
+    },
+    {
+      "seq": 147,
+      "frame_no": 1470,
+      "timestamp_ms": 49000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 177
+    },
+    {
+      "seq": 148,
+      "frame_no": 1480,
+      "timestamp_ms": 49333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 291
+    },
+    {
+      "seq": 149,
+      "frame_no": 1490,
+      "timestamp_ms": 49667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1657
+    },
+    {
+      "seq": 150,
+      "frame_no": 1500,
+      "timestamp_ms": 50000,
+      "action": "tap",
+      "result": 101,
+      "duration_ms": 183
+    },
+    {
+      "seq": 151,
+      "frame_no": 1510,
+      "timestamp_ms": 50333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 212
+    },
+    {
+      "seq": 152,
+      "frame_no": 1520,
+      "timestamp_ms": 50667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1096
+    },
+    {
+      "seq": 153,
+      "frame_no": 1530,
+      "timestamp_ms": 51000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 161
+    },
+    {
+      "seq": 154,
+      "frame_no": 1540,
+      "timestamp_ms": 51333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 508
+    },
+    {
+      "seq": 155,
+      "frame_no": 1550,
+      "timestamp_ms": 51667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 894
+    },
+    {
+      "seq": 156,
+      "frame_no": 1560,
+      "timestamp_ms": 52000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 323
+    },
+    {
+      "seq": 157,
+      "frame_no": 1570,
+      "timestamp_ms": 52333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 359
+    },
+    {
+      "seq": 158,
+      "frame_no": 1580,
+      "timestamp_ms": 52667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1087
+    },
+    {
+      "seq": 159,
+      "frame_no": 1590,
+      "timestamp_ms": 53000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 247
+    },
+    {
+      "seq": 160,
+      "frame_no": 1600,
+      "timestamp_ms": 53333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 504
+    },
+    {
+      "seq": 161,
+      "frame_no": 1610,
+      "timestamp_ms": 53667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1790
+    },
+    {
+      "seq": 162,
+      "frame_no": 1620,
+      "timestamp_ms": 54000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 386
+    },
+    {
+      "seq": 163,
+      "frame_no": 1630,
+      "timestamp_ms": 54333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 144
+    },
+    {
+      "seq": 164,
+      "frame_no": 1640,
+      "timestamp_ms": 54667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 800
+    },
+    {
+      "seq": 165,
+      "frame_no": 1650,
+      "timestamp_ms": 55000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 394
+    },
+    {
+      "seq": 166,
+      "frame_no": 1660,
+      "timestamp_ms": 55333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 507
+    },
+    {
+      "seq": 167,
+      "frame_no": 1670,
+      "timestamp_ms": 55667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1416
+    },
+    {
+      "seq": 168,
+      "frame_no": 1680,
+      "timestamp_ms": 56000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 261
+    },
+    {
+      "seq": 169,
+      "frame_no": 1690,
+      "timestamp_ms": 56333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 416
+    },
+    {
+      "seq": 170,
+      "frame_no": 1700,
+      "timestamp_ms": 56667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 775
+    },
+    {
+      "seq": 171,
+      "frame_no": 1710,
+      "timestamp_ms": 57000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 213
+    },
+    {
+      "seq": 172,
+      "frame_no": 1720,
+      "timestamp_ms": 57333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 491
+    },
+    {
+      "seq": 173,
+      "frame_no": 1730,
+      "timestamp_ms": 57667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 956
+    },
+    {
+      "seq": 174,
+      "frame_no": 1740,
+      "timestamp_ms": 58000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 288
+    },
+    {
+      "seq": 175,
+      "frame_no": 1750,
+      "timestamp_ms": 58333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 428
+    },
+    {
+      "seq": 176,
+      "frame_no": 1760,
+      "timestamp_ms": 58667,
+      "action": "hold",
+      "result": 102,
+      "duration_ms": 963
+    },
+    {
+      "seq": 177,
+      "frame_no": 1770,
+      "timestamp_ms": 59000,
+      "action": "tap",
+      "result": 102,
+      "duration_ms": 286
+    },
+    {
+      "seq": 178,
+      "frame_no": 1780,
+      "timestamp_ms": 59333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 197
+    },
+    {
+      "seq": 179,
+      "frame_no": 1790,
+      "timestamp_ms": 59667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1283
+    },
+    {
+      "seq": 180,
+      "frame_no": 1800,
+      "timestamp_ms": 60000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 103
+    },
+    {
+      "seq": 181,
+      "frame_no": 1810,
+      "timestamp_ms": 60333,
+      "action": "swipe",
+      "result": 103,
+      "duration_ms": 293
+    },
+    {
+      "seq": 182,
+      "frame_no": 1820,
+      "timestamp_ms": 60667,
+      "action": "hold",
+      "result": 102,
+      "duration_ms": 1619
+    },
+    {
+      "seq": 183,
+      "frame_no": 1830,
+      "timestamp_ms": 61000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 289
+    },
+    {
+      "seq": 184,
+      "frame_no": 1840,
+      "timestamp_ms": 61333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 149
+    },
+    {
+      "seq": 185,
+      "frame_no": 1850,
+      "timestamp_ms": 61667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1556
+    },
+    {
+      "seq": 186,
+      "frame_no": 1860,
+      "timestamp_ms": 62000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 220
+    },
+    {
+      "seq": 187,
+      "frame_no": 1870,
+      "timestamp_ms": 62333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 418
+    },
+    {
+      "seq": 188,
+      "frame_no": 1880,
+      "timestamp_ms": 62667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1543
+    },
+    {
+      "seq": 189,
+      "frame_no": 1890,
+      "timestamp_ms": 63000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 80
+    },
+    {
+      "seq": 190,
+      "frame_no": 1900,
+      "timestamp_ms": 63333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 159
+    },
+    {
+      "seq": 191,
+      "frame_no": 1910,
+      "timestamp_ms": 63667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 747
+    },
+    {
+      "seq": 192,
+      "frame_no": 1920,
+      "timestamp_ms": 64000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 379
+    },
+    {
+      "seq": 193,
+      "frame_no": 1930,
+      "timestamp_ms": 64333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 300
+    },
+    {
+      "seq": 194,
+      "frame_no": 1940,
+      "timestamp_ms": 64667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1083
+    },
+    {
+      "seq": 195,
+      "frame_no": 1950,
+      "timestamp_ms": 65000,
+      "action": "tap",
+      "result": 103,
+      "duration_ms": 80
+    },
+    {
+      "seq": 196,
+      "frame_no": 1960,
+      "timestamp_ms": 65333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 278
+    },
+    {
+      "seq": 197,
+      "frame_no": 1970,
+      "timestamp_ms": 65667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 931
+    },
+    {
+      "seq": 198,
+      "frame_no": 1980,
+      "timestamp_ms": 66000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 317
+    },
+    {
+      "seq": 199,
+      "frame_no": 1990,
+      "timestamp_ms": 66333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 328
+    },
+    {
+      "seq": 200,
+      "frame_no": 2000,
+      "timestamp_ms": 66667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1395
+    },
+    {
+      "seq": 201,
+      "frame_no": 2010,
+      "timestamp_ms": 67000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 321
+    },
+    {
+      "seq": 202,
+      "frame_no": 2020,
+      "timestamp_ms": 67333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 206
+    },
+    {
+      "seq": 203,
+      "frame_no": 2030,
+      "timestamp_ms": 67667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1201
+    },
+    {
+      "seq": 204,
+      "frame_no": 2040,
+      "timestamp_ms": 68000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 94
+    },
+    {
+      "seq": 205,
+      "frame_no": 2050,
+      "timestamp_ms": 68333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 477
+    },
+    {
+      "seq": 206,
+      "frame_no": 2060,
+      "timestamp_ms": 68667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1655
+    },
+    {
+      "seq": 207,
+      "frame_no": 2070,
+      "timestamp_ms": 69000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 373
+    },
+    {
+      "seq": 208,
+      "frame_no": 2080,
+      "timestamp_ms": 69333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 239
+    },
+    {
+      "seq": 209,
+      "frame_no": 2090,
+      "timestamp_ms": 69667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1611
+    },
+    {
+      "seq": 210,
+      "frame_no": 2100,
+      "timestamp_ms": 70000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 134
+    },
+    {
+      "seq": 211,
+      "frame_no": 2110,
+      "timestamp_ms": 70333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 226
+    },
+    {
+      "seq": 212,
+      "frame_no": 2120,
+      "timestamp_ms": 70667,
+      "action": "hold",
+      "result": 101,
+      "duration_ms": 1118
+    },
+    {
+      "seq": 213,
+      "frame_no": 2130,
+      "timestamp_ms": 71000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 403
+    },
+    {
+      "seq": 214,
+      "frame_no": 2140,
+      "timestamp_ms": 71333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 355
+    },
+    {
+      "seq": 215,
+      "frame_no": 2150,
+      "timestamp_ms": 71667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 735
+    },
+    {
+      "seq": 216,
+      "frame_no": 2160,
+      "timestamp_ms": 72000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 150
+    },
+    {
+      "seq": 217,
+      "frame_no": 2170,
+      "timestamp_ms": 72333,
+      "action": "swipe",
+      "result": 102,
+      "duration_ms": 475
+    },
+    {
+      "seq": 218,
+      "frame_no": 2180,
+      "timestamp_ms": 72667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1159
+    },
+    {
+      "seq": 219,
+      "frame_no": 2190,
+      "timestamp_ms": 73000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 162
+    },
+    {
+      "seq": 220,
+      "frame_no": 2200,
+      "timestamp_ms": 73333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 369
+    },
+    {
+      "seq": 221,
+      "frame_no": 2210,
+      "timestamp_ms": 73667,
+      "action": "hold",
+      "result": 102,
+      "duration_ms": 1753
+    },
+    {
+      "seq": 222,
+      "frame_no": 2220,
+      "timestamp_ms": 74000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 416
+    },
+    {
+      "seq": 223,
+      "frame_no": 2230,
+      "timestamp_ms": 74333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 479
+    },
+    {
+      "seq": 224,
+      "frame_no": 2240,
+      "timestamp_ms": 74667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 717
+    },
+    {
+      "seq": 225,
+      "frame_no": 2250,
+      "timestamp_ms": 75000,
+      "action": "tap",
+      "result": 103,
+      "duration_ms": 332
+    },
+    {
+      "seq": 226,
+      "frame_no": 2260,
+      "timestamp_ms": 75333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 250
+    },
+    {
+      "seq": 227,
+      "frame_no": 2270,
+      "timestamp_ms": 75667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 670
+    },
+    {
+      "seq": 228,
+      "frame_no": 2280,
+      "timestamp_ms": 76000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 404
+    },
+    {
+      "seq": 229,
+      "frame_no": 2290,
+      "timestamp_ms": 76333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 501
+    },
+    {
+      "seq": 230,
+      "frame_no": 2300,
+      "timestamp_ms": 76667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 719
+    },
+    {
+      "seq": 231,
+      "frame_no": 2310,
+      "timestamp_ms": 77000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 113
+    },
+    {
+      "seq": 232,
+      "frame_no": 2320,
+      "timestamp_ms": 77333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 421
+    },
+    {
+      "seq": 233,
+      "frame_no": 2330,
+      "timestamp_ms": 77667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1092
+    },
+    {
+      "seq": 234,
+      "frame_no": 2340,
+      "timestamp_ms": 78000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 125
+    },
+    {
+      "seq": 235,
+      "frame_no": 2350,
+      "timestamp_ms": 78333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 508
+    },
+    {
+      "seq": 236,
+      "frame_no": 2360,
+      "timestamp_ms": 78667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1009
+    },
+    {
+      "seq": 237,
+      "frame_no": 2370,
+      "timestamp_ms": 79000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 231
+    },
+    {
+      "seq": 238,
+      "frame_no": 2380,
+      "timestamp_ms": 79333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 339
+    },
+    {
+      "seq": 239,
+      "frame_no": 2390,
+      "timestamp_ms": 79667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1320
+    },
+    {
+      "seq": 240,
+      "frame_no": 2400,
+      "timestamp_ms": 80000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 118
+    },
+    {
+      "seq": 241,
+      "frame_no": 2410,
+      "timestamp_ms": 80333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 244
+    },
+    {
+      "seq": 242,
+      "frame_no": 2420,
+      "timestamp_ms": 80667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 872
+    },
+    {
+      "seq": 243,
+      "frame_no": 2430,
+      "timestamp_ms": 81000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 289
+    },
+    {
+      "seq": 244,
+      "frame_no": 2440,
+      "timestamp_ms": 81333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 506
+    },
+    {
+      "seq": 245,
+      "frame_no": 2450,
+      "timestamp_ms": 81667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1249
+    },
+    {
+      "seq": 246,
+      "frame_no": 2460,
+      "timestamp_ms": 82000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 404
+    },
+    {
+      "seq": 247,
+      "frame_no": 2470,
+      "timestamp_ms": 82333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 481
+    },
+    {
+      "seq": 248,
+      "frame_no": 2480,
+      "timestamp_ms": 82667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1454
+    },
+    {
+      "seq": 249,
+      "frame_no": 2490,
+      "timestamp_ms": 83000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 414
+    },
+    {
+      "seq": 250,
+      "frame_no": 2500,
+      "timestamp_ms": 83333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 183
+    },
+    {
+      "seq": 251,
+      "frame_no": 2510,
+      "timestamp_ms": 83667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 624
+    },
+    {
+      "seq": 252,
+      "frame_no": 2520,
+      "timestamp_ms": 84000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 242
+    },
+    {
+      "seq": 253,
+      "frame_no": 2530,
+      "timestamp_ms": 84333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 158
+    },
+    {
+      "seq": 254,
+      "frame_no": 2540,
+      "timestamp_ms": 84667,
+      "action": "hold",
+      "result": 102,
+      "duration_ms": 678
+    },
+    {
+      "seq": 255,
+      "frame_no": 2550,
+      "timestamp_ms": 85000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 282
+    },
+    {
+      "seq": 256,
+      "frame_no": 2560,
+      "timestamp_ms": 85333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 504
+    },
+    {
+      "seq": 257,
+      "frame_no": 2570,
+      "timestamp_ms": 85667,
+      "action": "hold",
+      "result": 102,
+      "duration_ms": 1236
+    },
+    {
+      "seq": 258,
+      "frame_no": 2580,
+      "timestamp_ms": 86000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 342
+    },
+    {
+      "seq": 259,
+      "frame_no": 2590,
+      "timestamp_ms": 86333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 170
+    },
+    {
+      "seq": 260,
+      "frame_no": 2600,
+      "timestamp_ms": 86667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1609
+    },
+    {
+      "seq": 261,
+      "frame_no": 2610,
+      "timestamp_ms": 87000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 92
+    },
+    {
+      "seq": 262,
+      "frame_no": 2620,
+      "timestamp_ms": 87333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 420
+    },
+    {
+      "seq": 263,
+      "frame_no": 2630,
+      "timestamp_ms": 87667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 800
+    },
+    {
+      "seq": 264,
+      "frame_no": 2640,
+      "timestamp_ms": 88000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 331
+    },
+    {
+      "seq": 265,
+      "frame_no": 2650,
+      "timestamp_ms": 88333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 352
+    },
+    {
+      "seq": 266,
+      "frame_no": 2660,
+      "timestamp_ms": 88667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1343
+    },
+    {
+      "seq": 267,
+      "frame_no": 2670,
+      "timestamp_ms": 89000,
+      "action": "tap",
+      "result": 0,
+      "duration_ms": 235
+    },
+    {
+      "seq": 268,
+      "frame_no": 2680,
+      "timestamp_ms": 89333,
+      "action": "swipe",
+      "result": 0,
+      "duration_ms": 469
+    },
+    {
+      "seq": 269,
+      "frame_no": 2690,
+      "timestamp_ms": 89667,
+      "action": "hold",
+      "result": 0,
+      "duration_ms": 1191
+    }
+  ]
+}
