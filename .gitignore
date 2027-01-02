@@ -18,3 +18,12 @@ htmlcov/
 # 本地 SQLite 数据库（本地复核用，不入库）
 local_roles.db
 *.db
+
+# SvelteKit / Node 交付物（订单 20328）
+node_modules/
+.svelte-kit/
+build/
+workspace/data/
+reference/data/
+*.db-wal
+*.db-shm
